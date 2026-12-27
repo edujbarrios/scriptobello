@@ -1,27 +1,44 @@
-"""Run a trusted Python document without a run() call."""
+"""Run a trusted Python or ScriptoBello DSL document."""
 import argparse
 from pathlib import Path
 import runpy
 import sys
 
 from . import _dispatch
+from .source import read_document
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run a ScriptoBello document")
+    parser = argparse.ArgumentParser(description="Publish a ScriptoBello document")
     parser.add_argument("source", type=Path)
-    args, rest = parser.parse_known_args()
+    parser.add_argument("--format", choices=("auto", "python", "dsl"), default="auto")
+    parser.add_argument("--build", action="store_true", help="Generate static HTML")
+    parser.add_argument("--output", default="_site", help="Static output directory")
+    parser.add_argument("--host", default="127.0.0.1", help="Preview bind address")
+    parser.add_argument("--port", type=int, default=8000, help="Preview port")
+    args = parser.parse_args()
     source = args.source.resolve()
-    # Match the import search path of an ordinary Python script.
+    document, program = read_document(source, args.format)
     sys.path.insert(0, str(source.parent))
     old_argv = sys.argv
     try:
         sys.argv = [str(source)]
-        namespace = runpy.run_path(str(source), run_name="__scriptobello__")
+        if program is not None:
+            namespace = {
+                "__name__": "__scriptobello__",
+                "__file__": str(source),
+                "__package__": None,
+            }
+            exec(compile(program, str(source), "exec"), namespace)
+        else:
+            namespace = runpy.run_path(str(source), run_name="__scriptobello__")
     finally:
         sys.argv = old_argv
         sys.path.pop(0)
-    _dispatch(source, namespace, rest)
+    rest = ["--output", args.output, "--host", args.host, "--port", str(args.port)]
+    if args.build:
+        rest.append("--build")
+    _dispatch(source, namespace, rest, document=document)
 
 
 if __name__ == "__main__":

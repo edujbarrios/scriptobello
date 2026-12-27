@@ -7,20 +7,60 @@ from types import ModuleType
 from urllib.parse import urlsplit
 
 from .source import Document, Page
+from .theme import theme_css
 
 
 CSS = """
-:root{color-scheme:light;--ink:#172b29;--muted:#526963;--accent:#146b55;--line:#dce7e1}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fafcf9;font:17px/1.65 system-ui,sans-serif}
-header{border-bottom:1px solid var(--line);background:#fff}nav{max-width:72rem;margin:auto;padding:1rem 2rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
-.brand{font-size:1.3rem;font-weight:750;margin-right:auto;color:var(--ink)}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a[aria-current]{font-weight:700}
-main{max-width:52rem;margin:3rem auto;padding:0 2rem 4rem}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:2.6rem}h2{font-size:1.8rem;margin-top:2rem}
-.hero{background:#e5f1e9;padding:2rem;border-radius:1rem;margin:1.5rem 0}.hero h1{margin:0}
-.button{display:inline-block;background:var(--accent);color:white;padding:.65rem 1rem;border-radius:.5rem;font-weight:650}
-pre{overflow:auto;background:#edf3ef;padding:1rem;border-radius:.5rem}code{background:#edf3ef;padding:.1rem .25rem;border-radius:.2rem}
-table{width:100%;border-collapse:collapse;display:block;overflow:auto}th,td{text-align:left;padding:.6rem 1rem;border-bottom:1px solid var(--line)}th{background:#edf3ef}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:17px/1.65 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line);background:var(--surface)}
+nav{max-width:72rem;margin:auto;padding:1rem 2rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.brand{font-size:1.3rem;font-weight:750;margin-right:auto;color:var(--ink)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a[aria-current]{font-weight:700}
+main{max-width:52rem;margin:3rem auto;padding:0 2rem 4rem;min-height:60vh}
+h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:2.6rem}h2{font-size:1.8rem;margin-top:2rem}
+.hero{background:var(--hero);border:1px solid var(--line);border-radius:1rem;padding:2.5rem;margin:1.5rem 0}.hero h1{margin:0}
+.button{display:inline-block;background:var(--accent);color:var(--on-accent);padding:.65rem 1rem;border-radius:.5rem;font-weight:650}
+.theme-toggle{display:inline-flex;align-items:center;gap:.45rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;cursor:pointer;font:inherit;font-size:.85rem}
+.theme-toggle:hover{border-color:var(--accent)}a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+pre{overflow:auto;background:var(--code);padding:1rem;border-radius:.5rem}code{background:var(--code);padding:.1rem .25rem;border-radius:.2rem}
+table{width:100%;border-collapse:collapse;display:block;overflow:auto}th,td{text-align:left;padding:.6rem 1rem;border-bottom:1px solid var(--line)}th{background:var(--code)}
 footer{border-top:1px solid var(--line);text-align:center;padding:1.25rem;color:var(--muted);font-size:.875rem}
-@media(max-width:600px){main{margin:1.5rem auto;padding:0 1rem 2rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}}
+@media(max-width:600px){main{margin:1.5rem auto;padding:0 1rem 2rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}.hero{padding:1.5rem}}
+"""
+
+THEME_INIT = """
+(() => {
+    const root = document.documentElement;
+    try {
+        const saved = localStorage.getItem("scriptobello:theme:" + root.dataset.themeKey);
+        if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+    } catch (error) { /* Default to dark when storage is unavailable. */ }
+})();
+"""
+
+THEME_TOGGLE = """
+(() => {
+    const root = document.documentElement;
+    const toggle = document.getElementById("theme-toggle");
+    const icon = toggle.querySelector("[data-theme-icon]");
+    const label = toggle.querySelector("[data-theme-label]");
+    function update() {
+        const isDark = root.dataset.theme !== "light";
+        icon.textContent = isDark ? "☀" : "☾";
+        label.textContent = isDark ? "Light mode" : "Dark mode";
+        toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
+    toggle.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+        try {
+            localStorage.setItem("scriptobello:theme:" + root.dataset.themeKey, root.dataset.theme);
+        } catch (error) { /* Still allow toggling without storage. */ }
+        update();
+    });
+    update();
+    toggle.hidden = false;
+})();
 """
 
 
@@ -140,6 +180,8 @@ def render(doc: Document, page: Page, namespace: Mapping) -> str:
                 blocks.append(button(block.value))
             elif block.kind == "hero":
                 blocks.append(f'<section class="hero"><h1>{inline(block.value)}</h1></section>')
+            elif block.kind == "section":
+                blocks.append(f"<h2>{inline(block.value)}</h2>")
             elif block.kind == "table":
                 blocks.append(table(lookup(block.value)))
             elif block.kind == "autodoc":
@@ -151,7 +193,7 @@ def render(doc: Document, page: Page, namespace: Mapping) -> str:
         current = ' aria-current="page"' if item.path == page.path else ""
         links.append(f'<a href="{escape(item.path)}"{current}>{escape(item.title)}</a>')
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(page.title)} · {escape(doc.title)}</title><style>{CSS}</style></head>
-<body><header><nav><a class="brand" href="/">{escape(doc.title)}</a>{''.join(links)}</nav></header>
-<main>{''.join(blocks)}</main><footer>Built with ScriptoBello</footer></body></html>"""
+<html lang="en" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(page.title)} · {escape(doc.title)}</title><script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
+<body><header><nav><a class="brand" href="/">{escape(doc.title)}</a>{''.join(links)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>Light mode</span></button></nav></header>
+<main>{''.join(blocks)}</main><footer>Built with ScriptoBello</footer><script>{THEME_TOGGLE}</script></body></html>"""

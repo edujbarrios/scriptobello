@@ -1,8 +1,11 @@
-"""Parse document comments without interpreting strings as source directives."""
+"""Parse native Python comments or direct ScriptoBello documents."""
+import ast
 from dataclasses import dataclass, field
 from pathlib import Path
 import re
 import tokenize
+
+from .theme import DEFAULT_COLOR, normalize_hex
 
 
 @dataclass
@@ -23,9 +26,11 @@ class Page:
 class Document:
     title: str
     pages: list[Page]
+    color: str = DEFAULT_COLOR
 
 
-_DIRECTIVES = {"title", "site", "page", "button", "table", "autodoc", "hero"}
+_DIRECTIVES = {"title", "site", "color", "page", "button", "table", "autodoc", "hero", "section"}
+_DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
 def _route(value: str) -> str:
@@ -36,13 +41,15 @@ def _route(value: str) -> str:
     return "/" + value + "/" if value else "/"
 
 
-def parse(path: Path) -> Document:
+def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     title = path.stem.replace("_", " ").title()
+    color = DEFAULT_COLOR
     pages: list[Page] = []
     current = Page("Home", "/")
     explicit_page = False
     pending: list[str] = []
     start_line = 0
+    fenced = False
 
     def flush():
         if pending:
@@ -51,10 +58,63 @@ def parse(path: Path) -> Document:
                 current.blocks.append(Block("markdown", value, start_line))
             pending.clear()
 
+    i = 0
+    while i < len(lines):
+        line, text = lines[i]
+        i += 1
+        if text.startswith("```"):
+            fenced = not fenced
+        elif not fenced and text.startswith("@"):
+            flush()
+            match = _DIRECTIVE.fullmatch(text)
+            if not match:
+                raise ValueError(f"{path}:{line}: invalid directive {text!r}")
+            name, value = match[1], match[2].strip()
+            if name in {"hero", "section"} and not value:
+                if i < len(lines) and lines[i][1].strip() and not lines[i][1].startswith("@"):
+                    value = lines[i][1].strip()
+                    i += 1
+            if name not in _DIRECTIVES or not value:
+                raise ValueError(f"{path}:{line}: invalid directive {text!r}")
+            try:
+                if name in {"title", "site"}:
+                    title = value
+                elif name == "color":
+                    color = normalize_hex(value)
+                elif name == "page":
+                    label, _, route = value.partition("|")
+                    label = label.strip()
+                    if not label:
+                        raise ValueError("Missing page title")
+                    if current.blocks or explicit_page:
+                        pages.append(current)
+                    default = "/" if not pages else re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+                    current = Page(label, _route(route or default))
+                    explicit_page = True
+                else:
+                    current.blocks.append(Block(name, value, line))
+            except ValueError as exc:
+                raise ValueError(f"{path}:{line}: {exc}") from exc
+            continue
+        if not pending:
+            start_line = line
+        pending.append(text)
+
+    flush()
+    pages.append(current)
+    if len({page.path for page in pages}) != len(pages):
+        raise ValueError("Duplicate page route")
+    if pages[0].path != "/":
+        raise ValueError("The first page must use the root route /")
+    return Document(title, pages, color)
+
+
+def parse(path: Path) -> Document:
+    """Parse only top-level comments in a valid Python source file."""
+    lines = []
     with tokenize.open(path) as source:
-        tokens = tokenize.generate_tokens(source.readline)
         last_line = 0
-        for token in tokens:
+        for token in tokenize.generate_tokens(source.readline):
             if token.type != tokenize.COMMENT or token.start[1] != 0:
                 continue
             line = token.start[0]
@@ -63,37 +123,76 @@ def parse(path: Path) -> Document:
                 line <= 2 and re.match(r".*coding[:=]\s*[-\w.]+", text)
             ):
                 continue
-            if line > last_line + 1 and pending:
-                pending.append("")
+            if line > last_line + 1 and lines:
+                lines.append((last_line + 1, ""))
             last_line = line
-            if text.startswith("@"):
-                flush()
-                name, sep, value = text[1:].partition(":")
-                name, value = name.strip(), value.strip()
-                if name not in _DIRECTIVES or not sep or not value:
-                    raise ValueError(f"{path}:{line}: invalid directive {text!r}")
-                if name in {"title", "site"}:
-                    title = value
-                elif name == "page":
-                    label, _, route = value.partition("|")
-                    label = label.strip()
-                    if not label:
-                        raise ValueError(f"{path}:{line}: missing page title")
-                    if current.blocks or explicit_page:
-                        pages.append(current)
-                    default = "/" if not pages else re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
-                    current = Page(label, _route(route or default))
-                    explicit_page = True
-                else:
-                    current.blocks.append(Block(name, value, line))
+            lines.append((line, text))
+    return _parse_lines(path, lines)
+
+
+def parse_dsl(path: Path) -> tuple[Document, str]:
+    """Extract prose and Python, keeping original code line numbers."""
+    with tokenize.open(path) as source:
+        raw_lines = source.read().splitlines()
+    document_lines: list[tuple[int, str]] = []
+    code = [""] * len(raw_lines)
+    python_start = None
+    fenced = False
+    leading = True
+    for line, text in enumerate(raw_lines, 1):
+        if python_start is not None:
+            if text.rstrip() == "@end":
+                python_start = None
             else:
-                if not pending:
-                    start_line = line
-                pending.append(text)
-    flush()
-    pages.append(current)
-    if len({page.path for page in pages}) != len(pages):
-        raise ValueError("Duplicate page route")
-    if pages[0].path != "/":
-        raise ValueError("The first page must use the root route /")
-    return Document(title, pages)
+                code[line - 1] = text
+            continue
+        if text.startswith("```"):
+            fenced = not fenced
+        if not fenced and text.rstrip() == "@python":
+            python_start = line
+            leading = False
+            document_lines.append((line, ""))
+            continue
+        if not fenced and text.rstrip() == "@end":
+            raise ValueError(f"{path}:{line}: unexpected @end")
+        if leading and not text.strip():
+            continue
+        if leading and re.match(r"^(?:import\s+|from\s+)", text):
+            try:
+                tree = ast.parse(text)
+            except SyntaxError:
+                tree = None
+            if tree and all(isinstance(node, (ast.Import, ast.ImportFrom)) for node in tree.body):
+                code[line - 1] = text
+                continue
+        leading = False
+        document_lines.append((line, text))
+    if python_start is not None:
+        raise ValueError(f"{path}:{python_start}: unclosed @python block (expected @end)")
+    return _parse_lines(path, document_lines), "\n".join(code) + "\n"
+
+
+def detect_format(path: Path, source_format: str = "auto") -> str:
+    if source_format != "auto":
+        if source_format not in {"python", "dsl"}:
+            raise ValueError(f"Invalid source format: {source_format!r}")
+        return source_format
+    if path.suffix.lower() == ".sbd":
+        return "dsl"
+    with tokenize.open(path) as source:
+        text = source.read()
+    try:
+        ast.parse(text, filename=str(path))
+    except SyntaxError:
+        # Keep a real Python syntax error unless a direct directive is present.
+        if any((match := _DIRECTIVE.fullmatch(line)) and
+               match[1] in _DIRECTIVES | {"python"} for line in text.splitlines()):
+            return "dsl"
+        raise
+    return "python"
+
+
+def read_document(path: Path, source_format: str = "auto") -> tuple[Document, str | None]:
+    if detect_format(path, source_format) == "dsl":
+        return parse_dsl(path)
+    return parse(path), None

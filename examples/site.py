@@ -1,6 +1,7 @@
 import scriptobello
 
 # @title: ScriptoBello
+# @color: #0D9488
 # @page: Home | /
 # @hero: Write Python. Publish the web.
 #

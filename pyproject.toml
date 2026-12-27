@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scriptobello"
-version = "0.1.0.dev0"
+version = "0.1.0.dev1"
 description = "Write Python. Publish the web."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +13,9 @@ classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Programming Language :: Python :: 3",
 ]
+
+[project.scripts]
+scriptobello = "scriptobello.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

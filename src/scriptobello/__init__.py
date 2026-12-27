@@ -7,14 +7,14 @@ import sys
 import tempfile
 
 from .render import render
-from .source import parse
+from .source import read_document
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0.dev1"
 
 
-def build(source, output="_site", *, namespace=None):
-    """Render a trusted script's comments and supplied Python namespace as HTML."""
-    document = parse(Path(source))
+def build(source, output="_site", *, namespace=None, source_format="auto", _document=None):
+    """Render a document and the supplied Python namespace as HTML."""
+    document = _document if _document is not None else read_document(Path(source), source_format)[0]
     output = Path(output).resolve()
     # Render everything before touching output files, so source errors leave it intact.
     pages = [(page.path.strip("/"), render(document, page, namespace or {}))
@@ -28,10 +28,10 @@ def build(source, output="_site", *, namespace=None):
     return output
 
 
-def serve(source, *, namespace=None, host="127.0.0.1", port=8000):
+def serve(source, *, namespace=None, host="127.0.0.1", port=8000, source_format="auto", _document=None):
     """Serve a generated snapshot locally (development server only)."""
     with tempfile.TemporaryDirectory(prefix="scriptobello-") as directory:
-        output = build(source, directory, namespace=namespace)
+        output = build(source, directory, namespace=namespace, source_format=source_format, _document=_document)
         handler = partial(SimpleHTTPRequestHandler, directory=str(output))
         with HTTPServer((host, port), handler) as server:
             print(f"ScriptoBello: http://{host}:{server.server_port}", flush=True)
@@ -41,7 +41,7 @@ def serve(source, *, namespace=None, host="127.0.0.1", port=8000):
                 pass
 
 
-def _dispatch(source, namespace, argv):
+def _dispatch(source, namespace, argv, *, document=None):
     parser = argparse.ArgumentParser(description="Publish a Python document.")
     parser.add_argument("--build", action="store_true", help="Generate static HTML")
     parser.add_argument("--output", default="_site", help="Static output directory")
@@ -49,9 +49,9 @@ def _dispatch(source, namespace, argv):
     parser.add_argument("--port", type=int, default=8000, help="Preview port")
     args = parser.parse_args(argv)
     if args.build:
-        print(build(source, args.output, namespace=namespace))
+        print(build(source, args.output, namespace=namespace, _document=document))
     else:
-        serve(source, namespace=namespace, host=args.host, port=args.port)
+        serve(source, namespace=namespace, host=args.host, port=args.port, _document=document)
 
 
 def run():
