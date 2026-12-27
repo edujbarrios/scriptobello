@@ -1,12 +1,15 @@
 """Small, escaped HTML renderer for the initial language subset."""
 from collections.abc import Mapping, Sequence
+import base64
+from io import BytesIO
+from dataclasses import dataclass
 from html import escape
-import inspect
-import re
-from types import ModuleType
-from urllib.parse import urlsplit
 
 from .source import Document, Page
+from .autodoc import autodoc
+from .markup import inline, markdown
+from .navigation import Navigation, page_url, plain, safe_url, search_entries
+from .search import SEARCH_HTML, SEARCH_JS, search_data
 from .theme import theme_css
 
 
@@ -17,7 +20,26 @@ header{border-bottom:1px solid var(--line);background:var(--surface)}
 nav{max-width:72rem;margin:auto;padding:1rem 2rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
 .brand{font-size:1.3rem;font-weight:750;margin-right:auto;color:var(--ink)}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a[aria-current]{font-weight:700}
-main{max-width:52rem;margin:3rem auto;padding:0 2rem 4rem;min-height:60vh}
+main{min-width:0;max-width:52rem;margin:0 auto;width:100%;overflow-wrap:break-word}
+.layout{max-width:78rem;margin:3rem auto;padding:0 2rem 4rem;min-height:60vh;display:grid;grid-template-columns: minmax(0,1fr);gap:3rem}
+.layout.has-toc{grid-template-columns:minmax(0,1fr) minmax(0,13rem)}
+.toc{align-self:start;position:sticky;top:1.5rem;border-left:1px solid var(--line);padding-left:1rem;font-size:.86rem;max-height:calc(100vh - 3rem);overflow:auto}
+.toc h2{font-size:.92rem;margin:0 0 .65rem}.toc ul{list-style:none;padding:0;margin:0}.toc li{margin:.4rem 0;overflow-wrap:anywhere}.toc-level-1{padding-left:.6rem}.toc-level-2{padding-left:1.2rem}
+.toc a{color:var(--muted)}.toc a:hover{color:var(--accent)}
+h1,h2,h3,h4{scroll-margin-top:1.25rem}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+blockquote{border-left:3px solid var(--accent);margin:1rem 0;padding:.6rem 1rem;color:var(--muted);background:var(--surface)}
+.api-entry{border:1px solid var(--line);border-radius:.7rem;padding:1.25rem;margin:1.1rem 0;background:var(--surface)}
+.api-entry h2,.api-entry h3,.api-entry h4{margin:0;overflow-wrap:anywhere}.api-kind{color:var(--muted);font-size:.83rem;margin:.5rem 0}
+.api-signature{margin:.65rem 0;background:var(--code)}.api-section h5{font-size:.95rem;margin:1.1rem 0 .45rem}.docstring{white-space:pre-wrap;overflow-wrap:anywhere}.api-empty,.api-return{color:var(--muted)}
+.callout{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);padding:1rem;border-radius:.5rem;margin:1.3rem 0}.callout p{margin:.3rem 0 0}.callout strong{color:var(--accent)}
+.plot{margin:1.5rem 0}.plot img{display:block;width:100%;height:auto;border-radius:.7rem}.plot figcaption{color:var(--muted);font-size:.9rem;margin:.6rem 0;text-align:center}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site-search{position:relative;min-width:10rem}.site-search input{width:100%;font:inherit;font-size:.9rem;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.site-search input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.search-panel{position:absolute;top:calc(100% + .4rem);right:0;width:min(23rem,85vw);max-height:60vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:.7rem;padding:.65rem;z-index:10;box-shadow:0 8px 24px #00000022}
+.search-panel p{font-size:.82rem;color:var(--muted);margin:.2rem .25rem .5rem}.search-panel ul{list-style:none;margin:0;padding:0}
+.search-panel a{display:block;padding:.6rem;border-radius:.4rem}.search-panel a:hover,.search-panel a:focus-visible{background:var(--hero);text-decoration:none}.search-panel small{display:block;color:var(--muted);font-size:.8rem}
 h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:2.6rem}h2{font-size:1.8rem;margin-top:2rem}
 .hero{background:var(--hero);border:1px solid var(--line);border-radius:1rem;padding:2.5rem;margin:1.5rem 0}.hero h1{margin:0}
 .button{display:inline-block;background:var(--accent);color:var(--on-accent);padding:.65rem 1rem;border-radius:.5rem;font-weight:650}
@@ -26,7 +48,8 @@ h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:2.6rem}h2{font-size:
 pre{overflow:auto;background:var(--code);padding:1rem;border-radius:.5rem}code{background:var(--code);padding:.1rem .25rem;border-radius:.2rem}
 table{width:100%;border-collapse:collapse;display:block;overflow:auto}th,td{text-align:left;padding:.6rem 1rem;border-bottom:1px solid var(--line)}th{background:var(--code)}
 footer{border-top:1px solid var(--line);text-align:center;padding:1.25rem;color:var(--muted);font-size:.875rem}
-@media(max-width:600px){main{margin:1.5rem auto;padding:0 1rem 2rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}.hero{padding:1.5rem}}
+@media(max-width:850px){.layout.has-toc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;grid-row:1;border:1px solid var(--line);padding:.8rem 1rem;border-radius:.5rem}}
+@media(max-width:600px){.layout{margin:1.5rem auto;padding:0 1rem 2rem;gap:1.5rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}.hero{padding:1.5rem}.site-search{flex:1 0 100%;order:2}.search-panel{right:0;left:0;width:100%}}
 """
 
 THEME_INIT = """
@@ -64,63 +87,35 @@ THEME_TOGGLE = """
 """
 
 
-def inline(value: str) -> str:
-    # Treat HTML in source as literal; format only this MVP's inline elements.
-    parts = re.split(r"(`[^`]+`|\*\*[^*]+\*\*)", value)
-    rendered = []
-    for part in parts:
-        if part.startswith("`") and part.endswith("`") and len(part) > 2:
-            rendered.append("<code>" + escape(part[1:-1]) + "</code>")
-        elif part.startswith("**") and part.endswith("**") and len(part) > 4:
-            rendered.append("<strong>" + escape(part[2:-2]) + "</strong>")
-        else:
-            rendered.append(escape(part))
-    return "".join(rendered)
-
-
-def markdown(value: str) -> str:
-    output, paragraph, code = [], [], []
-    fenced = False
-
-    def flush():
-        if paragraph:
-            output.append("<p>" + inline(" ".join(paragraph)) + "</p>")
-            paragraph.clear()
-
-    for line in value.splitlines():
-        if line.startswith("```"):
-            flush()
-            if fenced:
-                output.append("<pre><code>" + escape("\n".join(code)) + "</code></pre>")
-                code.clear()
-            fenced = not fenced
-        elif fenced:
-            code.append(line)
-        elif not line.strip():
-            flush()
-        elif match := re.match(r"^(#{1,6})\s+(.+)$", line):
-            flush()
-            level = len(match[1])
-            output.append(f"<h{level}>{inline(match[2])}</h{level}>")
-        else:
-            paragraph.append(line.strip())
-    if fenced:
-        raise ValueError("Unclosed fenced code block")
-    flush()
-    return "\n".join(output)
-
-
-def button(value: str) -> str:
+def button(value: str, nav: Navigation | None = None) -> str:
     label, sep, url = value.partition("|")
-    url = url.strip()
-    if not sep or not label.strip() or not url:
+    if not sep or not label.strip() or not url.strip():
         raise ValueError("Button syntax: @button: Label | URL")
-    if any(ord(char) < 32 for char in url) or "\\" in url:
-        raise ValueError("Invalid button URL")
-    parsed = urlsplit(url)
-    if parsed.scheme not in {"", "http", "https", "mailto"} or url.startswith("//"):
-        raise ValueError("Unsupported button URL")
-    return f'<p><a class="button" href="{escape(url, quote=True)}">{inline(label.strip())}</a></p>'
+    url = nav.url(url) if nav else safe_url(url)
+    return f'<p><a class="button" href="{escape(url, quote=True)}">{inline(label.strip(), nav)}</a></p>'
+
+
+def callout(value: str, nav: Navigation) -> str:
+    kind, sep, content = value.partition("|")
+    kind = kind.strip().lower()
+    if not sep or kind not in {"note", "tip", "info", "warning"} or not content.strip():
+        raise ValueError("Callout syntax: @callout note|tip|info|warning | Text")
+    return f'<aside class="callout"><strong>{kind.title()}</strong><p>{inline(content.strip(), nav)}</p></aside>'
+
+
+def plot(value, caption: str) -> str:
+    """Embed a matplotlib-compatible figure without a runtime dependency."""
+    savefig = getattr(value, "savefig", None)
+    if not callable(savefig):
+        raise ValueError("@plot expects a matplotlib Figure (or compatible savefig object)")
+    output = BytesIO()
+    savefig(output, format="png", bbox_inches="tight")
+    data = output.getvalue()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("@plot did not return a PNG")
+    image = base64.b64encode(data).decode("ascii")
+    label = escape(caption, quote=True)
+    return f'<figure class="plot"><img src="data:image/png;base64,{image}" alt="{label}" loading="lazy"><figcaption>{escape(caption)}</figcaption></figure>'
 
 
 def table(value) -> str:
@@ -141,59 +136,82 @@ def table(value) -> str:
     return f"<table><thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>"
 
 
-def autodoc(module: ModuleType) -> str:
-    if not isinstance(module, ModuleType):
-        raise ValueError("@autodoc expects an imported module")
-    exports = getattr(module, "__all__", None)
-    if exports is None:
-        exports = [name for name, obj in vars(module).items()
-                   if not name.startswith("_") and getattr(obj, "__module__", None) == module.__name__]
-    result = [f"<h2>{escape(module.__name__)}</h2>"]
-    if inspect.getdoc(module):
-        result.append(f"<p>{escape(inspect.getdoc(module))}</p>")
-    for name in sorted(exports):
-        obj = vars(module).get(name)
-        if not (inspect.isfunction(obj) or inspect.isclass(obj) or inspect.isbuiltin(obj)):
-            continue
-        try:
-            signature = str(inspect.signature(obj))
-        except (ValueError, TypeError):
-            signature = ""
-        result.append(f"<h3><code>{escape(name + signature)}</code></h3>")
-        if doc := inspect.getdoc(obj):
-            result.append(f"<pre>{escape(doc)}</pre>")
-    return "\n".join(result)
+@dataclass
+class RenderedPage:
+    page: Page
+    nav: Navigation
+    content: str
 
 
-def render(doc: Document, page: Page, namespace: Mapping) -> str:
-    def lookup(name):
-        if not name.isidentifier() or name not in namespace:
+def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPage:
+    nav = Navigation(page.path, {item.path for item in doc.pages})
+
+    def lookup(name, *, dotted=False):
+        names = name.split(".") if dotted else [name]
+        if not all(item.isidentifier() for item in names) or names[0] not in namespace:
             raise ValueError(f"Unknown Python name: {name!r}")
-        return namespace[name]
+        value = namespace[names[0]]
+        for part in names[1:]:
+            if part.startswith("_"):
+                raise ValueError(f"Non-public Python member: {name!r}")
+            try:
+                value = vars(value)[part]
+            except (TypeError, KeyError) as exc:
+                raise ValueError(f"Unknown Python member: {name!r}") from exc
+        return value
 
     blocks = []
     for block in page.blocks:
         try:
             if block.kind == "markdown":
-                blocks.append(markdown(block.value))
+                blocks.append(markdown(block.value, nav))
             elif block.kind == "button":
-                blocks.append(button(block.value))
+                blocks.append(button(block.value, nav))
             elif block.kind == "hero":
-                blocks.append(f'<section class="hero"><h1>{inline(block.value)}</h1></section>')
+                rendered = inline(block.value, nav)
+                blocks.append(f'<section class="hero">{nav.heading(1, plain(rendered), rendered)}</section>')
             elif block.kind == "section":
-                blocks.append(f"<h2>{inline(block.value)}</h2>")
+                rendered = inline(block.value, nav)
+                blocks.append(nav.heading(2, plain(rendered), rendered))
             elif block.kind == "table":
                 blocks.append(table(lookup(block.value)))
             elif block.kind == "autodoc":
-                blocks.append(autodoc(lookup(block.value)))
+                blocks.append(autodoc(lookup(block.value, dotted=True), nav))
+            elif block.kind == "callout":
+                blocks.append(callout(block.value, nav))
+            elif block.kind == "plot":
+                name, sep, caption = block.value.partition("|")
+                if not sep or not caption.strip():
+                    raise ValueError("Plot syntax: @plot figure | Description")
+                blocks.append(plot(lookup(name.strip()), caption.strip()))
         except ValueError as exc:
             raise ValueError(f"Line {block.line}: {exc}") from exc
+    return RenderedPage(page, nav, "".join(blocks))
+
+
+def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
+    page, nav = item.page, item.nav
     links = []
-    for item in doc.pages:
-        current = ' aria-current="page"' if item.path == page.path else ""
-        links.append(f'<a href="{escape(item.path)}"{current}>{escape(item.title)}</a>')
+    for target in doc.pages:
+        current = ' aria-current="page"' if target.path == page.path else ""
+        links.append(f'<a href="{escape(page_url(page.path, target.path), quote=True)}"{current}>{escape(target.title)}</a>')
+    toc = nav.toc()
+    layout = "layout has-toc" if toc else "layout"
     return f"""<!doctype html>
 <html lang="en" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} · {escape(doc.title)}</title><script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
-<body><header><nav><a class="brand" href="/">{escape(doc.title)}</a>{''.join(links)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>Light mode</span></button></nav></header>
-<main>{''.join(blocks)}</main><footer>Built with ScriptoBello</footer><script>{THEME_TOGGLE}</script></body></html>"""
+<body><header><nav aria-label="Main navigation"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{escape(doc.title)}</a>{''.join(links)}{SEARCH_HTML}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>Light mode</span></button></nav></header>
+<div class="{layout}"><main>{item.content}</main>{toc}</div><footer>Built with ScriptoBello</footer>
+<script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script></body></html>"""
+
+
+def render_site(doc: Document, namespace: Mapping) -> list[tuple[str, str]]:
+    """Render each page once, then add a shared cross-page search index."""
+    rendered = [render_content(doc, page, namespace) for page in doc.pages]
+    entries = [entry for item in rendered for entry in search_entries(item.page.path, item.page.title, item.content)]
+    return [(item.page.path.strip("/"), render_page(doc, item, entries)) for item in rendered]
+
+
+def render(doc: Document, page: Page, namespace: Mapping) -> str:
+    """Render a page with the full document search index."""
+    return dict(render_site(doc, namespace))[page.path.strip("/")]

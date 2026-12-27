@@ -1,0 +1,146 @@
+"""Portable links, stable section anchors and a compact static search index."""
+from dataclasses import dataclass, field
+from html import escape
+from html.parser import HTMLParser
+import posixpath
+import re
+import unicodedata
+from urllib.parse import urlsplit, urlunsplit
+
+
+def page_url(current: str, target: str) -> str:
+    """Relative links also work from a subdirectory or file:// export."""
+    start = current.strip("/") or "."
+    end = posixpath.join(target.strip("/"), "index.html")
+    return posixpath.relpath(end, start=start)
+
+
+def safe_url(url: str, *, current: str = "/", routes: set[str] | None = None) -> str:
+    url = url.strip()
+    if not url or any(ord(char) < 32 for char in url) or "\\" in url:
+        raise ValueError("Invalid URL")
+    parsed = urlsplit(url)
+    if parsed.scheme not in {"", "http", "https", "mailto"} or url.startswith("//"):
+        raise ValueError("Unsupported URL")
+    if routes is not None and not parsed.scheme and parsed.path.startswith("/"):
+        canonical = "/" + parsed.path.strip("/") + "/" if parsed.path.strip("/") else "/"
+        if canonical in routes:
+            relative = page_url(current, canonical)
+            return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
+    return url
+
+
+def slug(value: str) -> str:
+    value = unicodedata.normalize("NFKD", value)
+    value = "".join(c for c in value if not unicodedata.combining(c))
+    return re.sub(r"[^\w]+", "-", value.lower(), flags=re.UNICODE).strip("-_") or "section"
+
+
+class _Text(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+def plain(html: str) -> str:
+    parser = _Text()
+    parser.feed(html)
+    return " ".join(" ".join(parser.parts).split())
+
+
+@dataclass
+class Heading:
+    anchor: str
+    label: str
+    level: int
+
+
+@dataclass
+class Navigation:
+    current: str
+    routes: set[str]
+    headings: list[Heading] = field(default_factory=list)
+    used: set[str] = field(default_factory=set)
+
+    def heading(self, level: int, label: str, rendered: str | None = None) -> str:
+        root = slug(label)
+        anchor = root
+        number = 2
+        while anchor in self.used:
+            anchor = f"{root}-{number}"
+            number += 1
+        self.used.add(anchor)
+        self.headings.append(Heading(anchor, label, level))
+        body = escape(label) if rendered is None else rendered
+        return f'<h{level} id="{escape(anchor, quote=True)}">{body}</h{level}>'
+
+    def url(self, url: str) -> str:
+        return safe_url(url, current=self.current, routes=self.routes)
+
+    def toc(self) -> str:
+        entries = [item for item in self.headings if 2 <= item.level <= 4]
+        if not entries:
+            return ""
+        base = min(entry.level for entry in entries)
+        items = "".join(f'<li class="toc-level-{entry.level - base}"><a href="#{escape(entry.anchor)}">'
+                        f'{escape(entry.label)}</a></li>' for entry in entries)
+        return f'<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul>{items}</ul></aside>'
+
+
+class _Sections(HTMLParser):
+    def __init__(self, path: str, title: str):
+        super().__init__(convert_charrefs=True)
+        self.path, self.title = path, title
+        self.items = []
+        self.anchor = ""
+        self.label = title
+        self.text = []
+        self.heading_level = None
+        self.heading_text = []
+        self.heading_anchor = ""
+
+    def finish_section(self):
+        text = " ".join(" ".join(self.text).split())
+        if self.anchor or text:
+            self.items.append({"path": self.path, "anchor": self.anchor,
+                               "title": self.title, "label": self.label,
+                               "excerpt": text[:240], "terms": text[:1500]})
+        self.text.clear()
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            ids = dict(attrs)
+            if ids.get("id"):
+                self.finish_section()
+                self.heading_level = tag
+                self.heading_anchor = ids["id"]
+                self.heading_text = []
+
+    def handle_data(self, data):
+        if self.heading_level:
+            self.heading_text.append(data)
+        else:
+            self.text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == self.heading_level:
+            self.anchor = self.heading_anchor
+            self.label = " ".join(" ".join(self.heading_text).split())
+            self.heading_level = None
+
+    def finish(self):
+        self.finish_section()
+        # A page-level result always exists, including pages with only headings.
+        if not self.items or self.items[0]["anchor"]:
+            self.items.insert(0, {"path": self.path, "anchor": "", "title": self.title,
+                                  "label": self.title, "excerpt": "", "terms": ""})
+        return self.items
+
+
+def search_entries(path: str, title: str, html: str) -> list[dict]:
+    parser = _Sections(path, title)
+    parser.feed(html)
+    return parser.finish()

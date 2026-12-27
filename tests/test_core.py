@@ -19,7 +19,7 @@ class CoreTests(unittest.TestCase):
             reference = (result / "reference" / "index.html").read_text()
             self.assertIn("Write Python. Publish the web.", home)
             self.assertIn("&lt;January&gt;", home)
-            self.assertIn('href="/reference/"', home)
+            self.assertIn('href="reference/index.html"', home)
             self.assertIn("build", reference)
 
     def test_ignore_fake_comments_and_inline_comments(self):

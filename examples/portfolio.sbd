@@ -1,4 +1,5 @@
 import scriptobello
+import demo_api
 
 @title ScriptoBello
 @color #8B5CF6
@@ -7,6 +8,12 @@ import scriptobello
 @hero A website made from a single file
 
 Publish beautiful pages with plain text, direct macros and Python.
+
+- One executable document
+- Dark-first themes and a single brand color
+- Search and navigable API references
+
+@callout tip | Try searching for **normalize** in the top navigation.
 
 @button Explore the documentation | /reference/
 
@@ -27,3 +34,7 @@ records = [
 @hero Python-native documentation
 
 @autodoc scriptobello
+
+@section Example package
+
+@autodoc demo_api

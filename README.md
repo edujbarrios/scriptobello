@@ -115,7 +115,7 @@ scriptobello examples/portfolio.sbd --build
 
 ## Initial syntax
 
-In native mode, only top-level Python comment lines become content. Place a Markdown heading marker after the Python comment marker, e.g. `# ## Heading`. In native or direct mode, blank lines separate paragraphs. Inline bold, code and fenced code blocks are supported. This is a limited Markdown subset, not yet full Markdown.
+In native mode, only top-level Python comment lines become content. Place a Markdown heading marker after the Python comment marker, e.g. `# ## Heading`. In native or direct mode, blank lines separate paragraphs. Headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code and fenced code blocks are supported. Raw HTML is escaped. This is a limited Markdown subset, not yet full Markdown.
 
 | Directive | Purpose |
 | --- | --- |
@@ -126,19 +126,81 @@ In native mode, only top-level Python comment lines become content. Place a Mark
 | `@hero: Title` | Hero heading |
 | `@button: Label \| https://example.com` | Link button |
 | `@table: records` | Table from a list of dictionaries or a compatible dataframe |
-| `@autodoc: module` | Reference for public functions/classes in an imported module |
+| `@autodoc: module` | Reference for public functions/classes in an imported module, or a specific class/function |
+| `@callout: tip \| Helpful text` | Note, tip, information or warning block |
+| `@plot: fig \| Description` | Embed a Matplotlib-compatible figure as a PNG |
 
 The first page must use `/`. Module and table names refer to variables in the document namespace; arbitrary expressions are not evaluated.
+
+## Documentation and publishing
+
+```text
+import my_library
+
+@title My library
+@color #0D9488
+
+@page Home | /
+@hero My project
+@button API reference | /reference/
+
+@page API reference | /reference/
+@autodoc my_library
+```
+
+The API renderer reads public functions and classes (using `__all__` when
+present), signatures, parameter names, kinds, annotations, defaults, return
+types and docstrings. It also documents directly declared public instance,
+class and static methods and properties. Google- and NumPy-style docstring
+section headings are recognized; detailed entries are preserved as text
+rather than fully parsed field lists. A specific imported class or function
+can be selected with `@autodoc my_library.ClassName` or
+`@autodoc my_library.function_name`. It does not recursively discover
+subpackages or inherited members yet.
+
+Pages automatically receive stable section anchors and a table of contents.
+A compact client-side search index covers page titles, headings and the first
+1,500 characters of text within each section. All generated pages include the
+index, so searching needs no server or third-party service. Known internal
+page links are relative and target `index.html`, making the exported site
+portable to a subfolder, GitHub Pages or a local directory.
+
+## Scientific graphics
+
+Matplotlib is an optional dependency for authors who want plots.
+
+```text
+import matplotlib.pyplot as plt
+
+@title Data report
+@color #0D9488
+
+@python
+fig, ax = plt.subplots()
+ax.plot([1, 2, 3], [2, 4, 8])
+@end
+
+@plot fig | Growth over time
+```
+
+The PNG is embedded in the generated HTML, with the supplied description
+as alternative text and a caption. Exported charts retain their original
+Matplotlib style in both web themes. No plot library is required to view them.
+
+Try `pip install matplotlib` and
+`scriptobello examples/science.sbd --build` for the optional chart example.
 
 ## Scope
 
 - Self-contained static HTML per page; no runtime dependencies.
 - Direct DSL and backwards-compatible Python native mode.
-- Multipage navigation, basic markup, buttons, tables, introductory autodoc.
+- Multipage navigation, heading anchors, automatic contents, local cross-page search.
+- Markdown subset, buttons, callouts, tables and optional Matplotlib charts.
+- Automatic API references with signatures, docstrings, methods and properties.
 - Single-seed palettes, dark-first themes and a persistent light/dark toggle.
 - Local HTTP preview with no live reload for now; do not use the development server in production.
 - Run only trusted source files: Python code executes normally.
-- Planned: complete Markdown, richer docstrings and API reference, plots, search, live reload, production deployment documentation and an open-source release.
+- Planned: complete Markdown, recursive package discovery, fully parsed docstrings, interactive plots, live reload, production deployment documentation and an open-source release.
 
 ## Tests
 
@@ -151,6 +213,7 @@ Optional JavaScript runtime smoke test (requires Node.js):
 ```bash
 scriptobello examples/portfolio.sbd --build
 node tests/test_theme_runtime.cjs _site
+node tests/test_search_runtime.cjs _site
 ```
 
-This tests the generated toggle scripts with a simulated DOM and storage.
+These tests exercise the generated theme and search scripts with a simulated DOM and storage.
