@@ -21,7 +21,7 @@ On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
 ## Quickstart: direct ScriptoBello syntax
 
-Save this as `web.sbd` (or `web.py` when you prefer that extension):
+Save this as **`web.py`**, the primary ScriptoBello document extension:
 
 ```text
 import scriptobello
@@ -44,16 +44,24 @@ records = [{"Month": "January", "Sales": 120}]
 ```
 
 ```bash
-scriptobello web.sbd
-scriptobello web.sbd --build
+scriptobello web.py
+scriptobello web.py --build
 # Equivalent:
-python -m scriptobello web.sbd --build
+python -m scriptobello web.py --build
 ```
 
-A direct document is not valid Python syntax; use the ScriptoBello command
-rather than `python web.sbd` or `python web.py`. The command recognises `.sbd`
-and automatically detects direct directives in Python files that fail Python
-syntax validation. `--format dsl` forces the direct format.
+The primary extension is `.py` for both authoring modes. The ScriptoBello
+command automatically distinguishes direct macros from valid native Python
+syntax. A direct-macro `.py` document is interpreted by **ScriptoBello**, not
+the standard Python interpreter: invoke `scriptobello web.py` or
+`python -m scriptobello web.py`, not `python web.py`.
+
+Ordinary Python files with document comments still work with `python web.py`.
+Use `--format dsl` to explicitly select direct macros, or `--format python`
+for native Python. The alternative `.sbd` extension remains supported for
+compatibility with earlier documents. Standard Python linters and formatters
+may report syntax errors in direct-macro `.py` documents; select native mode
+if strict Python tooling compatibility is needed.
 Leading single-line imports and explicit `@python` / `@end` blocks execute in
 one shared Python namespace. Data directives use the final namespace after
 execution. Other lines are prose or Markdown; direct macros accept a space or a colon.
@@ -110,7 +118,7 @@ Try the included multipage demo:
 ```bash
 python examples/site.py
 python examples/site.py --build
-scriptobello examples/portfolio.sbd --build
+scriptobello examples/portfolio.py --build
 ```
 
 ## Initial syntax
@@ -188,7 +196,7 @@ as alternative text and a caption. Exported charts retain their original
 Matplotlib style in both web themes. No plot library is required to view them.
 
 Try `pip install matplotlib` and
-`scriptobello examples/science.sbd --build` for the optional chart example.
+`scriptobello examples/science.py --build` for the optional chart example.
 
 ## Scope
 
@@ -211,7 +219,7 @@ python -m unittest discover -s tests -v
 Optional JavaScript runtime smoke test (requires Node.js):
 
 ```bash
-scriptobello examples/portfolio.sbd --build
+scriptobello examples/portfolio.py --build
 node tests/test_theme_runtime.cjs _site
 node tests/test_search_runtime.cjs _site
 ```

@@ -40,7 +40,7 @@ class ThemeTests(unittest.TestCase):
             self.assertIn("import scriptobello", code)
 
     def test_dsl_cli_generates_theme_on_every_page(self):
-        source = Path(__file__).resolve().parents[1] / "examples" / "portfolio.sbd"
+        source = Path(__file__).resolve().parents[1] / "examples" / "portfolio.py"
         with tempfile.TemporaryDirectory() as output:
             subprocess.run([sys.executable, "-m", "scriptobello", str(source),
                             "--build", "--output", output], check=True, capture_output=True)
@@ -54,7 +54,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_python_blocks_and_literal_macro_in_fence(self):
         with tempfile.TemporaryDirectory() as output:
-            path = Path(output) / "site.sbd"
+            path = Path(output) / "site.py"
             path.write_text("@title Demo\n```text\n@color #XYZ\n```\n@python\nvalue = 1\n@end\n")
             doc, code = parse_dsl(path)
             self.assertIn("@color #XYZ", doc.pages[0].blocks[0].value)

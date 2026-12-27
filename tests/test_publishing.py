@@ -38,7 +38,7 @@ class _Document(HTMLParser):
 class PublishingTests(unittest.TestCase):
     def test_toc_search_unique_anchors_and_portable_links(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory) / "site.sbd"
+            source = Path(directory) / "site.py"
             source.write_text("""@title Site
 @page Home | /
 @section Café
@@ -81,7 +81,7 @@ Unique keyword and </script> literal.
         module.__all__ = ["Widget"]
         module.Widget = Widget
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory) / "docs.sbd"
+            source = Path(directory) / "docs.py"
             source.write_text("@autodoc example.Widget\n")
             output = scriptobello.build(source, Path(directory) / "public", namespace={"example": module})
             html = (output / "index.html").read_text()
@@ -95,7 +95,7 @@ Unique keyword and </script> literal.
             def savefig(self, file, **kwargs):
                 file.write(b"\x89PNG\r\n\x1a\n" + b"test")
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory) / "site.sbd"
+            source = Path(directory) / "site.py"
             source.write_text("""# A heading
 - First
 - Second

@@ -9,9 +9,10 @@ from .source import read_document
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Publish a ScriptoBello document")
-    parser.add_argument("source", type=Path)
-    parser.add_argument("--format", choices=("auto", "python", "dsl"), default="auto")
+    parser = argparse.ArgumentParser(description="Publish a .py ScriptoBello document (direct macros or native Python)")
+    parser.add_argument("source", type=Path, help="Primary .py document; legacy .sbd files also work")
+    parser.add_argument("--format", choices=("auto", "python", "dsl"), default="auto",
+                        help="Auto-detect .py format, or force native Python or direct macros")
     parser.add_argument("--build", action="store_true", help="Generate static HTML")
     parser.add_argument("--output", default="_site", help="Static output directory")
     parser.add_argument("--host", default="127.0.0.1", help="Preview bind address")

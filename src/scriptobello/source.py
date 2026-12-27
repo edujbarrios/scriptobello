@@ -173,12 +173,13 @@ def parse_dsl(path: Path) -> tuple[Document, str]:
 
 
 def detect_format(path: Path, source_format: str = "auto") -> str:
+    """Distinguish native Python and direct macros, both authored as .py."""
     if source_format != "auto":
         if source_format not in {"python", "dsl"}:
             raise ValueError(f"Invalid source format: {source_format!r}")
         return source_format
     if path.suffix.lower() == ".sbd":
-        return "dsl"
+        return "dsl"  # Legacy explicit direct-document extension.
     with tokenize.open(path) as source:
         text = source.read()
     try:
