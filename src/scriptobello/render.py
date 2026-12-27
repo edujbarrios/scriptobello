@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from html import escape
 
 from .source import Document, Page
-from .autodoc import autodoc
+from .autodoc import autodoc, autodoc_package
 from .markup import inline, markdown
 from .navigation import Navigation, page_url, plain, safe_url, search_entries
 from .search import SEARCH_HTML, SEARCH_JS, search_data
@@ -177,6 +177,8 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 blocks.append(table(lookup(block.value)))
             elif block.kind == "autodoc":
                 blocks.append(autodoc(lookup(block.value, dotted=True), nav))
+            elif block.kind == "autodoc-package":
+                blocks.append(autodoc_package(lookup(block.value, dotted=True), nav))
             elif block.kind == "callout":
                 blocks.append(callout(block.value, nav))
             elif block.kind == "plot":

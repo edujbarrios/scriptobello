@@ -1,6 +1,8 @@
 """Create navigable API references from imported Python objects."""
 from html import escape
 import inspect
+import importlib
+import pkgutil
 import re
 from types import ModuleType
 
@@ -129,4 +131,42 @@ def autodoc(obj, nav: Navigation) -> str:
             result.append(_class(name, member, nav, 3))
         elif inspect.isfunction(member) or inspect.isbuiltin(member):
             result.append(_entry(name, member, nav))
+    return "".join(result)
+
+
+def autodoc_package(package, nav: Navigation) -> str:
+    """Discover and document public submodules of a trusted imported package.
+
+    Discovery is explicit because importing a module can execute its code.
+    Import errors become visible warnings rather than hiding an entire package.
+    """
+    if not isinstance(package, ModuleType) or not hasattr(package, "__path__"):
+        raise ValueError("@autodoc-package expects an imported package")
+    result = []
+    visited = set()
+
+    def walk(module):
+        if module.__name__ in visited:
+            return
+        visited.add(module.__name__)
+        result.append(autodoc(module, nav))
+        if not hasattr(module, "__path__"):
+            return
+        children = sorted(pkgutil.iter_modules(module.__path__, module.__name__ + "."),
+                          key=lambda child: child.name)
+        for child in children:
+            if child.name.rsplit(".", 1)[-1].startswith("_") or child.name in visited:
+                continue
+            try:
+                imported = importlib.import_module(child.name)
+            except Exception as exc:
+                visited.add(child.name)
+                result.append(nav.heading(3, child.name))
+                result.append(f'<aside class="callout"><strong>Module unavailable</strong>'
+                              f'<p>Could not import {escape(child.name)} ({escape(type(exc).__name__)}). '
+                              'Check the package and its optional dependencies.</p></aside>')
+                continue
+            walk(imported)
+
+    walk(package)
     return "".join(result)

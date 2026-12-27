@@ -6,6 +6,7 @@ import sys
 
 from . import _dispatch
 from .source import read_document
+from .preview import preview
 
 
 def main():
@@ -14,11 +15,15 @@ def main():
     parser.add_argument("--format", choices=("auto", "python", "dsl"), default="auto",
                         help="Auto-detect .py format, or force native Python or direct macros")
     parser.add_argument("--build", action="store_true", help="Generate static HTML")
+    parser.add_argument("--no-reload", action="store_true", help="Preview a single snapshot without live reload")
     parser.add_argument("--output", default="_site", help="Static output directory")
     parser.add_argument("--host", default="127.0.0.1", help="Preview bind address")
     parser.add_argument("--port", type=int, default=8000, help="Preview port")
     args = parser.parse_args()
     source = args.source.resolve()
+    if not args.build and not args.no_reload:
+        preview(source, source_format=args.format, host=args.host, port=args.port)
+        return
     document, program = read_document(source, args.format)
     sys.path.insert(0, str(source.parent))
     old_argv = sys.argv
@@ -33,13 +38,13 @@ def main():
             exec(compile(program, str(source), "exec"), namespace)
         else:
             namespace = runpy.run_path(str(source), run_name="__scriptobello__")
+        rest = ["--output", args.output, "--host", args.host, "--port", str(args.port)]
+        if args.build:
+            rest.append("--build")
+        _dispatch(source, namespace, rest, document=document)
     finally:
         sys.argv = old_argv
         sys.path.pop(0)
-    rest = ["--output", args.output, "--host", args.host, "--port", str(args.port)]
-    if args.build:
-        rest.append("--build")
-    _dispatch(source, namespace, rest, document=document)
 
 
 if __name__ == "__main__":

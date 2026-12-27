@@ -29,7 +29,7 @@ class Document:
     color: str = DEFAULT_COLOR
 
 
-_DIRECTIVES = {"title", "site", "color", "page", "button", "table", "autodoc", "hero", "section", "callout", "plot"}
+_DIRECTIVES = {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 

@@ -1,0 +1,32 @@
+# Changelog
+
+## 0.1.0.dev4 (private development)
+
+- Default CLI preview now reloads after source or local dependency changes.
+- Rebuilds run in an isolated interpreter and retain the last successful site after errors.
+- Preview-only reload script is never included in static exports.
+- Add opt-in recursive `@autodoc-package` with public submodule discovery and visible import errors.
+- Add wheel build and clean-environment installation verification.
+- Add integration tests for preview recovery and package documentation.
+- No publication or open-source license assignment.
+
+## 0.1.0.dev3
+
+- Primary document extension is `.py`; legacy `.sbd` is still accepted.
+- Both native Python and direct macro documents are detected automatically.
+
+## 0.1.0.dev2
+
+- API references with signatures, class methods and properties.
+- Static search, section anchors, table of contents, portable relative links.
+- Expanded Markdown subset, callouts and optional Matplotlib graphics.
+
+## 0.1.0.dev1
+
+- Direct macro syntax.
+- Single-color palette generation, dark-first themes and a persistent theme toggle.
+
+## 0.1.0.dev0
+
+- Initial editable package with native Python comments, HTML export, tables,
+  navigation and introductory API documentation.

@@ -109,7 +109,33 @@ python web.py
 python web.py --build
 ```
 
-The first command starts a local development preview at http://127.0.0.1:8000. The second generates a static site in `_site/`.
+The first command starts a local development preview at http://127.0.0.1:8000.
+The second generates a static site in `_site/`. When invoked directly through
+native Python, `scriptobello.run()` previews a single snapshot. For the live
+development workflow, invoke the ScriptoBello CLI instead.
+
+## Live development
+
+```bash
+scriptobello web.py
+scriptobello web.py --no-reload
+scriptobello web.py --build
+```
+
+By default the CLI preview reloads automatically when the open browser polls
+and detects changes in the source document, nearby Python modules or common
+local data files. Each rebuild runs the trusted document in a fresh Python
+interpreter, so code and imported module changes take effect. A failed
+rebuild keeps the last successful site visible and shows a notice; saving
+again retries. If the first build fails, the preview shows a recoverable error
+page. `--no-reload` serves only a snapshot, and `--build` never includes the
+development reload script.
+
+The watcher covers the document directory and its subdirectories and excludes
+hidden directories, virtual environments named `venv`, generated output
+`_site`, build caches and common dependency folders. Dependencies outside
+that directory are not watched. This server is only for local development;
+publish static output or use a production server for deployment.
 
 Use `python -m scriptobello web.py --build` or `python -m scriptobello web.py` if you prefer the import-only source format; this executes the document's top-level Python code, without running its `if __name__ == "__main__"` block. Importing the package alone does not start a server.
 
@@ -135,6 +161,7 @@ In native mode, only top-level Python comment lines become content. Place a Mark
 | `@button: Label \| https://example.com` | Link button |
 | `@table: records` | Table from a list of dictionaries or a compatible dataframe |
 | `@autodoc: module` | Reference for public functions/classes in an imported module, or a specific class/function |
+| `@autodoc-package: package` | Recursively discover and document public submodules |
 | `@callout: tip \| Helpful text` | Note, tip, information or warning block |
 | `@plot: fig \| Description` | Embed a Matplotlib-compatible figure as a PNG |
 
@@ -163,8 +190,23 @@ class and static methods and properties. Google- and NumPy-style docstring
 section headings are recognized; detailed entries are preserved as text
 rather than fully parsed field lists. A specific imported class or function
 can be selected with `@autodoc my_library.ClassName` or
-`@autodoc my_library.function_name`. It does not recursively discover
-subpackages or inherited members yet.
+`@autodoc my_library.function_name`. For recursive discovery, use the explicit package macro:
+
+```text
+import my_library
+
+@title Package reference
+@autodoc-package my_library
+```
+
+Public submodules and subpackages are discovered and documented in one page.
+Modules beginning with an underscore are skipped; import failures are shown
+as warnings. Discovery imports modules and can execute package initialization
+code. Use it only with trusted packages, and prefer selective `@autodoc`
+for large packages or packages with side effects. Inherited class members are
+not documented yet.
+
+Try `scriptobello examples/package_docs.py --build`.
 
 Pages automatically receive stable section anchors and a table of contents.
 A compact client-side search index covers page titles, headings and the first
@@ -206,9 +248,9 @@ Try `pip install matplotlib` and
 - Markdown subset, buttons, callouts, tables and optional Matplotlib charts.
 - Automatic API references with signatures, docstrings, methods and properties.
 - Single-seed palettes, dark-first themes and a persistent light/dark toggle.
-- Local HTTP preview with no live reload for now; do not use the development server in production.
+- Local HTTP preview with automatic reload, isolated rebuilds and recovery from source errors; not for production.
 - Run only trusted source files: Python code executes normally.
-- Planned: complete Markdown, recursive package discovery, fully parsed docstrings, interactive plots, live reload, production deployment documentation and an open-source release.
+- Planned: complete Markdown, fully parsed docstrings, interactive plots, production deployment documentation and an open-source release.
 
 ## Tests
 
@@ -225,3 +267,24 @@ node tests/test_search_runtime.cjs _site
 ```
 
 These tests exercise the generated theme and search scripts with a simulated DOM and storage.
+
+## Pre-publication check
+
+Run the complete unit and integration test suite, then verify the wheel:
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/check_release.py
+```
+
+For offline testing with existing setuptools/wheel tooling, add
+`--no-build-isolation` to the release check. The script builds a wheel, creates
+a clean virtual environment, installs the wheel without dependencies, checks
+the installed version and CLI entry point, and renders the portfolio example.
+It does not publish to PyPI.
+
+Optional live-reload browser-runtime test with Node.js:
+
+```bash
+python -c "from scriptobello.preview import _RELOAD_SCRIPT; print(_RELOAD_SCRIPT.replace('__REVISION__', '1'))" | node tests/test_reload_runtime.cjs
+```
