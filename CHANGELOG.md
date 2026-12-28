@@ -1,5 +1,9 @@
 # Changelog
 
+## SEO metadata (unreleased)
+
+- Add optional Open Graph title, description and absolute HTTP(S) image directives.
+
 ## Legal footer (unreleased)
 
 - Add optional site-wide copyright, rights, license, terms, privacy, cookies, legal notice and contact macros with localized footer labels and portable links.
