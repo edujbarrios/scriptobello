@@ -1,5 +1,13 @@
 # Changelog
 
+## Python-first publishing (unreleased)
+
+- Add script-free output with `@runtime static`, including a strict browser script policy and native HTML fallbacks.
+- Add `@theme dark|light` to choose the initial palette without changing the existing dark default.
+- Export deterministic, link-audited ZIP bundles via `--archive` and `export_zip()`.
+- Remove injected JavaScript from browser quality checks; exercise clipboard, layout and image checks through Python. Add a regression test that prevents JS test files and script injection.
+- Preserve manual-refresh live development for script-free previews. Update the standalone official guide and examples.
+
 ## Component toolkit and identity (unreleased)
 
 - Add keyboard-accessible tabs with no-script and deep-link support, numbered steps and native progress bars.

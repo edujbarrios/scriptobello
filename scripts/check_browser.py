@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 from playwright.sync_api import expect, sync_playwright
+from browser_checks import assert_clipboard, assert_no_horizontal_overflow
 
 
 SOURCE = """@title Browser demo
@@ -73,11 +74,14 @@ def main():
                 expect(page.locator(".code-language")).to_have_text("Python")
                 page.get_by_role("button", name="Copy code").click()
                 expect(page.get_by_role("button", name="Copied!")).to_be_visible()
-                assert page.evaluate("navigator.clipboard.readText()") == 'print("Hello")'
+                assert_clipboard(page, 'print("Hello")')
                 # Responsive layout and keyboard search should work at narrow viewport.
                 page.set_viewport_size({"width": 390, "height": 844})
-                assert page.locator(".columns").evaluate("el => getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length") == 1
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                first = page.locator(".columns .card").nth(0).bounding_box()
+                second = page.locator(".columns .card").nth(1).bounding_box()
+                assert first and second and abs(first["x"] - second["x"]) < 1
+                assert second["y"] >= first["y"] + first["height"]
+                assert_no_horizontal_overflow(page)
                 page.keyboard.press("Control+k")
                 search = page.get_by_role("searchbox", name="Search this site")
                 expect(search).to_be_focused()
@@ -96,7 +100,8 @@ def main():
                 expect(page.locator(".code-language")).to_have_text("JavaScript")
                 expect(page.locator(".syntax-keyword")).to_have_text("const")
                 page.get_by_role("button", name="Copy code").click()
-                assert page.evaluate("navigator.clipboard.readText()") == 'const result = "Hello";'
+                expect(page.get_by_role("button", name="Copied!")).to_be_visible()
+                assert_clipboard(page, 'const result = "Hello";')
                 footer = page.get_by_role("navigation", name="Footer navigation")
                 expect(page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Terms")).to_have_count(0)
                 expect(page.locator(".footer-copyright")).to_have_text("© 2026 Example")
@@ -128,6 +133,18 @@ def main():
                 expect(fallback.locator("#theme-toggle")).not_to_be_visible()
                 expect(fallback.get_by_role("link", name="Docs")).to_be_visible()
                 noscript.close()
+                static = SOURCE.replace("@title Browser demo", "@title Browser demo\n@runtime static\n@theme light")
+                source.write_text(static, encoding="utf-8")
+                expect(page.locator("html")).to_have_attribute("data-runtime", "static", timeout=20000)
+                page.goto(url)
+                expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                expect(page.locator("script")).to_have_count(0)
+                expect(page.get_by_role("searchbox")).to_have_count(0)
+                page.get_by_text("Code sample", exact=True).click()
+                expect(page.locator(".details")).to_have_attribute("open", "")
+                source.write_text(static.replace("Hello from ScriptoBello", "Static refresh"), encoding="utf-8")
+                page.reload()
+                expect(page.get_by_role("heading", name="Static refresh")).to_be_visible()
                 browser.close()
             print("Real browser: responsive layout, metric, details, clipboard, keyboard search, Spanish UI, theme persistence, live reload and error recovery passed.")
         finally:

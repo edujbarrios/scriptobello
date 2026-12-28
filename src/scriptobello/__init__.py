@@ -1,5 +1,7 @@
 """ScriptoBello: Python-native web publishing."""
 import argparse
+from io import BytesIO
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from functools import partial
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
@@ -73,6 +75,60 @@ def render_pages(source: str | Path, *, namespace=None,
     document = check_source(Path(source), source_format)
     return {f"{route}/index.html" if route else "index.html": html
             for route, html in render_site(document, namespace or {})}
+
+
+def _export_document(document, output, namespace):
+    target = Path(output).absolute()
+    if target.suffix.lower() != ".zip":
+        raise ValueError("Archive output must have a .zip extension")
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(f"Refusing to overwrite {target}")
+    pages = render_site(document, namespace or {})
+    issues = audit_site(pages, assets=publication_paths(document))
+    if issues:
+        raise ValueError("Link validation failed:\n" + "\n".join(issues))
+    files = {f"{route}/index.html" if route else "index.html": html for route, html in pages}
+    files.update(publication_files(document))
+    buffer = BytesIO()
+    with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as archive:
+        for name, content in sorted(files.items()):
+            info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = ZIP_DEFLATED
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, content)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("xb") as file:
+        try:
+            file.write(buffer.getbuffer())
+        except OSError:
+            file.close()
+            target.unlink(missing_ok=True)
+            raise
+    return target
+
+
+def export_zip(source: str | Path, output: str | Path = "site.zip", *,
+               namespace=None, source_format: str = "auto") -> Path:
+    """Export a validated, reproducible ZIP archive ready for static hosting.
+
+    Args:
+        source: Native Python file or direct ScriptoBello document.
+        output: Destination ZIP file; existing files are never overwritten.
+        namespace: Precomputed values for Python-backed macros.
+        source_format: Auto-detect the source, or use python or dsl.
+
+    Returns:
+        Absolute path to the archive.
+
+    Notes:
+        The archive contains rendered pages and opt-in publication assets,
+        not the build manifest or Python source unless explicitly exported.
+        Identical rendered inputs produce identical bytes. Link validation
+        runs before writing. Python document code is never executed here.
+    """
+    document = check_source(Path(source), source_format)
+    return _export_document(document, output, namespace)
 
 
 def validate(source: str | Path, *, namespace=None, source_format: str = "auto",
@@ -160,6 +216,7 @@ def serve(source: str | Path, *, namespace=None, host: str = "127.0.0.1",
 def _dispatch(source, namespace, argv, *, document=None):
     parser = argparse.ArgumentParser(description="Publish a Python document.")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--archive", metavar="SITE.zip", help="Export a validated ZIP archive")
     mode.add_argument("--build", action="store_true", help="Generate static HTML")
     mode.add_argument("--check", action="store_true", help="Execute and validate without writing output")
     mode.add_argument("--check-links", action="store_true", help="Validate generated local links and anchors without writing output")
@@ -182,6 +239,11 @@ def _dispatch(source, namespace, argv, *, document=None):
             print(f"Validated {len(pages)} page(s) and their local links.")
         else:
             print(f"Validated {len(pages)} page(s).")
+    elif args.archive:
+        try:
+            print(_export_document(document, args.archive, namespace))
+        except (ValueError, OSError) as exc:
+            parser.exit(1, f"ScriptoBello: {exc}\n")
     elif args.build:
         try:
             print(_build_document(document, args.output, namespace, strict=args.strict))
@@ -200,4 +262,4 @@ def run():
     _dispatch(source, caller.f_globals, sys.argv[1:])
 
 
-__all__ = ["build", "generate_palette", "init_document", "render_pages", "run", "serve", "validate"]
+__all__ = ["build", "export_zip", "generate_palette", "init_document", "render_pages", "run", "serve", "validate"]

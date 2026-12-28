@@ -4,6 +4,8 @@ Metadata directives apply to the entire site.
 
 - `@title Project name` sets the site name; `@site` is an alias.
 - `@color #8B5CF6` derives contrasting palettes automatically from a single HEX value (#RGB or #RRGGBB). New visitors see dark mode first.
+- `@theme dark` (default) or `@theme light` sets the initial palette; interactive viewers can still switch themes.
+- `@runtime static` generates script-free pages with no browser-script controls. Native links, details, progress, all tab panels and language-aware code remain readable. Default `@runtime interactive` adds search, code copying, keyboard tabs and a theme toggle.
 - `@description Text` sets the fallback HTML description.
 - `@page-description Text` overrides the description of the current page; put it after the page directive.
 - `@base-url https://example.com/docs/` enables canonical URLs, social metadata and a sitemap for a known deployment address.

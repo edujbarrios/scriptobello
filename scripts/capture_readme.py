@@ -13,6 +13,7 @@ import tempfile
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
+from browser_checks import assert_embedded_image, assert_no_horizontal_overflow
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,7 +59,6 @@ def capture():
                     assert response and response.ok, url
                     expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
                     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-                    page.evaluate("document.fonts.ready")
                     page.screenshot(path=str(OUTPUT / filename), full_page=full_page, animations="disabled")
 
                 shot("/website/", "Make your ideas visible", "website-dark.png", 740, full_page=True)
@@ -73,7 +73,7 @@ def capture():
                 phone = mobile.new_page()
                 phone.goto(base + "/website/")
                 expect(phone.locator("html")).to_have_attribute("data-theme", "dark")
-                assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                assert_no_horizontal_overflow(phone)
                 phone.screenshot(path=str(OUTPUT / "website-mobile.png"), full_page=True, animations="disabled")
                 mobile.close()
 
@@ -81,7 +81,7 @@ def capture():
                 expect(page.locator(".api-signature").first).to_be_visible()
                 shot("/report/", "A quarter of growth", "data-report.png", 820, full_page=True)
                 expect(page.locator(".plot img")).to_be_visible()
-                assert page.locator(".plot img").evaluate("el => el.complete && el.naturalWidth > 0")
+                assert_embedded_image(page.locator(".plot img"))
                 page.set_viewport_size({"width": 1200, "height": 820})
                 response = page.goto(base + "/advanced/")
                 assert response and response.ok
@@ -90,7 +90,6 @@ def capture():
                 expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                 page.get_by_text("¿Cómo se calcula el progreso?", exact=True).click()
                 expect(page.get_by_role("button", name="Copiar código")).to_be_visible()
-                page.evaluate("document.fonts.ready")
                 page.screenshot(path=str(OUTPUT / "advanced.png"), full_page=True, animations="disabled")
                 shot("/components/", "Your first release", "components.png", 820, full_page=True)
                 expect(page.get_by_role("tab", name="Development")).to_have_attribute("aria-selected", "true")

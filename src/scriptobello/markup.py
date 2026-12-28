@@ -111,7 +111,7 @@ def markdown(value: str, nav: Navigation | None = None) -> str:
             if fenced:
                 source = "\n".join(code)
                 rendered = highlight_code(source, language)
-                output.append(code_block(rendered, language, nav.language if nav else "en"))
+                output.append(code_block(rendered, language, nav.language if nav else "en", interactive=nav.interactive if nav else True))
                 code.clear()
             else:
                 language = line[next_fence:].strip()
