@@ -4,6 +4,7 @@ import importlib.metadata
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import venv
@@ -77,10 +78,18 @@ def hosting_mode(root: Path = ROOT, *, verify_installed=False) -> str:
 def install_hosting(root: Path = ROOT):
     """Use a clean virtual environment and one explicitly approved source."""
     mode = hosting_mode(root)
-    environment = root.parent / ".venv"
-    venv.EnvBuilder(with_pip=True).create(environment)
+    # Vercel's managed Python can lack a working ensurepip. Use uv's
+    # virtual environment and pip-compatible editable install there.
+    environment = root.parent / ".vercel-venv"
     python = environment / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
-    command = [str(python), "-m", "pip", "--isolated", "install", "--index-url", "https://pypi.org/simple"]
+    uv = shutil.which("uv")
+    if uv:
+        subprocess.run([uv, "venv", "--clear", "--python", sys.executable, str(environment)],
+                       check=True, cwd=root.parent)
+        command = [uv, "pip", "install", "--python", str(python), "--index-url", "https://pypi.org/simple"]
+    else:
+        venv.EnvBuilder(with_pip=True, clear=True).create(environment)
+        command = [str(python), "-m", "pip", "--isolated", "install", "--index-url", "https://pypi.org/simple"]
     if mode == "preview":
         subprocess.run([*command, "-e", str(root.parent)], check=True, cwd=root.parent)
     else:
@@ -91,7 +100,7 @@ def install_hosting(root: Path = ROOT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--vercel-install", action="store_true", help="Install the approved hosting package into .venv")
+    mode.add_argument("--vercel-install", action="store_true", help="Install the approved hosting package into .vercel-venv")
     mode.add_argument("--hosting-build", action="store_true", help="Build an explicitly approved preview or PyPI release")
     mode.add_argument("--release-check", action="store_true", help="Check launch approvals before installing")
     mode.add_argument("--release", action="store_true", help="Build only after launch approvals and exact package validation")
@@ -105,7 +114,7 @@ def main():
             print(f"Building approved hosted {hosting_mode(verify_installed=True)}.")
         if args.release_check or args.release:
             verify_release(verify_installed=args.release)
-    except (OSError, ValueError, importlib.metadata.PackageNotFoundError) as exc:
+    except (OSError, ValueError, subprocess.CalledProcessError, importlib.metadata.PackageNotFoundError) as exc:
         parser.exit(1, f"{exc}\n")
     if args.release_check:
         print("Documentation release gate passed.")
