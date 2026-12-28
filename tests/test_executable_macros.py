@@ -127,6 +127,19 @@ print(total * 2)
         with self.assertRaises(ValueError):
             scriptobello.render_pages(self.source, namespace={"body": 123, "data": ""})
 
+    def test_code_and_cell_metadata_never_replace_site_settings(self):
+        self.write("@title My report\n@language es\n@exec cell | Cell title\nprint(123)\n@end\n"
+                   "@code python | snippet.py\nprint(456)\n@end")
+        result = self.cli("--build")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = (self.root / "_site/index.html").read_text()
+        self.assertIn('lang="es"', html)
+        self.assertIn('data-theme-key="My report"', html)
+        self.assertIn("Inicio · My report", html)
+        self.assertIn("Cell title", html)
+        self.assertIn("Resultado", html)
+        self.assertIn("snippet.py", html)
+
     def test_native_python_values_and_generated_markdown(self):
         self.write("# @hero Native report\n# @result total | Total\n# @markdown summary\n"
                    "total = 15\nsummary = '**Generated** Markdown'\n")

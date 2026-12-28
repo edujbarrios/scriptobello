@@ -41,6 +41,7 @@ def main():
             expect(page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
             assert "--seed:#40E0D0;" in page.locator("style").text_content()
+            expect(page.locator(".brand")).to_have_text("ScriptoBello")
             expect(page.locator(".brand-logo")).to_be_visible()
             assert_embedded_image(page.locator(".brand-logo"))
             expect(page.locator('link[rel="icon"]')).to_have_attribute("href", re.compile("^data:image/png;base64,"))
