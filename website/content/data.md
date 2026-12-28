@@ -23,7 +23,7 @@ records = [{"Month": "January", "Sales": 120},
 @table records
 ```
 
-Use `@metric variable | Label | Optional detail` for an indicator card. Use `@table variable` with a list of mappings or compatible dataframe (including Pandas and Polars). Values are HTML-escaped. The author supplies the data; no dataframe package is required by ScriptoBello itself.
+Use `@metric variable | Label | Optional detail` for an indicator card. Use `@table variable` with a list of mappings or compatible dataframe (including Pandas and Polars). Values are HTML-escaped. The author supplies the data; no dataframe package is required by ScriptoBello itself. Add `| Caption` for an accessible table caption and `| Column A, Column B` to choose and reorder named columns, for example `@table records | Sales overview | Sales, Month`. Omit the caption with an empty middle field if desired.
 
 ## Executable Python cells
 
@@ -37,7 +37,7 @@ The example below actually executes during the documentation build. [Complete st
 
 ## Visualizations
 
-Use `@chart bar | records | X column | Y column | Title` for dependency-free charts, with bar, line, scatter and donut types. Each chart is rendered in Python as SVG with the site's light/dark palette and a native expandable data table. Bar, line and scatter accept up to 60 records; donut charts accept up to five categories and require nonnegative values with a positive total. Scatter uses two numeric axes; line uses record order. [See the live chart gallery below](#chart-gallery) for copyable code and actual results.
+Use `@chart bar | records | X column | Y column | Title` for dependency-free charts, with bar, line, scatter, donut, area and horizontal types. Use `@chart-series bar|line | records | X column | Y1, Y2 | Title` to compare two to five distinct value columns with a common axis. Each chart is rendered in Python as SVG with the site's light/dark palette and a native expandable data table. Single-series charts other than donut accept up to 60 records; grouped bars accept up to 20 categories and multi-series lines up to 60. Donut charts accept up to five categories and require nonnegative values with a positive total. Scatter uses two numeric axes; line and area charts use record order. Bar and area charts include zero; numeric axes use readable rounded ticks. Compare series measured in the same units. [See the live chart gallery below](#chart-gallery) for copyable code and actual results.
 
 ### Matplotlib figures
 
@@ -62,7 +62,7 @@ A compatible figure is embedded as a static PNG, with the description used as a 
 
 ## Downloadable data
 
-Use `@download-data filename.csv | variable | Label` or the same directive with a `.json` filename. A download button appears on the page and the file is written into the static site (and included in ZIP exports). CSV accepts a nonempty list or tuple of dictionaries with matching string columns and scalar values. Formula-like text and headers are prefixed with an apostrophe to protect spreadsheet users. JSON accepts JSON-serializable values with finite numbers and preserves Unicode. Each file is limited to 1 MiB (UTF-8); filenames must be portable and unique within the site.
+Use `@download-data filename.csv | variable | Label` or the same directive with a `.json` filename. A download button appears on the page and the file is written into the static site (and included in ZIP exports). Pandas- and Polars-compatible dataframes are converted to records automatically. CSV accepts a nonempty list or tuple of dictionaries with matching string columns and scalar values. Formula-like text and headers are prefixed with an apostrophe to protect spreadsheet users. JSON accepts JSON-serializable values with finite numbers and preserves Unicode. Each file is limited to 1 MiB (UTF-8); filenames must be portable and unique within the site.
 
 Downloads are public, opt-in build artifacts. Do not export credentials, private records, or personal data unintentionally. Validate your document with `--check-links` before publishing. See the [live download example](#download-the-example-data) below.
 

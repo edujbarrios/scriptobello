@@ -139,6 +139,12 @@ chart_sales = [
     {"Month": "Mar", "Sales": 34},
     {"Month": "Apr", "Sales": 29},
 ]
+chart_comparison = [
+    {"Month": "Jan", "Actual": 18, "Target": 20},
+    {"Month": "Feb", "Actual": 26, "Target": 24},
+    {"Month": "Mar", "Actual": 34, "Target": 30},
+    {"Month": "Apr", "Actual": 29, "Target": 32},
+]
 chart_points = [
     {"Hours": 1, "Score": 62},
     {"Hours": 2, "Score": 71},
@@ -209,6 +215,48 @@ points = [
 ```
 
 @chart scatter | chart_points | Hours | Score | Study hours and score
+
+### Area chart
+
+Show volume over a sequence, with the area filled down to the zero baseline.
+
+```python
+@chart area | sales | Month | Sales | Sales over time
+```
+
+@chart area | chart_sales | Month | Sales | Sales over time
+
+### Horizontal bar chart
+
+Use horizontal bars when category names need more room. Negative values extend left of zero.
+
+```python
+@chart horizontal | sales | Month | Sales | Sales by category
+```
+
+@chart horizontal | chart_sales | Month | Sales | Sales by category
+
+@section Compare multiple series
+
+Compare two to five numeric columns using one shared value axis. Grouped bars make individual categories comparable; multiple lines make it easier to follow trends.
+
+```python
+@python
+comparison = [
+    {"Month": "Jan", "Actual": 18, "Target": 20},
+    {"Month": "Feb", "Actual": 26, "Target": 24},
+    {"Month": "Mar", "Actual": 34, "Target": 30},
+    {"Month": "Apr", "Actual": 29, "Target": 32},
+]
+@end
+@chart-series bar | comparison | Month | Actual, Target | Actual vs target
+@chart-series line | comparison | Month | Actual, Target | Actual and target trend
+@table comparison | Monthly comparison | Month, Actual, Target
+```
+
+@chart-series bar | chart_comparison | Month | Actual, Target | Actual vs target
+@chart-series line | chart_comparison | Month | Actual, Target | Actual and target trend
+@table chart_comparison | Monthly comparison | Month, Actual, Target
 
 @section Download the example data
 

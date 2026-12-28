@@ -172,7 +172,9 @@ class OfficialDocumentationTests(unittest.TestCase):
             self.assertFalse((target / "sitemap.xml").exists())
             self.assertIn("build", (target / "api/index.html").read_text(encoding="utf-8"))
             data = (target / "data/index.html").read_text(encoding="utf-8")
-            self.assertEqual(data.count('<figure class="chart"'), 4)
+            self.assertEqual(data.count('<figure class="chart"'), 8)
+            self.assertIn('data-kind="series-line"', data)
+            self.assertIn("<caption>Monthly comparison</caption>", data)
             self.assertIn('id="chart-gallery"', data)
             self.assertIn('class="side-nav"', data)
             self.assertIn("Official documentation and legal footer",

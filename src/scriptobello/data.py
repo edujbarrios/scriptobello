@@ -1,5 +1,6 @@
 """Explicit, portable exports of Python data (no filesystem reads)."""
 import csv
+from collections.abc import Mapping
 from io import StringIO
 import json
 import math
@@ -15,7 +16,7 @@ def _csv_value(value):
     if type(value) is float and not math.isfinite(value):
         raise ValueError("CSV cells must contain finite numbers")
     # Spreadsheet applications can interpret text as executable formulas.
-    if isinstance(value, str) and (value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@"))):
+    if isinstance(value, str) and (value.startswith(("\t", "\r", "\n")) or value.lstrip().lstrip("\ufeff").lstrip().startswith(("=", "+", "-", "@"))):
         return "'" + value
     return value
 
@@ -39,6 +40,18 @@ def _csv(data):
     return buffer.getvalue()
 
 
+def _json(data):
+    # Bound the encoded result as we go instead of keeping a huge string and
+    # then allocating a second copy. No partially written output is produced.
+    buffer = bytearray()
+    for chunk in json.JSONEncoder(ensure_ascii=False, allow_nan=False, indent=2).iterencode(data):
+        buffer.extend(chunk.encode("utf-8"))
+        if len(buffer) >= MAX_EXPORT_BYTES:
+            raise ValueError("Data export exceeds 1 MiB")
+    buffer.extend(b"\n")
+    return bytes(buffer)
+
+
 def data_files(document, namespace):
     """Serialize only variables explicitly declared for public downloads."""
     files = {}
@@ -47,11 +60,11 @@ def data_files(document, namespace):
             if variable not in namespace:
                 raise ValueError(f"Unknown Python name: {variable!r}")
             data = namespace[variable]
-            if filename.endswith(".csv"):
-                content = _csv(data)
-            else:
-                content = json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
-            encoded = content.encode("utf-8")
+            if callable(getattr(data, "to_dicts", None)):
+                data = data.to_dicts()  # Polars-style records
+            elif callable(getattr(data, "to_dict", None)) and not isinstance(data, Mapping):
+                data = data.to_dict(orient="records")  # Pandas-style records
+            encoded = _csv(data).encode("utf-8") if filename.endswith(".csv") else _json(data)
             if len(encoded) > MAX_EXPORT_BYTES:
                 raise ValueError("Data export exceeds 1 MiB")
             files[filename] = encoded
