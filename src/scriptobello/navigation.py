@@ -7,6 +7,8 @@ import re
 import unicodedata
 from urllib.parse import urlsplit, urlunsplit
 
+from .i18n import translate
+
 
 def page_url(current: str, target: str) -> str:
     """Relative links also work from a subdirectory or file:// export."""
@@ -58,12 +60,23 @@ class Heading:
     level: int
 
 
+# Runtime controls and landmarks must never collide with user heading IDs.
+_RESERVED_IDS = {"main-content", "theme-toggle", "site-search", "site-search-input",
+                 "site-search-results", "site-search-status", "site-search-list",
+                 "site-search-data", "site-search-runtime", "code-copy-runtime",
+                 "scriptobello-live-reload"}
+
+
 @dataclass
 class Navigation:
     current: str
     routes: set[str]
     headings: list[Heading] = field(default_factory=list)
-    used: set[str] = field(default_factory=set)
+    used: set[str] = field(default_factory=lambda: set(_RESERVED_IDS))
+    language: str = "en"
+
+    def tr(self, message: str) -> str:
+        return translate(self.language, message)
 
     def heading(self, level: int, label: str, rendered: str | None = None) -> str:
         root = slug(label)
@@ -87,7 +100,8 @@ class Navigation:
         base = min(entry.level for entry in entries)
         items = "".join(f'<li class="toc-level-{entry.level - base}"><a href="#{escape(entry.anchor)}">'
                         f'{escape(entry.label)}</a></li>' for entry in entries)
-        return f'<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul>{items}</ul></aside>'
+        label = escape(self.tr("On this page"), quote=True)
+        return f'<aside class="toc" aria-label="{label}"><h2>{label}</h2><ul>{items}</ul></aside>'
 
 
 class _Sections(HTMLParser):

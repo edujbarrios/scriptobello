@@ -19,6 +19,8 @@ source .venv/bin/activate
 pip install -e .
 ```
 
+Optional extras are available from the checkout: `pip install -e ".[plots]"` installs Matplotlib and `pip install -e ".[dev]"` installs the browser and release tooling. The base install requires no third-party packages.
+
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
 ## Quickstart: direct ScriptoBello syntax
@@ -170,8 +172,10 @@ In native mode, only top-level Python comment lines become content. Place a Mark
 | `@columns: 2` / `@end` | Responsive two-, three- or four-column group |
 | `@card: Title` / `@end` | Content card, optionally within columns |
 | `@gallery: 3` / `@end` | Responsive image gallery |
+| `@details: Title` / `@end` | Collapsible content with a keyboard-accessible summary |
+| `@metric: variable \| Label \| Optional description` | A metric card populated from a Python variable |
 | `@description: Description` | Site description meta tag |
-| `@language: es` | HTML document language |
+| `@language: es` | HTML document language and localized built-in interface |
 | `@footer: Text` | Custom footer content |
 
 ### Layout and media
@@ -206,15 +210,14 @@ I build software with Python.
 @end
 ```
 
-Every `@card`, `@columns` and `@gallery` block closes with `@end`.
+Every `@card`, `@columns`, `@gallery` and `@details` block closes with `@end`.
 A card can contain ordinary prose, images, tables, buttons and other blocks.
 Columns and galleries adapt to narrow screens, and use the single brand color
 in both themes. Local PNG, JPEG, GIF, WebP and AVIF images (up to 10 MiB each)
 are embedded directly in HTML and must be inside the document's directory.
 Explicit HTTP(S) image URLs also work, but those images require a network
 connection when viewing. `@image` requires meaningful alternative text.
-The language macro sets the HTML language attribute; built-in interface
-labels are currently English. The description and footer are optional.
+The language macro sets the HTML language attribute and translates the built-in navigation, search, theme toggle, copy controls, callouts, API reference labels and default footer. English (`en`) and Spanish (`es`, including regional tags such as `es-ES`) are supported; other language tags use English UI labels. Author-written text and explicit page titles or footers are never translated. The description and footer are optional.
 
 For a runnable layout example without external assets:
 
@@ -224,9 +227,37 @@ scriptobello examples/landing.py
 
 Fenced Python code in rendered documents is syntax-highlighted by the
 standard-library tokenizer, with HTML escaping and a plain-text fallback
-for incomplete snippets.
+for incomplete snippets. Fenced code blocks include a copy button when JavaScript is available. If clipboard access is blocked, the original code is selected for manual copying.
 
-The first page must use `/`. Module and table names refer to variables in the document namespace; arbitrary expressions are not evaluated.
+The first page must use `/`. Page routes are case-insensitively unique and may not use Windows-reserved path names, so exports work across platforms. Module, table and metric names refer to variables in the document namespace; arbitrary expressions are not evaluated.
+
+### Metric cards and expandable sections
+
+```python
+import scriptobello
+
+@title Project dashboard
+@language en
+
+@python
+completed = 18
+total = 24
+progress = f"{completed / total:.0%}"
+@end
+
+@columns 2
+@metric completed | Completed tasks
+@metric progress | Progress | Share of total work
+@end
+
+@details How is progress calculated?
+The displayed percentage is computed from the Python variables above.
+@end
+```
+
+Use `@metric variable | Label | Optional description` for preformatted values. Format numbers or units with Python before rendering; content is escaped, not interpreted as HTML. Metrics can appear by themselves or inside a responsive column layout. `@details` creates a native expandable section (closed initially), usable even without JavaScript. Nest other components inside it and close the block with `@end`.
+
+See [the Spanish dashboard example](../examples/readme_advanced.py) and its [real browser capture](images/advanced.png).
 
 ## Documentation and publishing
 
@@ -247,9 +278,7 @@ import my_library
 The API renderer reads public functions and classes (using `__all__` when
 present), signatures, parameter names, kinds, annotations, defaults, return
 types and docstrings. It also documents directly declared public instance,
-class and static methods and properties. Google- and NumPy-style docstring
-section headings are recognized; detailed entries are preserved as text
-rather than fully parsed field lists. A specific imported class or function
+class and static methods and properties. Common Google- and NumPy-style docstring sections (parameters, attributes, returns, yields and exceptions) are rendered as structured description lists when their field syntax is recognized. Unfamiliar layouts and examples remain escaped text instead of losing information. This is not a full parser for every docstring convention. A specific imported class or function
 can be selected with `@autodoc my_library.ClassName` or
 `@autodoc my_library.function_name`. For recursive discovery, use the explicit package macro:
 
@@ -307,12 +336,13 @@ Try `pip install matplotlib` and
 - Direct DSL and backwards-compatible Python native mode.
 - Multipage navigation, heading anchors, automatic contents, local cross-page search.
 - Markdown subset, Python syntax highlighting, buttons, callouts, tables and optional Matplotlib charts.
-- Responsive cards, columns, galleries, portable images and document metadata.
+- Responsive cards, columns, galleries, metric cards, expandable sections, portable images and document metadata.
+- English/Spanish generated UI, keyboard search (Ctrl/Cmd+K, arrow keys and Enter), code copying, skip-to-content and offline link validation.
 - Automatic API references with signatures, docstrings, methods and properties.
 - Single-seed palettes, dark-first themes and a persistent light/dark toggle.
 - Local HTTP preview with automatic reload, isolated rebuilds and recovery from source errors; not for production.
 - Run only trusted source files: Python code executes normally.
-- Planned: full CommonMark, fully parsed docstrings, interactive plots, production deployment documentation and an open-source release.
+- Planned: full CommonMark, more docstring conventions, interactive plots, production deployment documentation and an open-source release.
 
 ## Tests
 
@@ -335,11 +365,12 @@ These tests exercise the generated theme and search scripts with a simulated DOM
 ```bash
 scriptobello --version
 scriptobello web.py --check
+scriptobello web.py --check-links
 scriptobello web.py --build --output public
 ```
 
 `--check` executes the trusted Python code and validates the rendered pages
-without writing output. The static builder records generated-page hashes
+without writing output. `--check-links` also audits generated local page links, fragment identifiers and duplicate HTML IDs, reports every issue and exits nonzero if any are found. It never contacts external sites; links to local resources not generated by ScriptoBello are flagged as unverifiable. Run it before deployment. The static builder records generated-page hashes
 in a small output manifest. It removes obsolete pages only when their
 contents match the previous generated version and refuses to overwrite
 unrelated or manually edited generated pages. Choose a clean output
