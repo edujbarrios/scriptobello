@@ -22,6 +22,16 @@ Metadata directives apply to the entire site.
 
 Known internal links are rewritten to relative index.html paths for portable static hosting. Heading anchors and a table of contents are generated automatically.
 
+## Responsive UI compositions
+
+- `@grid compact|balanced|spacious` creates an automatically wrapping grid (balanced by default). Each direct child block is a cell; close with `@end`.
+- `@link-card Title | URL | Description` creates a full-card link with plain-text title and optional description. Internal links and explicitly exported downloads are rewritten portably.
+- `@profile Name | Role | Image` opens a profile with optional role and image path or HTTP(S) URL. The portrait uses initials when omitted. Add any body components and close with `@end`.
+- `@timeline Title` contains one or more `@event Date | Title` blocks, each closed by `@end`; close the timeline too. Dates are text and events retain author order.
+- `@faq Title` contains `@question Question` blocks with answers and matching `@end`. Add `| open` to an individual question for an initially expanded answer. The native disclosure is keyboard accessible and needs no scripts.
+
+See the [live responsive UI component gallery](#responsive-ui-components).
+
 ## Technical documentation
 
 - `@file-tree paths | Caption` renders a nested tree from a Python list of relative path strings. End a directory path with `/`. Paths are display-only: no file is read. Folders sort before files; up to 150 paths and eight levels are accepted.

@@ -1,5 +1,6 @@
 """ScriptoBello: Python-native web publishing."""
 import argparse
+from collections import Counter
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from functools import partial
@@ -159,6 +160,54 @@ def validate(source: str | Path, *, namespace=None, source_format: str = "auto",
     return audit_site(pages, assets=publication_paths(document)) if links else []
 
 
+def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict:
+    """Inspect document metadata and components without executing Python.
+
+    Args:
+        source: Native Python file or direct ScriptoBello document.
+        source_format: Auto-detect the source, or use python or dsl.
+
+    Returns:
+        JSON-serializable metadata, page routes and navigation settings,
+        per-page counts of parsed block kinds, and planned publication assets.
+
+    Notes:
+        Checks source syntax and declared source assets. It does not evaluate
+        variables, render pages, validate generated links or write output.
+        Use validate() for render-time and link checks.
+    """
+    document = check_source(Path(source), source_format)
+
+    def kinds(blocks):
+        for block in blocks:
+            yield block.kind
+            yield from kinds(block.children)
+
+    return {
+        "title": document.title,
+        "color": document.color,
+        "language": document.language,
+        "theme": document.theme,
+        "runtime": document.runtime,
+        "navigation": document.navigation_style,
+        "pagination": document.pagination,
+        "pages": [
+            {
+                "title": page.title,
+                "route": page.path,
+                "output": page.path.strip("/") + "/index.html" if page.path != "/" else "index.html",
+                "visible_in_navigation": page.navigation,
+                "group": page.nav_group,
+                "toc": page.toc,
+                "width": page.width,
+                "components": dict(sorted(Counter(kinds(page.blocks)).items())),
+            }
+            for page in document.pages
+        ],
+        "publication_assets": sorted(publication_paths(document)),
+    }
+
+
 def init_document(path: str | Path, *, template: str = "website",
                   color: str = "#8B5CF6", source_format: str = "dsl") -> Path:
     """Create an editable starter .py document without overwriting existing files.
@@ -264,4 +313,4 @@ def run():
     _dispatch(source, caller.f_globals, sys.argv[1:])
 
 
-__all__ = ["build", "export_zip", "generate_palette", "init_document", "render_pages", "run", "serve", "validate"]
+__all__ = ["build", "export_zip", "generate_palette", "init_document", "inspect_document", "render_pages", "run", "serve", "validate"]

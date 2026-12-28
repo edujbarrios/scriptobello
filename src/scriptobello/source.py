@@ -56,7 +56,7 @@ class Document:
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "width", "navigation", "actions", "nav-group", "pagination", "toc", "download-data"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "width", "navigation", "actions", "nav-group", "pagination", "toc", "download-data"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -127,7 +127,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                 if i < len(lines) and lines[i][1].strip() and not lines[i][1].startswith("@"):
                     value = lines[i][1].strip()
                     i += 1
-            if name not in _DIRECTIVES or (not value and name not in {"end", "card", "actions"}):
+            if name not in _DIRECTIVES or (not value and name not in {"end", "card", "actions", "grid", "timeline", "faq"}):
                 raise ValueError(f"{path}:{line}: invalid directive {text!r}")
             try:
                 if name == "end":
@@ -136,10 +136,15 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     closed = stack.pop()
                     if closed.kind == "actions" and (not closed.children or any(child.kind not in {"button", "download-data"} for child in closed.children)):
                         raise ValueError("@actions must contain only @button or @download-data directives")
-                    if closed.kind in {"tabs", "steps"}:
-                        child_kind = "tab" if closed.kind == "tabs" else "step"
+                    group_children = {"tabs": "tab", "steps": "step", "timeline": "event", "faq": "question"}
+                    if closed.kind in group_children:
+                        child_kind = group_children[closed.kind]
                         if not closed.children or any(child.kind != child_kind for child in closed.children):
                             raise ValueError(f"@{closed.kind} must contain only @{child_kind} blocks")
+                    if closed.kind == "question" and not closed.children:
+                        raise ValueError("@question must contain an answer")
+                    if closed.kind == "grid" and not closed.children:
+                        raise ValueError("@grid must contain at least one component")
                 elif name == "code":
                     if cells is None or line not in cells:
                         raise ValueError("@code is available in direct document mode; native Python can use fenced code")
@@ -155,11 +160,14 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         raise ValueError("@exec requires a unique cell ID, optionally followed by | Title")
                     cell_names.add(label)
                     add(Block("exec", value, line, code=cells[line]))
-                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint"}:
-                    if name in {"tab", "step"} and (not stack or stack[-1].kind != {"tab": "tabs", "step": "steps"}[name]):
+                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint", "grid", "profile", "timeline", "event", "faq", "question"}:
+                    child_parents = {"tab": "tabs", "step": "steps", "event": "timeline", "question": "faq"}
+                    if name in child_parents and (not stack or stack[-1].kind != child_parents[name]):
                         raise ValueError(f"@{name} must be a direct child of its parent layout")
                     if len(stack) >= 8:
                         raise ValueError("Layout nesting is limited to eight levels")
+                    if name == "grid" and value not in {"", "compact", "balanced", "spacious"}:
+                        raise ValueError("@grid expects compact, balanced or spacious")
                     if name in {"columns", "gallery"} and value not in {"2", "3", "4"}:
                         raise ValueError(f"@{name} expects 2, 3 or 4")
                     block = Block(name, value, line)

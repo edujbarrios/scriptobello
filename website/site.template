@@ -26,6 +26,8 @@ if scriptobello.__version__ != expected_version:
 @footer-link GitHub | https://github.com/edujbarrios/scriptobello
 
 @page Home | /
+@toc off
+@width wide
 @hero Write Python. Publish the web. | One Python document for your website, documentation or data report.
 
 Documentation for **ScriptoBello @@VERSION@@**.
@@ -37,18 +39,37 @@ Documentation for **ScriptoBello @@VERSION@@**.
 @button Download this document | /scriptobello_web.py | secondary
 @end
 
-@columns 3
-@card Create
-Write prose, Python code, and publishing macros in a single document.
-@button Learn the syntax | /authoring/
+@section Explore the library
+
+@grid compact
+@link-card Create a website | /authoring/ | Write Markdown, Python code and publishing macros in a single document.
+@link-card Document your package | /api/ | Generate API references from real signatures, annotations and docstrings.
+@link-card Visualize your data | /data/#chart-gallery | Build native charts, tables, metrics and executable reports from Python.
 @end
-@card Document
-Generate API references from real Python signatures, type annotations and docstrings.
-@button Explore API | /api/
+
+@section Your first page
+
+@grid spacious
+@card 1. Write hello.py
+```python
+import scriptobello
+
+@title My first site
+@color #40E0D0
+@hero Hello, Python!
+
+Welcome to my website.
+```
 @end
-@card Visualize
-Create data charts, tables, metrics and executable reports from Python.
-@button Explore charts | /data/#chart-gallery
+@card 2. Run ScriptoBello
+From your editable checkout:
+
+```bash
+pip install -e .
+scriptobello hello.py
+```
+
+@button Full installation guide | /start/ | secondary
 @end
 @end
 
@@ -125,6 +146,16 @@ example_tree = [
 @end
 
 ```python
+@python
+example_tree = [
+    "README.md",
+    "pyproject.toml",
+    "src/my_package/__init__.py",
+    "src/my_package/client.py",
+    "tests/test_client.py",
+    "docs/",
+]
+@end
 @file-tree example_tree | Package structure
 @shortcut Ctrl+K | Search the documentation
 @endpoint GET | /v1/projects/{id} | Retrieve a project
@@ -153,6 +184,82 @@ An example request body:
 ```
 @badge success | 201 Created
 @end
+
+@section Responsive UI components
+
+Combine flexible grids, full-card links, profiles, timelines and FAQ sections. The examples below work with the interactive or static runtime.
+
+```python
+@grid compact
+@link-card Getting started | /start/ | Install and run your first page.
+@link-card API reference | /api/ | Explore the public Python functions.
+@end
+```
+
+@grid compact
+@link-card Getting started | /start/ | Install and run your first page.
+@link-card API reference | /api/ | Explore the public Python functions.
+@end
+
+```python
+@profile Alex Rivera | Example research engineer
+Builds reproducible tools and shares clear documentation.
+@button See the chart gallery | /data/#chart-gallery | secondary
+@end
+```
+
+@profile Alex Rivera | Example research engineer
+Builds reproducible tools and shares clear documentation.
+@button See the chart gallery | /data/#chart-gallery | secondary
+@end
+
+```python
+@timeline Project roadmap
+@event Phase 1 | Design
+Write and test the core document syntax.
+@end
+@event Phase 2 | Refine
+Add accessible UI components and examples.
+@end
+@event Phase 3 | Release review
+Validate the package before publication.
+@end
+@end
+```
+
+@timeline Project roadmap
+@event Phase 1 | Design
+Write and test the core document syntax.
+@end
+@event Phase 2 | Refine
+Add accessible UI components and examples.
+@end
+@event Phase 3 | Release review
+Validate the package before publication.
+@end
+@end
+
+```python
+@faq Common questions
+@question Do I need Node.js? | open
+No mandatory Node.js or npm installation is required.
+@end
+@question Can I export static HTML?
+Yes. Use the build command to generate portable HTML.
+@end
+@end
+```
+
+@faq Common questions
+@question Do I need Node.js? | open
+No mandatory Node.js or npm installation is required.
+@end
+@question Can I export static HTML?
+Yes. Use the build command to generate portable HTML.
+@end
+@end
+
+@button Complete standalone UI example | https://github.com/edujbarrios/scriptobello/blob/main/examples/ui_components.py | secondary
 
 @page Data and documentation | /data/
 @nav-group Reference
@@ -333,7 +440,7 @@ These entries are generated directly from the installed ScriptoBello package, no
 
 @section Usage
 
-The command-line workflow executes trusted document code. The programmatic API renders with a supplied namespace rather than executing document code. Use build to export a static site, render_pages for in-memory HTML, validate to audit without writing, init_document to create a template, and generate_palette to match chart colors to your website. The reference above is generated directly from these public functions.
+The command-line workflow executes trusted document code. The programmatic API renders with a supplied namespace rather than executing document code. Use build to export a static site, render_pages for in-memory HTML, inspect_document to inspect metadata without executing code, validate to audit without writing, init_document to create a template, and generate_palette to match chart colors to your website. The reference above is generated directly from these public functions.
 
 @button CLI and deployment | /publishing/
 
