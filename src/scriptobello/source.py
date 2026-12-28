@@ -47,10 +47,11 @@ class Document:
     logo: str | None = None
     runtime: str = "interactive"
     theme: str = "dark"
+    navigation_style: str = "top"
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "navigation", "actions"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -78,6 +79,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
     logo = None
     runtime = "interactive"
     theme = "dark"
+    navigation_style = "top"
     stack: list[Block] = []
     pages: list[Page] = []
     current = implicit_home = Page("Home", "/")
@@ -117,13 +119,15 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                 if i < len(lines) and lines[i][1].strip() and not lines[i][1].startswith("@"):
                     value = lines[i][1].strip()
                     i += 1
-            if name not in _DIRECTIVES or (not value and name not in {"end", "card"}):
+            if name not in _DIRECTIVES or (not value and name not in {"end", "card", "actions"}):
                 raise ValueError(f"{path}:{line}: invalid directive {text!r}")
             try:
                 if name == "end":
                     if value or not stack:
                         raise ValueError("Unexpected @end")
                     closed = stack.pop()
+                    if closed.kind == "actions" and (not closed.children or any(child.kind != "button" for child in closed.children)):
+                        raise ValueError("@actions must contain only @button directives")
                     if closed.kind in {"tabs", "steps"}:
                         child_kind = "tab" if closed.kind == "tabs" else "step"
                         if not closed.children or any(child.kind != child_kind for child in closed.children):
@@ -143,7 +147,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         raise ValueError("@exec requires a unique cell ID, optionally followed by | Title")
                     cell_names.add(label)
                     add(Block("exec", value, line, code=cells[line]))
-                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition"}:
+                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions"}:
                     if name in {"tab", "step"} and (not stack or stack[-1].kind != {"tab": "tabs", "step": "steps"}[name]):
                         raise ValueError(f"@{name} must be a direct child of its parent layout")
                     if len(stack) >= 8:
@@ -153,7 +157,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme"} | _LEGAL) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation"} | _LEGAL) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -163,6 +167,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if value not in {"interactive", "static"}:
                         raise ValueError("@runtime expects interactive or static")
                     runtime = value
+                elif name == "navigation":
+                    if value not in {"top", "sidebar"}:
+                        raise ValueError("@navigation expects top or sidebar")
+                    navigation_style = value
                 elif name == "theme":
                     if value not in {"dark", "light"}:
                         raise ValueError("@theme expects dark or light")
@@ -248,7 +256,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
         implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source, logo, runtime, theme)
+    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source, logo, runtime, theme, navigation_style)
 
 
 def parse(path: Path) -> Document:

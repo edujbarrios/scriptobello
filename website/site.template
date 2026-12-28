@@ -11,6 +11,7 @@ if scriptobello.__version__ != expected_version:
 @title ScriptoBello
 @color #40E0D0
 @logo scriptobello
+@navigation sidebar
 @description Official ScriptoBello documentation: create websites, documentation and reproducible reports from Python.
 @language en
 @robots noindex
@@ -24,16 +25,16 @@ if scriptobello.__version__ != expected_version:
 @footer-link GitHub | https://github.com/edujbarrios/scriptobello
 
 @page Home | /
-@hero Write Python. Publish the web.
-
-Create beautiful, standalone websites, package documentation and reproducible reports directly from a Python document.
+@hero Write Python. Publish the web. | One Python document for your website, documentation or data report.
 
 Documentation for **ScriptoBello @@VERSION@@**.
 
 @include content/release-status.md
 
+@actions
 @button Get started | /start/
 @button Download this document | /scriptobello_web.py | secondary
+@end
 
 @columns 3
 @card Create
@@ -44,9 +45,9 @@ Write prose, Python code, and publishing macros in a single document.
 Generate API references from real Python signatures, type annotations and docstrings.
 @button Explore API | /api/
 @end
-@card Publish
-Build portable static HTML with themes, local search and accessible navigation.
-@button Deployment guide | /publishing/
+@card Visualize
+Create data charts, tables, metrics and executable reports from Python.
+@button Explore charts | /data/#chart-gallery
 @end
 @end
 
@@ -57,7 +58,9 @@ Build portable static HTML with themes, local search and accessible navigation.
 - No mandatory runtime dependencies, JavaScript framework or HTML templates.
 - Preview locally, validate local links and export static files.
 
-@callout tip | This documentation site itself is written in ScriptoBello. The entire website can be generated from the single scriptobello_web.py document in the project repository.
+@callout tip | This documentation site is generated from one standalone scriptobello_web.py file.
+
+@button Deployment guide | /publishing/ | secondary
 
 @page Get started | /start/
 @hero Start building
@@ -121,6 +124,92 @@ print(f"Mean score: {example_average:.1f}")
 @admonition note | Build-time execution
 No Python runs in the visitor's browser. The result is published as safely escaped HTML.
 @end
+
+@section Chart gallery
+@lead Generate theme-aware SVG charts directly from Python records. No extra plotting packages or browser scripts are needed.
+
+@python
+chart_sales = [
+    {"Month": "Jan", "Sales": 18},
+    {"Month": "Feb", "Sales": 26},
+    {"Month": "Mar", "Sales": 34},
+    {"Month": "Apr", "Sales": 29},
+]
+chart_points = [
+    {"Hours": 1, "Score": 62},
+    {"Hours": 2, "Score": 71},
+    {"Hours": 3, "Score": 68},
+    {"Hours": 4, "Score": 87},
+    {"Hours": 5, "Score": 94},
+]
+@end
+
+### Prepare your data
+
+```python
+@python
+sales = [
+    {"Month": "Jan", "Sales": 18},
+    {"Month": "Feb", "Sales": 26},
+    {"Month": "Mar", "Sales": 34},
+    {"Month": "Apr", "Sales": 29},
+]
+@end
+```
+
+### Bar chart
+
+Compare categories using a zero-based value axis.
+
+```python
+@chart bar | sales | Month | Sales | Monthly sales
+```
+
+@chart bar | chart_sales | Month | Sales | Monthly sales
+
+### Line chart
+
+Show a trend in the order of your records.
+
+```python
+@chart line | sales | Month | Sales | Sales trend
+```
+
+@chart line | chart_sales | Month | Sales | Sales trend
+
+### Donut chart
+
+Show a part-to-whole relationship with a positive total.
+
+```python
+@chart donut | sales | Month | Sales | Sales by month
+```
+
+@chart donut | chart_sales | Month | Sales | Sales by month
+
+### Scatter chart
+
+Use numeric columns for both axes to see the relationship between two variables.
+
+```python
+@python
+points = [
+    {"Hours": 1, "Score": 62},
+    {"Hours": 2, "Score": 71},
+    {"Hours": 3, "Score": 68},
+    {"Hours": 4, "Score": 87},
+    {"Hours": 5, "Score": 94},
+]
+@end
+@chart scatter | points | Hours | Score | Study hours and score
+```
+
+@chart scatter | chart_points | Hours | Score | Study hours and score
+
+@admonition tip | Make it your own
+Replace the example records with your own Python data. Change the site color or switch the theme to see the chart palette update. Expand Chart data to see the exact values behind each figure.
+@end
+@button Complete report source | https://github.com/edujbarrios/scriptobello/blob/main/examples/readme_charts.py | secondary
 
 @page API reference | /api/
 @hero Public Python API

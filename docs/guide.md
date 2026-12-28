@@ -488,3 +488,9 @@ A colon at each end centers cells; a trailing colon right-aligns them. Escape a 
 In direct mode, `@exec name | Optional title` opens a complete top-level Python cell; close it with `@end`. Its code and bounded, escaped stdout appear together. Cells run once in document order in the same namespace as ordinary Python blocks. Errors abort the build. Use only trusted source; the execution is not sandboxed. The non-executing programmatic API shows cell source and a "Not executed" notice. Use `@result variable | Optional label` for a literal result and `@markdown variable` for generated Markdown (no macros or Python inside that text are executed). Both work in native Python documents.
 
 Fenced examples and `@code python | example.py` blocks are inert. Add a filename to a fence with the same pipe syntax. Nested lists, GitHub-style blockquote alerts, `@admonition`, `@lead`, `@badge`, `@quote`, `@definition`, optional hero subtitles and secondary buttons are supported. See [the live gallery](https://scriptobello.vercel.app/authoring/) and [the executable report](../examples/executed_report.py).
+
+## Dependency-free charts and documentation navigation
+
+Use `@chart bar | records | Month | Sales | Monthly sales` to generate a native SVG chart, with a data table and adaptive theme colors. Other chart types are line (record order), scatter (numeric x and y), and donut (nonnegative values, positive total, up to five categories). Bar, line and scatter support up to 60 records; all data must be finite. For more advanced visualizations, continue using the optional Matplotlib integration through `@plot`. See [the chart gallery](https://scriptobello.vercel.app/data/#chart-gallery).
+
+Use `@navigation sidebar` for documentation-style navigation or retain the default top menu. Wrap related buttons in `@actions` and `@end`.

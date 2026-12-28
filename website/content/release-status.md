@@ -1,1 +1,1 @@
-**DRAFT — public development preview.** This documentation is published from the private repository using an editable installation of ScriptoBello. The first public PyPI release is still pending. Features may change, and the legal pages remain drafts. The finished documentation will use the published package.
+**DRAFT — public development preview.** Install from the private repository for now. PyPI publication and final legal review are pending.

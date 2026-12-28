@@ -37,6 +37,11 @@ The example below actually executes during the documentation build. [Complete st
 
 ## Visualizations
 
+Use `@chart bar | records | X column | Y column | Title` for dependency-free charts, with bar, line, scatter and donut types. Each chart is rendered in Python as SVG with the site's light/dark palette and a native expandable data table. Bar, line and scatter accept up to 60 records; donut charts accept up to five categories and require nonnegative values with a positive total. Scatter uses two numeric axes; line uses record order. [See the live chart gallery below](#chart-gallery) for copyable code and actual results.
+
+### Matplotlib figures
+
+
 Install Matplotlib as an optional dependency (or use the plots installation extra).
 
 ```python
