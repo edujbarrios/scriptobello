@@ -33,9 +33,11 @@ class Document:
     description: str = ""
     language: str = "en"
     footer: str | None = None
+    legal: dict[str, str] = field(default_factory=dict)
 
 
-_DIRECTIVES = {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer"}
+_LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -55,6 +57,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     description = ""
     language = "en"
     footer = None
+    legal = {}
     stack: list[Block] = []
     pages: list[Page] = []
     current = implicit_home = Page("Home", "/")
@@ -104,7 +107,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in {"title", "site", "color", "page", "description", "language", "footer"} and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer"} | _LEGAL) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -116,6 +119,14 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     if not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*", value):
                         raise ValueError("Invalid language tag; use en, es or en-US")
                     language = value
+                elif name in _LEGAL:
+                    if name in legal:
+                        raise ValueError(f"Duplicate @{name}")
+                    if name == "copyright":
+                        year, sep, owner = value.partition("|")
+                        if not sep or not year.strip() or not owner.strip():
+                            raise ValueError("Copyright syntax: @copyright Year | Owner")
+                    legal[name] = value
                 elif name == "footer":
                     footer = value
                 elif name == "page":
@@ -147,7 +158,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
         implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color, path.resolve(), description, language, footer)
+    return Document(title, pages, color, path.resolve(), description, language, footer, legal)
 
 
 def parse(path: Path) -> Document:

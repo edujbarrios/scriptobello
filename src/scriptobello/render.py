@@ -71,6 +71,7 @@ pre code{padding:0;background:transparent}
 .code-block{position:relative;margin:1rem 0;min-width:0}.code-block pre{margin:0}.code-block:has(.copy-code:not([hidden])) pre{padding-top:2.85rem}
 .copy-code{position:absolute;top:.45rem;right:.45rem;max-width:calc(100% - .9rem);border:1px solid var(--line);border-radius:.4rem;background:var(--surface);color:var(--ink);font:inherit;font-size:.78rem;padding:.3rem .55rem;cursor:pointer}
 .copy-code:hover{border-color:var(--accent)}
+.legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1rem;margin:.5rem 0}.legal-notice{margin:.5rem 0;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--line);text-align:center;padding:1.25rem;color:var(--muted);font-size:.875rem}
 @media(max-width:850px){.layout.has-toc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;grid-row:1;border:1px solid var(--line);padding:.8rem 1rem;border-radius:.5rem}}
 @media(max-width:600px){.layout{margin:1.5rem auto;padding:0 1rem 2rem;gap:1.5rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}.hero{padding:1.5rem}.site-search{flex:1 0 100%;order:2}.search-panel{right:0;left:0;width:100%}}
@@ -237,6 +238,42 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
     return RenderedPage(page, nav, "".join(render_block(block) for block in page.blocks))
 
 
+def legal_footer(doc: Document, nav: Navigation) -> str:
+    values = doc.legal
+    if not values:
+        return ""
+    spanish = doc.language.lower().split("-")[0] == "es"
+    labels = {
+        "terms": ("Terms and conditions", "Términos y condiciones"),
+        "privacy": ("Privacy policy", "Privacidad"),
+        "cookies": ("Cookie policy", "Política de cookies"),
+        "legal": ("Legal notice", "Aviso legal"),
+        "contact": ("Contact", "Contacto"),
+    }
+    notice = []
+    if "copyright" in values:
+        year, _, owner = values["copyright"].partition("|")
+        notice.append(f"© {year.strip()} {owner.strip()}")
+    if "rights" in values:
+        notice.append(values["rights"])
+    if "license" in values:
+        notice.append(("Licencia: " if spanish else "License: ") + values["license"])
+    links = []
+    for key, names in labels.items():
+        if key not in values:
+            continue
+        target = values[key]
+        if key == "contact" and "@" in target and ":" not in target and "/" not in target:
+            target = "mailto:" + target
+        url = escape(nav.url(target), quote=True)
+        links.append(f'<a href="{url}">{escape(names[int(spanish)])}</a>')
+    result = f'<p class="legal-notice">{escape(" · ".join(notice))}</p>' if notice else ""
+    if links:
+        label = "Información legal" if spanish else "Legal information"
+        result += f'<div class="legal-links" role="group" aria-label="{label}">{"".join(links)}</div>'
+    return result
+
+
 def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     page, nav = item.page, item.nav
     links = []
@@ -252,7 +289,7 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
 <html lang="{escape(doc.language, quote=True)}" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} · {escape(doc.title)}</title>{description}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{escape(doc.title)}</a>{''.join(links)}{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></nav></header>
-<div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{footer}</footer>
+<div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{legal_footer(doc, nav)}{footer}</footer>
 <script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script></body></html>"""
 
 
