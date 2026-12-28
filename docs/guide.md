@@ -415,3 +415,20 @@ python scripts/check_browser.py
 This checks theme switching and persistence, responsive layout, search and
 live reload in Chromium. It is an optional development dependency, not a
 runtime requirement.
+
+## Legal footer
+
+These optional site-wide directives work in direct documents and native Python comments (prefix each directive with `# ` in native mode). Each may appear once, outside layout blocks. They preserve the existing `@footer` text.
+
+```python
+@copyright 2026 | Example Studio
+@rights All rights reserved
+@license MIT
+@terms /terms/
+@privacy /privacy/
+@cookies /cookies/
+@legal /legal/
+@contact contact@example.com
+```
+
+The license is a plain-text label, not a license grant. Legal links accept safe URLs; define the corresponding internal pages with `@page` or use external URLs. Contact accepts an email address or URL. Labels follow the English or Spanish interface. No legal documents or cookie consent mechanisms are generated automatically. Use `--check-links` to validate internal destinations.
