@@ -360,6 +360,22 @@ Try `pip install matplotlib` and
 - Run only trusted source files: Python code executes normally.
 - Planned: full CommonMark, more docstring conventions, interactive plots, production deployment documentation and an open-source release.
 
+## Direct Python serving
+
+```bash
+python -m scriptobello web.py --serve
+```
+
+This local server prepares the trusted document once in memory and writes no HTML files. Use the default CLI preview if you need live reload. For a managed WSGI server or Vercel Python function:
+
+```python
+import scriptobello
+
+app = scriptobello.create_app("web.py", execute=True)
+```
+
+By default create_app does not execute Python code: supply namespace=values instead. The app validates internal links, serves GET and HEAD for declared pages and explicitly published downloads, and responds with 404 to unknown paths. Restart it to refresh the snapshot. It is not a request-driven Python execution environment. See the [Vercel deployment guide](https://scriptobello.vercel.app/publishing/#deploy-a-python-app-to-vercel). Static export remains optional.
+
 ## Programmatic publishing
 
 Use `scriptobello.init_document("web.py")` to create a starter without overwriting existing files, `scriptobello.render_pages("web.py", namespace=values)` to return a mapping of output paths to HTML, or `scriptobello.validate("web.py", namespace=values)` to check internal links without writing anything. An empty validation issue list means the checks passed; invalid source or rendering raises an exception. These functions do not execute Python document code. Provide variables required by the document through the namespace, and use `build` for static output including publication assets.

@@ -1,11 +1,9 @@
-"""Build and smoke-test the official documentation, with real browser screenshots."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+"""Smoke-test the official Python application, with real browser screenshots."""
+from wsgiref.simple_server import make_server, WSGIRequestHandler
 import os
 import re
 import shutil
 from pathlib import Path
-import subprocess
 import sys
 from threading import Thread
 
@@ -14,19 +12,20 @@ from browser_checks import assert_embedded_image, assert_no_horizontal_overflow
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBSITE = ROOT / "website"
-OUTPUT = WEBSITE / "public"
 CAPTURES = WEBSITE / "screenshots"
 
 
-class QuietHandler(SimpleHTTPRequestHandler):
+class QuietHandler(WSGIRequestHandler):
     def log_message(self, format, *args):
         pass
 
 
 def main():
-    subprocess.run([sys.executable, str(WEBSITE / "build.py")], check=True, cwd=ROOT)
+    sys.path.insert(0, str(ROOT))
+    from website.runtime import create_official_app
+    app = create_official_app()
     CAPTURES.mkdir(exist_ok=True)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(OUTPUT)))
+    server = make_server("127.0.0.1", 0, app, handler_class=QuietHandler)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     base = f"http://127.0.0.1:{server.server_port}/"
@@ -38,6 +37,7 @@ def main():
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             response = page.goto(base)
             assert response and response.ok
+            assert response.headers["x-scriptobello-runtime"] == "python"
             expect(page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
             assert "--seed:#40E0D0;" in page.locator("style").text_content()
@@ -48,6 +48,8 @@ def main():
             expect(page.get_by_role("link", name="Download this document")).to_have_attribute("download", "")
             source = page.request.get(base + "scriptobello_web.py")
             assert source.ok and source.body() == (WEBSITE / "scriptobello_web.py").read_bytes()
+            assert source.headers["content-disposition"] == 'attachment; filename="scriptobello_web.py"'
+            assert page.request.get(base + "pyproject.toml").status == 404
             cards = page.locator(".link-card")
             expect(cards).to_have_count(3)
             assert abs(cards.nth(0).bounding_box()["y"] - cards.nth(1).bounding_box()["y"]) < 2

@@ -78,7 +78,7 @@ scriptobello hello.py
 - One primary .py file, with optional modular Markdown fragments.
 - Dark-first themes with a single HEX color and an optional light mode.
 - No mandatory runtime dependencies, JavaScript framework or HTML templates.
-- Preview locally, validate local links and export static files.
+- Serve directly from Python, validate links or optionally export static files.
 
 @callout tip | This documentation site is generated from one standalone scriptobello_web.py file.
 

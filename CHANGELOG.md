@@ -1,5 +1,12 @@
 # Changelog
 
+## Python-native hosting (unreleased)
+
+- Add a standard-library WSGI application factory and the CLI --serve mode, with no HTML output directory.
+- Serve declared pages, source/data downloads and sitemaps from memory; validate links and reject unknown paths and unsupported methods.
+- Move the official Vercel site to a Python function and maintain its release approval and source freshness gates.
+- Test the official application directly in Python and Chromium; retain opt-in static export.
+
 ## Technical guide composition (unreleased)
 
 - Add responsive two-pane split layouts with optional 60/40 proportions, semantic property lists and automatic unified code diffs from Python strings.
