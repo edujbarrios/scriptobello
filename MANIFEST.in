@@ -12,3 +12,5 @@ prune website/public
 prune website/.venv
 prune website/.vercel
 prune website/screenshots
+
+recursive-include src/scriptobello/assets *.png

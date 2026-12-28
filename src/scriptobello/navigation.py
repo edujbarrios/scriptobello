@@ -67,7 +67,7 @@ class Heading:
 _RESERVED_IDS = {"main-content", "theme-toggle", "site-search", "site-search-input",
                  "site-search-results", "site-search-status", "site-search-list",
                  "site-search-data", "site-search-runtime", "code-copy-runtime",
-                 "scriptobello-live-reload"}
+                 "scriptobello-live-reload", "tabs-runtime"}
 
 
 @dataclass
@@ -93,6 +93,27 @@ class Navigation:
         self.headings.append(Heading(anchor, label, level))
         body = escape(label) if rendered is None else rendered
         return f'<h{level} id="{escape(anchor, quote=True)}">{body}</h{level}>'
+
+    def unique_id(self, prefix: str) -> str:
+        """Reserve a stable HTML ID without creating a table of contents entry."""
+        base = slug(prefix)
+        value = base
+        number = 2
+        while value in self.used:
+            value = f"{base}-{number}"
+            number += 1
+        self.used.add(value)
+        return value
+
+    def download_attribute(self, url: str) -> str:
+        """Make opted-in source links actual downloads on static hosts."""
+        parsed = urlsplit(url)
+        if parsed.scheme or parsed.netloc:
+            return ""
+        path = posixpath.normpath(posixpath.join(self.current.strip("/"), parsed.path))
+        if path in self.assets and path.endswith(".py"):
+            return ' download'
+        return ""
 
     def url(self, url: str) -> str:
         return safe_url(url, current=self.current, routes=self.routes, assets=self.assets)

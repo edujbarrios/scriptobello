@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 _RELOAD_PATH = "/__scriptobello_reload__"
 _IGNORED = {"__pycache__", "build", "dist", "_site", "node_modules", "venv"}
-_WATCH_EXTENSIONS = {".py", ".sbd", ".md", ".txt", ".json", ".csv", ".toml", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp"}
+_WATCH_EXTENSIONS = {".py", ".sbd", ".md", ".txt", ".json", ".csv", ".toml", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".js", ".jsx", ".ts", ".tsx", ".sh", ".bash", ".html", ".xml", ".sql", ".yaml", ".yml", ".r"}
 _RELOAD_SCRIPT = """
 (() => {
     const revision = __REVISION__;

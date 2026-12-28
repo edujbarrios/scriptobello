@@ -68,6 +68,7 @@ def main():
         subprocess.run([command, str(doc), "--check-links"], check=True, cwd=work)
         subprocess.run([command, str(doc), "--build", "--output", str(docs_output)], check=True, cwd=work)
         assert len(list(docs_output.rglob("index.html"))) == 10
+        assert 'class="brand-logo"' in (docs_output / "index.html").read_text(encoding="utf-8")
         assert 'class="footer-copyright"' in (docs_output / "terms/index.html").read_text(encoding="utf-8")
         print(f"Wheel {wheel.name}: clean installation, entry point, link audit and static export passed. No upload.")
 

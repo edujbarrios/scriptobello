@@ -1,5 +1,14 @@
 # Changelog
 
+## Component toolkit and identity (unreleased)
+
+- Add keyboard-accessible tabs with no-script and deep-link support, numbered steps and native progress bars.
+- Include external code snippets from explicitly selected local text files and optional line ranges, without executing them.
+- Add an original bundled ScriptoBello logo and support custom logos/favicons.
+- Make exported source links downloadable even on ordinary static hosts.
+- Watch more local code formats during preview; synchronize the documentation with bundled brand assets.
+- Simplify the README and document the new components with a live gallery.
+
 ## Language-aware publishing and Python-only quality checks (unreleased)
 
 - Highlight fenced code by language in Python: Python, JavaScript, TypeScript, Shell, JSON, HTML/XML, CSS, SQL, YAML, TOML and R; preserve the original source with safe plain-text fallback.

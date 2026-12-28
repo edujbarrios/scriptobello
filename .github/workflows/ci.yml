@@ -49,6 +49,7 @@ jobs:
           python -m scriptobello examples/readme_website.py --check-links
           python -m scriptobello examples/readme_docs.py --check-links
           python -m scriptobello examples/readme_advanced.py --check-links
+          python -m scriptobello examples/components.py --check-links
 
   hosting-build:
     runs-on: ubuntu-latest

@@ -1,6 +1,7 @@
 """Small, escaped HTML renderer for the initial language subset."""
 from collections.abc import Mapping, Sequence
 import base64
+import math
 from io import BytesIO
 from dataclasses import dataclass
 from html import escape
@@ -8,12 +9,14 @@ from html import escape
 from .source import Document, Page
 from .autodoc import autodoc, autodoc_package
 from .markup import inline, markdown
-from .media import image
+from .media import image, logo_source
 from .includes import markdown_include
 from .seo import metadata, publication_paths
 from .navigation import Navigation, page_url, plain, safe_url, search_entries
 from .search import SEARCH_JS, search_data, search_html
-from .controls import COPY_JS
+from .controls import COPY_JS, TABS_JS, code_block
+from .highlight import highlight_code
+from .snippets import code_file
 from .theme import theme_css
 
 
@@ -24,7 +27,7 @@ header{border-bottom:1px solid var(--line);background:var(--surface)}
 nav{max-width:80rem;margin:auto;padding:1rem 2rem;display:flex;align-items:center;gap:1rem 1.4rem;flex-wrap:wrap}
 .nav-links{display:flex;align-items:center;flex-wrap:wrap;flex:1 1 auto;gap:.45rem 1rem;font-size:.9rem}.nav-links a{color:var(--muted);padding:.25rem 0}.nav-links a:hover,.nav-links a[aria-current]{color:var(--accent)}.nav-links a[aria-current]{box-shadow:0 2px var(--accent)}
 .nav-tools{display:flex;align-items:center;gap:.6rem;min-width:0;margin-left:auto}.nav-tools .site-search{flex:1 1 11rem;min-width:0}.nav-tools .theme-toggle{flex:0 0 auto;white-space:nowrap}
-.brand{font-size:1.3rem;font-weight:750;color:var(--ink);overflow-wrap:anywhere;min-width:0}
+.brand{font-size:1.3rem;font-weight:750;color:var(--ink);overflow-wrap:anywhere;min-width:0;display:inline-flex;align-items:center;gap:.45rem}.brand-logo{width:2.1rem;height:2.1rem;object-fit:contain;flex:none}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a[aria-current]{font-weight:700}
 main{min-width:0;max-width:52rem;margin:0 auto;width:100%;overflow-wrap:break-word}
 .layout{max-width:78rem;margin:3rem auto;padding:0 2rem 4rem;min-height:60vh;display:grid;grid-template-columns: minmax(0,1fr);gap:3rem}
@@ -74,7 +77,11 @@ pre code{padding:0;background:transparent}
 .metric-label{font-size:.92rem;color:var(--muted);font-weight:650}.metric-value{font-size:clamp(1.65rem,3vw,2.4rem);line-height:1.15;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}.metric-detail{font-size:.88rem;color:var(--muted)}
 .code-block{margin:1rem 0;min-width:0;border:1px solid var(--line);border-radius:.7rem;overflow:hidden}.code-block pre{margin:0;border-radius:0;font-size:.88rem;line-height:1.65;white-space:pre;overflow-wrap:normal}.code-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.45rem .8rem;background:var(--surface);border-bottom:1px solid var(--line);min-height:2.65rem}.code-language{font-size:.77rem;letter-spacing:.025em;font-weight:650;color:var(--muted);overflow-wrap:anywhere;min-width:0}
 .copy-code{flex:0 1 auto;max-width:70%;border:1px solid var(--line);border-radius:.4rem;background:var(--surface);color:var(--ink);font:inherit;font-size:.78rem;padding:.3rem .55rem;cursor:pointer}
-.copy-code:hover{border-color:var(--accent)}.button:hover{text-decoration:none;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--accent)}.markdown-table tbody tr:nth-child(even){background:var(--surface)}
+.code-title{display:flex;flex-wrap:wrap;gap:.25rem .65rem;min-width:0}.code-filename{font: .75rem ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere}.copy-code:hover{border-color:var(--accent)}.button:hover{text-decoration:none;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--accent)}.markdown-table tbody tr:nth-child(even){background:var(--surface)}
+
+.tabs{border:1px solid var(--line);border-radius:.7rem;margin:1.25rem 0;overflow:hidden;background:var(--surface)}.tab-list{display:flex;gap:.3rem;flex-wrap:wrap;padding:.45rem;background:var(--code);border-bottom:1px solid var(--line)}.tab-list button{font:inherit;font-size:.88rem;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:.4rem;padding:.45rem .8rem;cursor:pointer}.tab-list button[aria-selected=true]{color:var(--ink);background:var(--surface);border-color:var(--accent);font-weight:650}.tab-panel{min-width:0;padding:1rem 1.2rem}.tab-panel>:first-child{margin-top:0}.tab-panel>:last-child{margin-bottom:0}.tab-panel+.tab-panel{border-top:1px solid var(--line)}.tabs-enhanced .tab-panel{border-top:0}.tab-title{margin:0 0 .75rem}.tab-panel:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.steps{padding:0 0 0 2.4rem;margin:1.4rem 0;list-style:none;counter-reset:step}.step{position:relative;counter-increment:step;border-left:2px solid var(--line);padding:0 0 1.35rem 1rem;margin:0}.step:last-child{padding-bottom:0;border-left-color:transparent}.step::before{content:counter(step);position:absolute;left:-1.05rem;top:0;width:1.9rem;height:1.9rem;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;border-radius:50%;font-weight:750;font-size:.85rem}.step h3{margin:0 0 .55rem;font-size:1.16rem}.step>:last-child{margin-bottom:0}
+.progress-card{background:var(--surface);border:1px solid var(--line);border-radius:.7rem;padding:.9rem 1.1rem;margin:1rem 0;min-width:0}.progress-header{display:flex;gap:.75rem;align-items:baseline;justify-content:space-between;font-size:.9rem;font-weight:600;flex-wrap:wrap}.progress-value{color:var(--accent);font-variant-numeric:tabular-nums}.progress-card progress{display:block;width:100%;height:.65rem;appearance:none;border:0;border-radius:1rem;background:var(--code);overflow:hidden;accent-color:var(--accent);margin:.65rem 0 .15rem}.progress-card progress::-webkit-progress-bar{background:var(--code)}.progress-card progress::-webkit-progress-value{background:var(--accent);border-radius:1rem}.progress-card progress::-moz-progress-bar{background:var(--accent);border-radius:1rem}
 footer{border-top:1px solid var(--line);text-align:center;padding:1.25rem;color:var(--muted);font-size:.875rem}
 .footer-structured{max-width:72rem;margin:auto;display:flex;flex-direction:column;align-items:center;gap:.45rem;overflow-wrap:anywhere}
 .footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1.25rem;list-style:none;padding:0;margin:.25rem 0 0}.footer-links li{min-width:0}.footer-copyright{font-weight:550}.legal-notice{margin:0;overflow-wrap:anywhere}
@@ -123,7 +130,8 @@ def button(value: str, nav: Navigation | None = None) -> str:
     if not sep or not label.strip() or not url.strip():
         raise ValueError("Button syntax: @button: Label | URL")
     url = nav.url(url) if nav else safe_url(url)
-    return f'<p><a class="button" href="{escape(url, quote=True)}">{inline(label.strip(), nav)}</a></p>'
+    download = nav.download_attribute(url) if nav else ""
+    return f'<p><a class="button" href="{escape(url, quote=True)}"{download}>{inline(label.strip(), nav)}</a></p>'
 
 
 def callout(value: str, nav: Navigation) -> str:
@@ -197,6 +205,59 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 return markdown(block.value, nav)
             if block.kind == "include":
                 return markdown(markdown_include(block.value, doc.source), nav)
+            if block.kind == "code-file":
+                source, language, filename = code_file(block.value, doc.source)
+                return code_block(highlight_code(source, language), language, doc.language, filename)
+            if block.kind == "progress":
+                parts = [part.strip() for part in block.value.split("|", 2)]
+                if len(parts) != 3 or not all(parts):
+                    raise ValueError("Progress syntax: @progress value | maximum | Label")
+
+                def number(raw):
+                    value = lookup(raw) if raw.isidentifier() else raw
+                    if isinstance(value, bool):
+                        raise ValueError("Progress requires numeric values, not booleans")
+                    try:
+                        numeric = float(value)
+                    except (TypeError, ValueError, OverflowError) as exc:
+                        raise ValueError("Progress requires finite numeric values") from exc
+                    if not math.isfinite(numeric):
+                        raise ValueError("Progress requires finite numeric values")
+                    return numeric
+
+                value, maximum = map(number, parts[:2])
+                if maximum <= 0 or value < 0 or value > maximum:
+                    raise ValueError("Progress requires 0 <= value <= maximum and maximum > 0")
+                label = inline(parts[2], nav)
+                label_id = nav.unique_id("progress-" + plain(label))
+                percent = value / maximum * 100
+                return (f'<div class="progress-card"><div class="progress-header">'
+                        f'<span id="{label_id}">{label}</span><span class="progress-value">{percent:.1f}%</span></div>'
+                        f'<progress aria-labelledby="{label_id}" value="{value:.15g}" max="{maximum:.15g}">{percent:.1f}%</progress></div>')
+            if block.kind == "tabs":
+                group_id = nav.unique_id("tabs-" + block.value)
+                controls, panels = [], []
+                for i, child in enumerate(block.children, 1):
+                    title = inline(child.value, nav)
+                    # Plain text inside native buttons: links must not become nested controls.
+                    label = escape(plain(title))
+                    button_id = nav.unique_id(f"{group_id}-tab-{i}")
+                    panel_id = nav.unique_id(f"{group_id}-panel-{i}")
+                    content = "".join(render_block(item) for item in child.children)
+                    controls.append(f'<button type="button" id="{button_id}" aria-controls="{panel_id}">{label}</button>')
+                    panels.append(f'<section class="tab-panel" id="{panel_id}"><h3 class="tab-title">{label}</h3>{content}</section>')
+                name = escape(block.value, quote=True)
+                return (f'<div class="tabs"><div class="tab-list" aria-label="{name}" hidden>'
+                        + "".join(controls) + '</div>' + "".join(panels) + '</div>')
+            if block.kind == "steps":
+                items = []
+                for child in block.children:
+                    title = inline(child.value, nav)
+                    heading = nav.heading(3, plain(title), title)
+                    content = "".join(render_block(item) for item in child.children)
+                    items.append(f'<li class="step">{heading}{content}</li>')
+                name = escape(block.value, quote=True)
+                return f'<ol class="steps" aria-label="{name}">{"".join(items)}</ol>'
             if block.kind == "button":
                 return button(block.value, nav)
             if block.kind in {"hero", "section"}:
@@ -291,16 +352,21 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     toc = nav.toc()
     layout = "layout has-toc" if toc else "layout"
     head_metadata = metadata(doc, page)
+    brand_icon, favicon = "", ""
+    if doc.logo:
+        src = escape(logo_source(doc.logo, doc.source), quote=True)
+        brand_icon = f'<img class="brand-logo" src="{src}" alt="" width="34" height="34">'
+        favicon = f'<link rel="icon" href="{src}">'
     footer = inline(doc.footer if doc.footer is not None else nav.tr("Built with ScriptoBello"), nav)
     tr = lambda message: escape(nav.tr(message), quote=True)
     if doc.legal or doc.footer_links:
         footer = f'<div class="footer-structured">{legal_footer(doc, nav)}<div>{footer}</div></div>'
     return f"""<!doctype html>
 <html lang="{escape(doc.language, quote=True)}" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
-<body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{escape(doc.title)}</a><div class="nav-links">{''.join(links)}</div><div class="nav-tools">{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div></nav></header>
+<title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}{favicon}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
+<body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a><div class="nav-links">{''.join(links)}</div><div class="nav-tools">{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div></nav></header>
 <div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{footer}</footer>
-<script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script></body></html>"""
+<script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script><script id="tabs-runtime">{TABS_JS}</script></body></html>"""
 
 
 def render_site(doc: Document, namespace: Mapping) -> list[tuple[str, str]]:

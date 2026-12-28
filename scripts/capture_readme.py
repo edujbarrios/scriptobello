@@ -35,6 +35,9 @@ def capture():
                  "--build", "--output", str(root / name)],
                 check=True, env={**os.environ, "MPLBACKEND": "Agg"},
             )
+        subprocess.run([sys.executable, "-m", "scriptobello",
+                        str(ROOT / "examples/components.py"), "--build", "--strict",
+                        "--output", str(root / "components")], check=True)
         server = ThreadingHTTPServer(
             ("127.0.0.1", 0), partial(QuietHandler, directory=directory))
         thread = Thread(target=server.serve_forever, daemon=True)
@@ -89,12 +92,15 @@ def capture():
                 expect(page.get_by_role("button", name="Copiar código")).to_be_visible()
                 page.evaluate("document.fonts.ready")
                 page.screenshot(path=str(OUTPUT / "advanced.png"), full_page=True, animations="disabled")
+                shot("/components/", "Your first release", "components.png", 820, full_page=True)
+                expect(page.get_by_role("tab", name="Development")).to_have_attribute("aria-selected", "true")
+                expect(page.get_by_role("progressbar", name="Release readiness")).to_have_attribute("value", "3")
                 browser.close()
         finally:
             server.shutdown()
             server.server_close()
             thread.join()
-    print(f"Captured six real browser screenshots in {OUTPUT}")
+    print(f"Captured seven real browser screenshots in {OUTPUT}")
 
 
 if __name__ == "__main__":

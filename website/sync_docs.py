@@ -28,6 +28,9 @@ def source_revision(root: Path = ROOT) -> str:
         # Normalize checkout line endings so Windows and Linux produce the same file.
         digest.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0")
         digest.update(path.read_text(encoding="utf-8").encode("utf-8") + b"\0")
+    for path in sorted((root / "src/scriptobello/assets").glob("*.png")):
+        digest.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0")
+        digest.update(path.read_bytes() + b"\0")
     return digest.hexdigest()
 
 

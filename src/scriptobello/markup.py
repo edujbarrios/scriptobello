@@ -22,7 +22,8 @@ def inline(value: str, nav: Navigation | None = None) -> str:
         elif match := re.fullmatch(r"\[([^\]]+)\]\(([^\s)]+)\)", part):
             try:
                 url = nav.url(match[2]) if nav else safe_url(match[2])
-                rendered.append(f'<a href="{escape(url, quote=True)}">{escape(match[1])}</a>')
+                download = nav.download_attribute(url) if nav else ""
+                rendered.append(f'<a href="{escape(url, quote=True)}"{download}>{escape(match[1])}</a>')
             except ValueError:
                 rendered.append(escape(part))
         elif part.startswith("*") and part.endswith("*") and len(part) > 2:
