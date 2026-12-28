@@ -283,11 +283,26 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     toc = nav.toc()
     layout = "layout has-toc" if toc else "layout"
     description = f'<meta name="description" content="{escape(doc.description, quote=True)}">' if doc.description else ""
+    seo = ""
+    if doc.seo:
+        title = doc.seo.get("seo-title", f"{page.title} · {doc.title}")
+        summary = doc.seo.get("seo-description", doc.description)
+        tags = {"og:title": title, "og:description": summary}
+        if "seo-image" in doc.seo:
+            from urllib.parse import urlsplit
+            image_url = safe_url(doc.seo["seo-image"])
+            parsed = urlsplit(image_url)
+            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                raise ValueError("@seo-image requires an absolute HTTP(S) URL")
+            tags["og:image"] = image_url
+        seo = "".join(f'<meta property="{key}" content="{escape(value, quote=True)}">' for key, value in tags.items() if value)
+        if "seo-description" in doc.seo:
+            description = f'<meta name="description" content="{escape(summary, quote=True)}">'
     footer = inline(doc.footer if doc.footer is not None else nav.tr("Built with ScriptoBello"), nav)
     tr = lambda message: escape(nav.tr(message), quote=True)
     return f"""<!doctype html>
 <html lang="{escape(doc.language, quote=True)}" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(page.title)} · {escape(doc.title)}</title>{description}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
+<title>{escape(page.title)} · {escape(doc.title)}</title>{description}{seo}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{escape(doc.title)}</a>{''.join(links)}{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></nav></header>
 <div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{legal_footer(doc, nav)}{footer}</footer>
 <script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script></body></html>"""
