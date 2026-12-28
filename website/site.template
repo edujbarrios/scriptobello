@@ -116,7 +116,7 @@ These entries are generated directly from the installed ScriptoBello package, no
 
 @section Usage
 
-The command-line workflow executes trusted document code. The programmatic build and serve functions render the document with a supplied namespace rather than executing the source for you.
+The command-line workflow executes trusted document code. The programmatic API renders with a supplied namespace rather than executing document code. Use build to export a static site, render_pages for in-memory HTML, validate to audit without writing, init_document to create a template, and generate_palette to match chart colors to your website. The reference above is generated directly from these public functions.
 
 @button CLI and deployment | /publishing/
 

@@ -197,6 +197,57 @@ El porcentaje se actualiza al cambiar los datos.
 
 [Example source](examples/readme_advanced.py)
 
+### Tabs, step-by-step guides and progress
+
+````python
+import scriptobello
+
+@title ScriptoBello components
+@logo scriptobello
+@color #40E0D0
+@hero Your first release
+
+@python
+completed = 3
+total = 4
+@end
+
+@progress completed | total | Release readiness
+
+@section Installation
+
+@tabs Installation commands
+@tab Development
+```bash
+pip install -e .
+```
+@end
+@tab Validate
+```bash
+scriptobello web.py --check-links
+```
+@end
+@end
+
+@section Publish your project
+
+@steps Publishing steps
+@step Write
+Create a Python document with your content.
+@end
+@step Preview
+Check your site in the browser.
+@end
+@step Publish
+Export HTML with the strict build command.
+@end
+@end
+````
+
+![Generated component gallery with progress, accessible tabs and ordered steps](docs/images/components.png)
+
+[Example source](examples/components.py) · [Try the live gallery](https://scriptobello.vercel.app/authoring/#live-component-gallery). The 75% shown is example data, not ScriptoBello's actual release status.
+
 ## Components
 
 | Write | Get |
@@ -232,6 +283,18 @@ Deploy the `public/` directory on any static host. Strict builds audit links bef
 ![Official ScriptoBello documentation website](docs/images/official-home-dark.png)
 
 [Download the standalone Python document](https://scriptobello.vercel.app/scriptobello_web.py) · [Maintenance guide](website/README.md)
+
+## Python API
+
+| Function | Purpose |
+| --- | --- |
+| `init_document()` | Generate a starter file |
+| `render_pages()` | Render HTML into memory |
+| `validate()` | Check source and internal links |
+| `build()`, `serve()`, `run()` | Export or preview |
+| `generate_palette()` | Reuse the theme colors in Python charts |
+
+[Full API reference](https://scriptobello.vercel.app/api/). Programmatic rendering does not execute source blocks; pass precomputed values using the namespace argument.
 
 ## Development
 

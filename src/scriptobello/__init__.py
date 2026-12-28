@@ -8,7 +8,9 @@ import tempfile
 
 from .render import render_site
 from .output import write_site
-from .source import read_document
+from .source import check_source, read_document
+from .starter import create_starter
+from .theme import palette
 from .audit import audit_site
 from .seo import publication_files, publication_paths
 
@@ -49,6 +51,84 @@ def build(source: str | Path, output: str | Path = "_site", *, namespace=None,
     document, _ = read_document(Path(source), source_format)
     return _build_document(document, output, namespace, strict=strict)
 
+
+
+def render_pages(source: str | Path, *, namespace=None,
+                 source_format: str = "auto") -> dict[str, str]:
+    """Render a trusted document to in-memory HTML pages without writing files.
+
+    Args:
+        source: Native Python file or direct ScriptoBello document.
+        namespace: Values for Python-backed macros.
+        source_format: Auto-detect the source, or use python or dsl.
+
+    Returns:
+        Mapping of portable output paths (index.html, docs/index.html, etc.)
+        to complete HTML documents. Optional publication assets are not included.
+
+    Notes:
+        Source syntax is checked, but Python document code is never executed.
+        Use build() to write the site and its optional assets to disk.
+    """
+    document = check_source(Path(source), source_format)
+    return {f"{route}/index.html" if route else "index.html": html
+            for route, html in render_site(document, namespace or {})}
+
+
+def validate(source: str | Path, *, namespace=None, source_format: str = "auto",
+             links: bool = True) -> list[str]:
+    """Validate a document without executing its Python blocks or writing files.
+
+    Args:
+        source: Document to validate.
+        namespace: Precomputed values for Python-backed macros.
+        source_format: Auto-detect the source, or use python or dsl.
+        links: Also audit internal page links, asset links and anchors.
+
+    Returns:
+        A list of local link issues, or an empty list when checks pass.
+
+    Raises:
+        ValueError: Invalid document structure, values or rendering.
+        SyntaxError: Invalid Python source.
+
+    Notes:
+        External URLs are never fetched. Unlike the CLI's execution-based
+        check, this function requires the caller to supply referenced values.
+    """
+    document = check_source(Path(source), source_format)
+    pages = render_site(document, namespace or {})
+    return audit_site(pages, assets=publication_paths(document)) if links else []
+
+
+def init_document(path: str | Path, *, template: str = "website",
+                  color: str = "#8B5CF6", source_format: str = "dsl") -> Path:
+    """Create an editable starter .py document without overwriting existing files.
+
+    Args:
+        path: Destination Python document.
+        template: website, docs or report.
+        color: A three- or six-digit hexadecimal color.
+        source_format: dsl for direct macros, or python for native Python.
+
+    Returns:
+        Absolute path to the new document.
+    """
+    return create_starter(Path(path), template=template, color=color, source_format=source_format)
+
+
+def generate_palette(color: str, *, dark: bool = True) -> dict[str, str]:
+    """Generate the same semantic HEX colors used by the site renderer.
+
+    Args:
+        color: Brand seed as #RGB or #RRGGBB.
+        dark: Generate the dark palette if true, otherwise the light palette.
+
+    Returns:
+        Named color values including seed, bg, surface, ink, accent and
+        syntax-specific colors. Useful for matching Python plots and reports.
+    """
+    return palette(color, dark=dark)
 
 def _serve_document(document, namespace, host, port):
     with tempfile.TemporaryDirectory(prefix="scriptobello-") as directory:
@@ -120,4 +200,4 @@ def run():
     _dispatch(source, caller.f_globals, sys.argv[1:])
 
 
-__all__ = ["build", "run", "serve"]
+__all__ = ["build", "generate_palette", "init_document", "render_pages", "run", "serve", "validate"]
