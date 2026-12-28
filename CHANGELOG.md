@@ -1,5 +1,14 @@
 # Changelog
 
+## Authoring toolkit and public documentation preview (unreleased)
+
+- Add three scaffold templates in direct or native Python mode: website, docs and report.
+- Add non-executing source checks and strict static builds that audit links before writing output.
+- Add deployment metadata, per-page descriptions, opt-in XML sitemaps and draft noindex directives.
+- Add aligned Markdown tables, read-only checklists and strikethrough.
+- Improve preflight for output parent-file collisions and detect unclosed fences during source validation.
+- Prepare the approved public development preview on Vercel using the editable repository, with the final PyPI release pathway still separately gated.
+
 ## Official documentation and legal footer (unreleased)
 
 - Preserve site-wide copyright, rights, license, terms, privacy, cookies, legal notice and contact macros with localized links; add repeatable custom footer links and pages excluded from the primary menu.

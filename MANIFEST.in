@@ -6,7 +6,7 @@ prune build
 prune dist
 prune _site
 recursive-include docs *.md *.png
-include website/.python-version website/site.template
+include .python-version vercel.json website/site.template
 recursive-include website *.py *.md *.json *.txt
 prune website/public
 prune website/.venv

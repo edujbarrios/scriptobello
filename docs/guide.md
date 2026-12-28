@@ -446,3 +446,26 @@ Use `@include content/guide.md` to reuse UTF-8 Markdown fragments. Includes are 
 ## Official documentation
 
 The project's full standalone documentation source is [scriptobello_web.py](../website/scriptobello_web.py). Run `scriptobello website/scriptobello_web.py` from the checkout. The [maintenance guide](../website/README.md) explains synchronization, version validation and the gated Vercel deployment.
+
+## Starter documents and strict builds
+
+Create a single .py file with `scriptobello web.py --init --template website`. Choose `docs` or `report` for other starter layouts, `--color "#8B5CF6"` for the initial palette, or `--format python` to generate a native Python document. Existing files are never overwritten.
+
+Use `scriptobello web.py --check-source` to parse document structure, compile Python without executing it, and check local Markdown includes. It does not import user modules or validate Python values, runtime behavior, rendered links, or plots. Use `--check` and `--check-links` with trusted documents for execution-based checks. Use `--build --strict` to render and audit local links exactly once before writing any generated files. The Python API also accepts `build(source, strict=True)`.
+
+## Publication metadata
+
+Use `@base-url https://example.com/docs/` with the site's actual public deployment address to generate canonical URLs, Open Graph title/description metadata, and sitemap.xml. The URL must be an absolute HTTP(S) URL with an optional simple path prefix; credentials, queries and fragments are not accepted. The sitemap includes all generated pages, including pages hidden from navigation. Link to it using `/sitemap.xml` for a portable rewritten link. If no base URL is provided, no sitemap is generated. Add `@page-description Text` after a page directive to override the site's description for that page. Add `@robots noindex` for a draft site; this emits a noindex/nofollow meta tag and omits the sitemap. Noindex is a crawler request, not access control.
+
+## Additional Markdown formatting
+
+Write a table with leading/trailing pipes and a separator row:
+
+```markdown
+| Feature | Status | Count |
+| --- | :---: | ---: |
+| Preview | Ready | 3 |
+| Docs | Draft | 10 |
+```
+
+A colon at each end centers cells; a trailing colon right-aligns them. Escape a pipe as \| or put it in inline code. All cells are escaped and use the inline Markdown subset. Rows must have the same number of columns. Use `- [x] Done` and `- [ ] Pending` for read-only checklists (localized status labels), and `~~old text~~` for strikethrough. These are static display elements, not interactive forms.

@@ -8,7 +8,7 @@ Build websites, documentation and reproducible reports from a single `.py` docum
 
 [Quickstart](#quickstart) · [Examples](#examples) · [Why ScriptoBello?](#why-scriptobello) · [User guide](docs/guide.md) · [Official documentation source](website/scriptobello_web.py) · [Changelog](CHANGELOG.md)
 
-> **Release status:** 0.1.0 is the stable initial version. This repository is currently private; the package has not been published to PyPI. Use the editable installation below.
+> **Release status:** 0.1.0 is the stable initial version under private development. The package has not been published to PyPI. Use the editable installation below. The official development preview is being connected to [scriptobello.vercel.app](https://scriptobello.vercel.app).
 
 ## Why ScriptoBello?
 
@@ -32,7 +32,14 @@ Install from a local checkout of this repository:
 pip install -e .
 ```
 
-Save the following as `web.py`. This is direct ScriptoBello syntax: no strings or comment prefixes are needed for the prose and macros.
+Create a ready-to-edit starter instead of beginning with a blank file:
+
+```bash
+scriptobello web.py --init --template website --color "#8B5CF6"
+# Other templates: docs, report. Add --format python for native Python.
+```
+
+Or save the following as `web.py` yourself. This is direct ScriptoBello syntax: no strings or comment prefixes are needed for the prose and macros.
 
 ```python
 import scriptobello
@@ -240,6 +247,9 @@ All screenshots on this page are actual Chromium captures of the included exampl
 | `@footer-link` | Repeatable custom footer links |
 | `@page Label \| /route/ \| hidden` | Publish an accessible page outside the primary navigation |
 | `@include` | Render local Markdown fragments without executing their contents |
+| `@base-url` | Deployment URL, canonical links and XML sitemap |
+| `@page-description` | Override metadata for a single page |
+| `@robots noindex` | Request that crawlers do not index a draft site |
 
 The [complete user guide](docs/guide.md) explains every directive, supported Markdown, native Python mode and configuration.
 
@@ -250,18 +260,19 @@ The [complete user guide](docs/guide.md) explains every directive, supported Mar
 scriptobello web.py
 
 # Validate without writing the generated pages
+scriptobello web.py --check-source  # syntax and structure, no execution
 scriptobello web.py --check
 
 # Check generated links and anchors without writing files
 scriptobello web.py --check-links
 
 # Export the production-ready static files
-scriptobello web.py --build --output public
+scriptobello web.py --build --strict --output public
 ```
 
-The `public/` directory is the website. Deploy those files to your preferred static web host. The generated site does not need a running Python process; the local development preview is not a production server.
+The `public/` directory is the website. Deploy those files to your preferred static web host. Markdown supports aligned pipe tables, read-only task lists and strikethrough, alongside headings, code and other basic formatting. The generated site does not need a running Python process; the local development preview is not a production server.
 
-The builder protects unrelated and manually edited files and cleans only obsolete, unchanged generated pages. See the [safe rebuilding guide](docs/guide.md#validate-and-rebuild-safely) for details.
+Strict builds audit local links before publishing any files and execute trusted document code only once. Add a deployment URL with `@base-url https://example.com/docs/` for canonical and social metadata plus a generated XML sitemap. Add `@robots noindex` for draft sites (the sitemap is omitted). The builder protects unrelated and manually edited files and cleans only obsolete, unchanged generated pages. See the [safe rebuilding guide](docs/guide.md#validate-and-rebuild-safely) for details.
 
 ## The documentation is a ScriptoBello website
 
@@ -282,7 +293,7 @@ The first command opens the documentation locally; the second validates links an
 
 When maintaining the library, edit the guide fragments and changelog, then run `python website/sync_docs.py`. CI checks the generated document against the current library source, version and content, so a change cannot pass the quality gate with an outdated entry point. Learn more in the [documentation project guide](website/README.md).
 
-The future Vercel project will use a pinned PyPI release of ScriptoBello, not a local editable installation. The deployment remains intentionally disabled until publication and launch approval.
+The Vercel development preview uses an editable installation of the private checkout and is marked as a draft with noindex metadata. The final site will switch to an exact PyPI pin only after publication and legal review.
 
 ## Who is it for?
 

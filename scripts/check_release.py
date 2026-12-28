@@ -33,6 +33,11 @@ def main():
                         "assert scriptobello.__version__ == m.version('scriptobello'); "
                         "print('Installed version:', scriptobello.__version__)"],
                        check=True, cwd=work)
+        starter = work / "starter.py"
+        subprocess.run([command, str(starter), "--init", "--template", "report"], check=True, cwd=work)
+        subprocess.run([command, str(starter), "--check-source"], check=True, cwd=work)
+        subprocess.run([command, str(starter), "--build", "--strict", "--output", str(work / "starter")],
+                       check=True, cwd=work)
         output = work / "site"
         subprocess.run([command, str(root / "examples" / "portfolio.py"),
                         "--build", "--output", str(output)], check=True, cwd=work)

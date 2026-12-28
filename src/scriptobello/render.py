@@ -10,6 +10,7 @@ from .autodoc import autodoc, autodoc_package
 from .markup import inline, markdown
 from .media import image
 from .includes import markdown_include
+from .seo import metadata, publication_paths
 from .navigation import Navigation, page_url, plain, safe_url, search_entries
 from .search import SEARCH_JS, search_data, search_html
 from .controls import COPY_JS
@@ -57,7 +58,7 @@ h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:2.6rem}h2{font-size:
 .theme-toggle{display:inline-flex;align-items:center;gap:.45rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;cursor:pointer;font:inherit;font-size:.85rem}
 .theme-toggle:hover{border-color:var(--accent)}a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 pre{overflow:auto;background:var(--code);padding:1rem;border-radius:.5rem}code{background:var(--code);padding:.1rem .25rem;border-radius:.2rem}
-table{width:100%;border-collapse:collapse;display:block;overflow:auto}th,td{text-align:left;padding:.6rem 1rem;border-bottom:1px solid var(--line)}th{background:var(--code)}
+table{width:100%;border-collapse:collapse;display:block;overflow:auto}th,td{text-align:left;padding:.6rem 1rem;border-bottom:1px solid var(--line)}th{background:var(--code)}.align-center{text-align:center}.align-right{text-align:right}.align-left{text-align:left}.task-item{list-style:none}.task-check{color:var(--accent);font-weight:700}
 .syntax-keyword,.syntax-builtin{color:var(--accent);font-weight:650}.syntax-string{color:var(--ink)}.syntax-number{color:var(--accent)}.syntax-comment{color:var(--muted);font-style:italic}
 pre code{padding:0;background:transparent}
 .skip-link{position:absolute;left:1rem;top:.5rem;z-index:20;background:var(--surface);padding:.6rem 1rem;border:1px solid var(--accent);border-radius:.5rem;transform:translateY(-200%)}
@@ -172,7 +173,7 @@ class RenderedPage:
 
 
 def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPage:
-    nav = Navigation(page.path, {item.path for item in doc.pages}, language=doc.language)
+    nav = Navigation(page.path, {item.path for item in doc.pages}, language=doc.language, assets=publication_paths(doc))
 
     def lookup(name, *, dotted=False):
         names = name.split(".") if dotted else [name]
@@ -287,14 +288,14 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
         links.append(f'<a href="{escape(page_url(page.path, target.path), quote=True)}"{current}>{escape(target.title)}</a>')
     toc = nav.toc()
     layout = "layout has-toc" if toc else "layout"
-    description = f'<meta name="description" content="{escape(doc.description, quote=True)}">' if doc.description else ""
+    head_metadata = metadata(doc, page)
     footer = inline(doc.footer if doc.footer is not None else nav.tr("Built with ScriptoBello"), nav)
     tr = lambda message: escape(nav.tr(message), quote=True)
     if doc.legal or doc.footer_links:
         footer = f'<div class="footer-structured">{legal_footer(doc, nav)}<div>{footer}</div></div>'
     return f"""<!doctype html>
 <html lang="{escape(doc.language, quote=True)}" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(page.title)} · {escape(doc.title)}</title>{description}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
+<title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{escape(doc.title)}</a>{''.join(links)}{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></nav></header>
 <div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{footer}</footer>
 <script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script></body></html>"""
