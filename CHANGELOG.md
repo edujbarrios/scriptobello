@@ -1,5 +1,13 @@
 # Changelog
 
+## Comparative charts and polished data reports (unreleased)
+
+- Add native area and horizontal bar charts, plus grouped bars and multi-series lines through `@chart-series`, with adaptive legends and exact data tables.
+- Improve axis scales with rounded ticks, accurate handling of small and tightly clustered numeric ranges, and responsive label spacing.
+- Add optional table captions and explicit column selection/reordering.
+- Support Pandas- and Polars-compatible dataframe exports and enforce the JSON limit during serialization.
+- Expand the official gallery and Python-only regression and browser coverage.
+
 ## Structured guides and downloadable data (unreleased)
 
 - Organize documentation sidebar pages with group headings and optional previous/next links; hide the table of contents per page.

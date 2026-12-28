@@ -491,7 +491,11 @@ Fenced examples and `@code python | example.py` blocks are inert. Add a filename
 
 ## Dependency-free charts and documentation navigation
 
-Use `@chart bar | records | Month | Sales | Monthly sales` to generate a native SVG chart, with a data table and adaptive theme colors. Other chart types are line (record order), scatter (numeric x and y), and donut (nonnegative values, positive total, up to five categories). Bar, line and scatter support up to 60 records; all data must be finite. For more advanced visualizations, continue using the optional Matplotlib integration through `@plot`. See [the chart gallery](https://scriptobello.vercel.app/data/#chart-gallery).
+Use `@chart bar | records | Month | Sales | Monthly sales` to generate a native SVG chart, with a data table and adaptive theme colors. Other chart types are line (record order), scatter (numeric x and y), area (zero baseline), horizontal (horizontal bars), and donut (nonnegative values, positive total, up to five categories). All non-donut single-series types support up to 60 records; all data must be finite. Axes use rounded, distinct ticks.
+
+Compare shared-unit numeric columns using `@chart-series line | records | Month | Actual, Target | Trend` or `@chart-series bar | records | Month | Actual, Target | Comparison`. Specify two to five distinct values. Grouped bars support up to 20 categories; multi-series lines support up to 60. Legends and the expandable exact data table identify each series.
+
+For a captioned, reordered table use `@table records | Monthly report | Month, Target, Actual`; omit the last field for all columns. For more advanced visualizations, continue using the optional Matplotlib integration through `@plot`. See [the chart gallery](https://scriptobello.vercel.app/data/#chart-gallery).
 
 Use `@navigation sidebar` for documentation-style navigation or retain the default top menu. Set `@nav-group Guides` after each page in a consecutive sidebar group, and use `@pagination on` to generate previous/next links between visible pages. Disable a page's contents panel with `@toc off` after its page directive; headings and search remain available. Wrap related buttons or downloads in `@actions` and `@end`.
 
@@ -502,4 +506,4 @@ Use `@navigation sidebar` for documentation-style navigation or retain the defau
 @download-data sales.json | records | JSON data
 ```
 
-These macros write explicitly opted-in data into the root of the static site and ZIP bundles, with portable relative download links. CSV accepts nonempty lists or tuples of dictionaries with matching string columns and scalar values; formula-like strings are neutralized for spreadsheet safety. JSON accepts JSON-serializable values with finite numbers. Both formats are UTF-8, capped at 1 MiB per file, and checked before any output is written. Only published data should be exported. See the [live chart downloads](https://scriptobello.vercel.app/data/#download-the-example-data).
+These macros write explicitly opted-in data into the root of the static site and ZIP bundles, with portable relative download links. Pandas- or Polars-compatible dataframes are converted to records automatically. CSV accepts nonempty lists or tuples of dictionaries with matching string columns and scalar values; formula-like strings are neutralized for spreadsheet safety. JSON accepts JSON-serializable values with finite numbers. Both formats are UTF-8, capped at 1 MiB per file, and checked before any output is written. Only published data should be exported. See the [live chart downloads](https://scriptobello.vercel.app/data/#download-the-example-data).

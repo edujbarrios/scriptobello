@@ -21,7 +21,7 @@ from .highlight import highlight_code
 from .snippets import code_file
 from .theme import theme_css
 from .execution import OUTPUT_LIMIT, OUTPUTS_KEY
-from .charts import chart
+from .charts import chart, series_chart
 
 
 CSS = """
@@ -145,6 +145,8 @@ h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
 .chart-viewport{overflow-x:auto;padding:.45rem .7rem}.chart svg{display:block;width:100%;height:auto;min-width:400px;max-width:48rem;margin:auto}
 .chart svg text{font:13px system-ui,sans-serif;fill:var(--muted)}.chart svg .chart-value{fill:var(--ink);font-weight:650;font-size:12px}.chart svg .chart-total{fill:var(--ink);font-weight:750;font-size:25px}
 .chart svg .chart-grid{stroke:var(--line);stroke-width:1}.chart svg .chart-axis{stroke:var(--muted);stroke-width:1}.chart svg .chart-bar,.chart svg .chart-point{fill:var(--accent)}.chart svg .chart-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart svg .chart-point{stroke:var(--surface);stroke-width:2}
+.chart svg .chart-area{fill:var(--accent);fill-opacity:.19}.chart svg .chart-series-line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart svg .chart-series-point{stroke:var(--surface);stroke-width:1.5}
+table caption{text-align:left;color:var(--ink);font-weight:650;padding:.6rem 0}
 .chart-data{border-top:1px solid var(--line);padding:.6rem 1rem;font-size:.9rem}.chart-data summary{cursor:pointer;color:var(--accent);font-weight:600}.chart-data table{margin:.5rem 0}
 .chart-legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.4rem 1rem .9rem;list-style:none;margin:0;color:var(--muted);font-size:.85rem}.chart-legend li{display:flex;align-items:center;gap:.4rem}.chart-swatch{display:inline-block;width:.8rem;height:.8rem;border-radius:.25rem;flex:none}
 @media(max-width:1200px){.has-sidebar .columns,.has-sidebar .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -236,7 +238,7 @@ def plot(value, caption: str) -> str:
     return f'<figure class="plot"><img src="data:image/png;base64,{image}" alt="{label}" loading="lazy"><figcaption>{escape(caption)}</figcaption></figure>'
 
 
-def table(value, nav: Navigation | None = None) -> str:
+def table(value, nav: Navigation | None = None, *, caption="", selected=None) -> str:
     if callable(getattr(value, "to_dicts", None)):
         value = value.to_dicts()  # Polars
     elif callable(getattr(value, "to_dict", None)) and not isinstance(value, Mapping):
@@ -248,10 +250,15 @@ def table(value, nav: Navigation | None = None) -> str:
     if not all(isinstance(row, Mapping) for row in value):
         raise ValueError("@table records must be mappings")
     columns = list(dict.fromkeys(key for row in value for key in row))
+    if selected is not None:
+        if any(key not in columns for key in selected):
+            raise ValueError("Selected table columns must exist in the records")
+        columns = selected
     headings = "".join(f'<th scope="col">{escape(str(key))}</th>' for key in columns)
     rows = "".join("<tr>" + "".join(f"<td>{escape(str(row.get(key, '')))}</td>"
                                   for key in columns) + "</tr>" for row in value)
-    return f"<table><thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>"
+    label = f"<caption>{escape(caption)}</caption>" if caption else ""
+    return f"<table>{label}<thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>"
 
 
 @dataclass
@@ -352,11 +359,13 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 filename, _, label = [part.strip() for part in block.value.split("|", 2)]
                 href = escape(nav.url("/" + filename), quote=True)
                 return f'<a class="button button-secondary data-download" href="{href}" download>{escape(label)} <span class="download-format">{escape(filename.rsplit(".", 1)[1].upper())}</span></a>'
-            if block.kind == "chart":
+            if block.kind in {"chart", "chart-series"}:
                 parts = [part.strip() for part in block.value.split("|", 4)]
                 if len(parts) != 5 or not all(parts):
-                    raise ValueError("Chart syntax: @chart bar|line|scatter|donut | records | x column | y column | Title")
+                    raise ValueError("Chart syntax: @chart kind | records | x column | y column | Title (or @chart-series bar|line with comma-separated y columns)")
                 kind, name, x, y, title = parts
+                if block.kind == "chart-series":
+                    return series_chart(kind, lookup(name), x, [column.strip() for column in y.split(",")], title, nav)
                 return chart(kind, lookup(name), x, y, title, nav)
             if block.kind == "actions":
                 return '<div class="actions">' + "".join(render_block(child) for child in block.children) + "</div>"
@@ -422,7 +431,14 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 sub = f'<p class="hero-subtitle">{inline(subtitle.strip(), nav)}</p>' if subtitle.strip() else ""
                 return f'<section class="hero">{heading}{sub}</section>' if block.kind == "hero" else heading
             if block.kind == "table":
-                return table(lookup(block.value), nav)
+                parts = [part.strip() for part in block.value.split("|")]
+                if not 1 <= len(parts) <= 3 or not parts[0]:
+                    raise ValueError("Table syntax: @table records | Caption (optional) | Columns (optional)")
+                caption = parts[1] if len(parts) >= 2 else ""
+                selected = [column.strip() for column in parts[2].split(",")] if len(parts) == 3 else None
+                if selected is not None and (not all(selected) or len(set(selected)) != len(selected)):
+                    raise ValueError("Table columns must be distinct, nonempty names")
+                return table(lookup(parts[0]), nav, caption=caption, selected=selected)
             if block.kind == "autodoc":
                 return autodoc(lookup(block.value, dotted=True), nav)
             if block.kind == "autodoc-package":
