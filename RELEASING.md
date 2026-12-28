@@ -1,8 +1,9 @@
 # Release checklist
 
-ScriptoBello is private and is not published to PyPI. The current version is 0.1.0, the stable initial version within the documented
-feature scope. The release candidate passed the compatibility, browser and
-packaging quality checks; publication is a separate, manual decision.
+ScriptoBello is private and is not published to PyPI. The current development version is 0.1.0, a candidate for the initial stable release.
+The repository advertises beta status until the final review; publication is a
+separate, manual decision. Verify the current commit's compatibility, browser,
+and packaging quality checks rather than relying on earlier results.
 
 ## Local verification
 
@@ -16,7 +17,7 @@ packaging quality checks; publication is a separate, manual decision.
    real browsers. Confirm the result on supported Python versions and operating
    systems, not only the development machine.
 6. Review public APIs, docstrings, diagnostics, package metadata and changelog.
-   Document known limitations explicitly.
+   Document known limitations explicitly. Change the development-status classifier to Production/Stable only once the final release candidate is approved.
 
 ## Maintain the official documentation with every change
 

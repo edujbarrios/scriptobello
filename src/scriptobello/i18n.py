@@ -2,6 +2,8 @@
 
 _ES = {
     "Home": "Inicio",
+    "Folder": "Carpeta",
+    "File": "Archivo",
     "Built with ScriptoBello": "Creado con ScriptoBello",
     "Main navigation": "Navegación principal",
     "Page navigation": "Navegación entre páginas",

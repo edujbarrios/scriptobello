@@ -7,6 +7,7 @@ Metadata directives apply to the entire site.
 - `@navigation sidebar` switches to a documentation-style sidebar; `@navigation top` is the default. On narrow screens the sidebar becomes a compact horizontally scrollable menu.
 - `@nav-group Guides` groups consecutive visible pages under a sidebar heading. Put it after each relevant `@page` directive.
 - `@pagination on` enables previous/next links at the bottom of visible pages (off by default). Hidden pages do not appear in the sequence.
+- `@width wide` allows a wider main content area for dashboards, chart galleries and tables. Put it after the relevant `@page` directive; `@width normal` is the default.
 - `@toc off` hides the current page's table of contents; `@toc on` restores it. Heading anchors and search still work.
 - `@theme dark` (default) or `@theme light` sets the initial palette; interactive viewers can still switch themes.
 - `@runtime static` generates script-free pages with no browser-script controls. Native links, details, progress, all tab panels and language-aware code remain readable. Default `@runtime interactive` adds search, code copying, keyboard tabs and a theme toggle.
@@ -20,6 +21,14 @@ Metadata directives apply to the entire site.
 - `@hero Heading | Optional subtitle` creates a primary heading with an optional introduction; `@section Heading` creates a section heading.
 
 Known internal links are rewritten to relative index.html paths for portable static hosting. Heading anchors and a table of contents are generated automatically.
+
+## Technical documentation
+
+- `@file-tree paths | Caption` renders a nested tree from a Python list of relative path strings. End a directory path with `/`. Paths are display-only: no file is read. Folders sort before files; up to 150 paths and eight levels are accepted.
+- `@endpoint GET | /v1/projects/{id} | Summary` opens an HTTP reference entry. Add explanatory Markdown, tables, code or other components, then close with `@end`. The heading gets a linkable anchor. This is documentation, not a live API request.
+- `@shortcut Ctrl+K | Search` displays a keyboard shortcut with semantic key labels. Use plus signs to separate up to five keys.
+
+See the [live technical component gallery](#technical-documentation-components).
 
 ## Footer and legal links
 
