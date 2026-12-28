@@ -6,6 +6,8 @@ on:
     paths:
       - 'examples/readme_*.py'
       - 'scripts/capture_readme.py'
+      - 'scripts/check_browser.py'
+      - 'src/scriptobello/**'
       - '.github/workflows/readme-captures.yml'
 permissions:
   contents: write
@@ -28,6 +30,8 @@ jobs:
         with:
           name: readme-screenshots
           path: docs/images/*.png
+      - name: Test real browser interactions
+        run: python scripts/check_browser.py
       - name: Save captures to the private documentation branch
         run: |
           git config user.name "github-actions[bot]"

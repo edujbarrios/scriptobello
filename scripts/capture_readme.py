@@ -87,6 +87,7 @@ def capture():
                 expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                 page.get_by_text("¿Cómo se calcula el progreso?", exact=True).click()
                 expect(page.get_by_role("button", name="Copiar código")).to_be_visible()
+                page.mouse.move(0, 0)
                 page.evaluate("document.fonts.ready")
                 page.screenshot(path=str(OUTPUT / "advanced.png"), full_page=True, animations="disabled")
                 browser.close()
