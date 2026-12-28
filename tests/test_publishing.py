@@ -106,7 +106,7 @@ Unique keyword and </script> literal.
 """)
             output = scriptobello.build(source, Path(directory) / "public", namespace={"fig": Figure()})
             html = (output / "index.html").read_text()
-            for value in ("<li>First</li>", "<em>Emphasis</em>", "<blockquote>Quote</blockquote>",
+            for value in ("<li>First</li>", "<em>Emphasis</em>", "<blockquote><p>Quote</p></blockquote>",
                           'class="callout"', 'data:image/png;base64,', 'alt="A chart"'):
                 self.assertIn(value, html)
             self.assertNotIn('href="javascript:', html)

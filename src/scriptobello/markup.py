@@ -82,22 +82,80 @@ def _markdown_table(labels, alignment, rows, nav):
     return '<table class="markdown-table">' + head + body + "</table>"
 
 
+_LIST = re.compile(r"^(?P<indent>[ \t]*)(?P<marker>[-*+]|\d+\.)\s+(?P<body>.+)$")
+
+
+def _list_match(line):
+    match = _LIST.match(line)
+    if not match:
+        return None
+    indent = len(match["indent"].expandtabs(4))
+    kind = "ol" if match["marker"].endswith(".") else "ul"
+    return indent, kind, match["marker"], match["body"]
+
+
+def _render_list(lines, start_index, nav, depth=0):
+    """Render adjacent, indented lists while preserving alternating list types."""
+    if depth >= 8:
+        raise ValueError("Markdown list nesting is limited to eight levels")
+    indent, kind, marker, _ = _list_match(lines[start_index])
+    start = int(marker[:-1]) if kind == "ol" else 1
+    html = [f'<ol start="{start}">' if kind == "ol" and start != 1 else f"<{kind}>"]
+    index = start_index
+    while index < len(lines):
+        match = _list_match(lines[index])
+        if not match or match[:2] != (indent, kind):
+            break
+        _, _, _, body = match
+        task = re.fullmatch(r"\[([ xX])\]\s+(.+)", body) if kind == "ul" else None
+        if task:
+            checked = task[1].lower() == "x"
+            status = "Completed" if checked else "Not completed"
+            label = escape(nav.tr(status) if nav else status, quote=True)
+            html.append(f'<li class="task-item"><span class="task-check" role="img" aria-label="{label}">'
+                        f'{"☑" if checked else "☐"}</span> {inline(task[2], nav)}')
+        else:
+            html.append("<li>" + inline(body, nav))
+        index += 1
+        while index < len(lines) and (child := _list_match(lines[index])) and child[0] > indent:
+            nested, index = _render_list(lines, index, nav, depth + 1)
+            html.append(nested)
+        html.append("</li>")
+    html.append(f"</{kind}>")
+    return "".join(html), index
+
+
+def _quote(lines, index, nav):
+    rows = []
+    while index < len(lines) and re.match(r"^>(?: |$)", lines[index]):
+        rows.append(lines[index][1:].removeprefix(" "))
+        index += 1
+    alert = re.fullmatch(r"\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]", rows[0], re.I)
+    if alert:
+        kind = alert[1].lower()
+        label = nav.tr(kind.title()) if nav else kind.title()
+        rows = rows[1:]
+        opening = f'<aside class="callout admonition" data-kind="{kind}"><strong>{escape(label)}</strong><div class="admonition-body">'
+        ending = "</div></aside>"
+    else:
+        opening, ending = "<blockquote>", "</blockquote>"
+    paragraphs = []
+    for part in "\n".join(rows).split("\n\n"):
+        if part.strip():
+            paragraphs.append("<p>" + inline(" ".join(part.splitlines()), nav) + "</p>")
+    return opening + "".join(paragraphs) + ending, index
+
+
 def markdown(value: str, nav: Navigation | None = None) -> str:
     output, paragraph, code = [], [], []
-    list_type = None
     fenced = 0
     language = ""
+    filename = ""
 
     def flush():
         if paragraph:
             output.append("<p>" + inline(" ".join(paragraph), nav) + "</p>")
             paragraph.clear()
-
-    def close_list():
-        nonlocal list_type
-        if list_type:
-            output.append(f"</{list_type}>")
-            list_type = None
 
     lines = value.splitlines()
     index = 0
@@ -107,14 +165,14 @@ def markdown(value: str, nav: Navigation | None = None) -> str:
         next_fence = fence_length(line, fenced)
         if next_fence != fenced:
             flush()
-            close_list()
             if fenced:
                 source = "\n".join(code)
                 rendered = highlight_code(source, language)
-                output.append(code_block(rendered, language, nav.language if nav else "en", interactive=nav.interactive if nav else True))
+                output.append(code_block(rendered, language, nav.language if nav else "en", filename, interactive=nav.interactive if nav else True))
                 code.clear()
             else:
-                language = line[next_fence:].strip()
+                language, _, filename = line[next_fence:].strip().partition("|")
+                language, filename = language.strip(), filename.strip()
                 if not re.fullmatch(r"[a-zA-Z0-9_+-]*", language):
                     language = ""
             fenced = next_fence
@@ -122,10 +180,8 @@ def markdown(value: str, nav: Navigation | None = None) -> str:
             code.append(line)
         elif not line.strip():
             flush()
-            close_list()
         elif index < len(lines) and (table := _table_start(line, lines[index])):
             flush()
-            close_list()
             labels, alignment = table
             index += 1  # consume the separator line
             rows = []
@@ -138,40 +194,23 @@ def markdown(value: str, nav: Navigation | None = None) -> str:
             output.append(_markdown_table(labels, alignment, rows, nav))
         elif match := re.match(r"^(#{1,6})\s+(.+)$", line):
             flush()
-            close_list()
             level = len(match[1])
             rendered = inline(match[2], nav)
             output.append(nav.heading(level, plain(rendered), rendered) if nav else f"<h{level}>{rendered}</h{level}>")
         elif re.fullmatch(r"\s*(?:-{3,}|\*{3,}|_{3,})\s*", line):
             flush()
-            close_list()
             output.append("<hr>")
-        elif match := re.match(r"^\s*([-*+]|\d+\.)\s+(.+)$", line):
+        elif _list_match(line):
             flush()
-            kind = "ol" if match[1][-1] == "." else "ul"
-            if kind != list_type:
-                close_list()
-                start = int(match[1][:-1]) if kind == "ol" else 1
-                output.append(f'<ol start="{start}">' if kind == "ol" and start != 1 else f"<{kind}>")
-                list_type = kind
-            task = re.fullmatch(r"\[([ xX])\]\s+(.+)", match[2]) if kind == "ul" else None
-            if task:
-                checked = task[1].lower() == "x"
-                status = "Completed" if checked else "Not completed"
-                label = escape(nav.tr(status) if nav else status, quote=True)
-                output.append(f'<li class="task-item"><span class="task-check" role="img" aria-label="{label}">'
-                              f'{"☑" if checked else "☐"}</span> {inline(task[2], nav)}</li>')
-            else:
-                output.append("<li>" + inline(match[2], nav) + "</li>")
-        elif line.startswith("> "):
+            nested, index = _render_list(lines, index - 1, nav)
+            output.append(nested)
+        elif re.match(r"^>(?: |$)", line):
             flush()
-            close_list()
-            output.append("<blockquote>" + inline(line[2:], nav) + "</blockquote>")
+            quote, index = _quote(lines, index - 1, nav)
+            output.append(quote)
         else:
-            close_list()
             paragraph.append(line.strip())
     if fenced:
         raise ValueError("Unclosed fenced code block")
     flush()
-    close_list()
     return "\n".join(output)

@@ -13,7 +13,8 @@ class ReadmeTests(unittest.TestCase):
         blocks = [match[1] for match in re.findall(r"^(`{3,})python\n(.*?)\n\1$", readme, re.M | re.S)]
         examples = sorted((ROOT / "examples").glob("readme_*.py"))
         examples.append(ROOT / "examples/components.py")
-        self.assertEqual(len(examples), 5)
+        examples.append(ROOT / "examples/executed_report.py")
+        self.assertEqual(len(examples), 6)
         self.assertEqual(len(blocks), len(examples))
         for source in examples:
             with self.subTest(source=source.name):

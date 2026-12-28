@@ -482,3 +482,9 @@ Write a table with leading/trailing pipes and a separator row:
 ```
 
 A colon at each end centers cells; a trailing colon right-aligns them. Escape a pipe as \| or put it in inline code. All cells are escaped and use the inline Markdown subset. Rows must have the same number of columns. Use `- [x] Done` and `- [ ] Pending` for read-only checklists (localized status labels), and `~~old text~~` for strikethrough. These are static display elements, not interactive forms.
+
+## Executable reports and richer Markdown
+
+In direct mode, `@exec name | Optional title` opens a complete top-level Python cell; close it with `@end`. Its code and bounded, escaped stdout appear together. Cells run once in document order in the same namespace as ordinary Python blocks. Errors abort the build. Use only trusted source; the execution is not sandboxed. The non-executing programmatic API shows cell source and a "Not executed" notice. Use `@result variable | Optional label` for a literal result and `@markdown variable` for generated Markdown (no macros or Python inside that text are executed). Both work in native Python documents.
+
+Fenced examples and `@code python | example.py` blocks are inert. Add a filename to a fence with the same pipe syntax. Nested lists, GitHub-style blockquote alerts, `@admonition`, `@lead`, `@badge`, `@quote`, `@definition`, optional hero subtitles and secondary buttons are supported. See [the live gallery](https://scriptobello.vercel.app/authoring/) and [the executable report](../examples/executed_report.py).

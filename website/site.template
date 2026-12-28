@@ -33,7 +33,7 @@ Documentation for **ScriptoBello @@VERSION@@**.
 @include content/release-status.md
 
 @button Get started | /start/
-@button Download this document | /scriptobello_web.py
+@button Download this document | /scriptobello_web.py | secondary
 
 @columns 3
 @card Create
@@ -106,6 +106,21 @@ Export and deploy the static files.
 @page Data and documentation | /data/
 @hero Data, charts and automated documentation
 @include content/data.md
+
+@section Live execution example
+@lead This output is produced by Python during the build.
+
+@exec live_average | Compute an average
+from statistics import mean
+example_scores = [82, 91, 94, 97]
+example_average = mean(example_scores)
+print(f"Mean score: {example_average:.1f}")
+@end
+@result example_average | Calculated result
+
+@admonition note | Build-time execution
+No Python runs in the visitor's browser. The result is published as safely escaped HTML.
+@end
 
 @page API reference | /api/
 @hero Public Python API

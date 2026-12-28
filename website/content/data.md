@@ -25,6 +25,16 @@ records = [{"Month": "January", "Sales": 120},
 
 Use `@metric variable | Label | Optional detail` for an indicator card. Use `@table variable` with a list of mappings or compatible dataframe (including Pandas and Polars). Values are HTML-escaped. The author supplies the data; no dataframe package is required by ScriptoBello itself.
 
+## Executable Python cells
+
+Use an explicitly named `@exec cell-id | Optional title` block in a direct document to display syntax-highlighted Python alongside its captured stdout. Cell IDs must be unique. Each cell is a complete top-level Python block, shares the document's namespace and executes exactly once in document order with other Python blocks. Output is captured at build time, escaped, and limited to 65,536 characters per cell. Python exceptions fail the build; the cell is not a sandbox, and stderr is not published.
+
+Normal `@python` blocks execute without displaying code. Fences, `@code` and `@code-file` are inert. `@result variable | Optional label` displays a namespace value as literal text, and `@markdown variable` renders a generated Markdown string without executing directives contained in it. The latter two work in native Python comment mode too.
+
+The CLI runs trusted code when building, checking links or previewing. Use `--check-source` to validate syntax without execution. Programmatic rendering never runs cells; it displays their source and a "Not executed" notice instead. All referenced results must be provided through the namespace when using that API. The exported site works without Python in the browser.
+
+The example below actually executes during the documentation build. [Complete standalone report](https://github.com/edujbarrios/scriptobello/blob/main/examples/executed_report.py).
+
 ## Visualizations
 
 Install Matplotlib as an optional dependency (or use the plots installation extra).

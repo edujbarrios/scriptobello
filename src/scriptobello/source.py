@@ -18,6 +18,7 @@ class Block:
     value: str
     line: int
     children: list['Block'] = field(default_factory=list)
+    code: str | None = None
 
 
 @dataclass
@@ -49,7 +50,7 @@ class Document:
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -63,7 +64,7 @@ def _route(value: str) -> str:
     return "/" + value + "/" if value else "/"
 
 
-def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
+def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Document:
     title = path.stem.replace("_", " ").title()
     color = DEFAULT_COLOR
     description = ""
@@ -85,6 +86,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     start_line = 0
     fenced = 0
     fence_start = 0
+    cell_names = set()
 
     def add(block):
         (stack[-1].children if stack else current.blocks).append(block)
@@ -126,7 +128,23 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                         child_kind = "tab" if closed.kind == "tabs" else "step"
                         if not closed.children or any(child.kind != child_kind for child in closed.children):
                             raise ValueError(f"@{closed.kind} must contain only @{child_kind} blocks")
-                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step"}:
+                elif name == "code":
+                    if cells is None or line not in cells:
+                        raise ValueError("@code is available in direct document mode; native Python can use fenced code")
+                    language, _, filename = value.partition("|")
+                    if not re.fullmatch(r"[a-zA-Z0-9_+-]+", language.strip()):
+                        raise ValueError("@code expects a language, optionally followed by | Filename")
+                    add(Block("code", value, line, code=cells[line]))
+                elif name == "exec":
+                    if cells is None or line not in cells:
+                        raise ValueError("@exec is available in direct document mode; native Python can use @result")
+                    label, _, title = value.partition("|")
+                    label = label.strip()
+                    if not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", label) or label in cell_names:
+                        raise ValueError("@exec requires a unique cell ID, optionally followed by | Title")
+                    cell_names.add(label)
+                    add(Block("exec", value, line, code=cells[line]))
+                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition"}:
                     if name in {"tab", "step"} and (not stack or stack[-1].kind != {"tab": "tabs", "step": "steps"}[name]):
                         raise ValueError(f"@{name} must be a direct child of its parent layout")
                     if len(stack) >= 8:
@@ -211,7 +229,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     current = Page(label, _route(route or default), navigation=navigation)
                     explicit_page = True
                 else:
-                    add(Block(name, value, line))
+                    add(Block("generated-markdown" if name == "markdown" else name, value, line))
             except ValueError as exc:
                 raise ValueError(f"{path}:{line}: {exc}") from exc
             continue
@@ -262,9 +280,28 @@ def parse_dsl(path: Path) -> tuple[Document, str]:
     document_lines: list[tuple[int, str]] = []
     code = [""] * len(raw_lines)
     python_start = None
+    cell_lines = []
+    cells = {}
+    cell_start = None
+    cell_kind = None
     fenced = 0
     leading = True
     for line, text in enumerate(raw_lines, 1):
+        if cell_start is not None:
+            if text.rstrip() == "@end":
+                body = "\n".join(cell_lines)
+                if not body.strip():
+                    raise ValueError(f"{path}:{cell_start}: empty @{cell_kind} block")
+                if cell_kind == "exec":
+                    # Validate each complete top-level cell before any trusted code runs.
+                    compile("\n" * cell_start + body + "\n", str(path), "exec")
+                    code[cell_start - 1] = f"__scriptobello_run_cell__({cell_start})"
+                cells[cell_start] = body
+                cell_start = None
+                cell_lines.clear()
+            else:
+                cell_lines.append(text)
+            continue
         if python_start is not None:
             if text.rstrip() == "@end":
                 python_start = None
@@ -272,6 +309,12 @@ def parse_dsl(path: Path) -> tuple[Document, str]:
                 code[line - 1] = text
             continue
         fenced = fence_length(text, fenced)
+        if not fenced and (match := _DIRECTIVE.fullmatch(text)) and match[1] in {"exec", "code"}:
+            cell_start = line
+            cell_kind = match[1]
+            leading = False
+            document_lines.append((line, text))
+            continue
         if not fenced and text.rstrip() == "@python":
             python_start = line
             leading = False
@@ -291,7 +334,9 @@ def parse_dsl(path: Path) -> tuple[Document, str]:
         document_lines.append((line, text))
     if python_start is not None:
         raise ValueError(f"{path}:{python_start}: unclosed @python block (expected @end)")
-    return _parse_lines(path, document_lines), "\n".join(code) + "\n"
+    if cell_start is not None:
+        raise ValueError(f"{path}:{cell_start}: unclosed @{cell_kind} block (expected @end)")
+    return _parse_lines(path, document_lines, cells), "\n".join(code) + "\n"
 
 
 def detect_format(path: Path, source_format: str = "auto") -> str:
