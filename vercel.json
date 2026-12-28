@@ -1,39 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "python3 website/build.py --vercel-install",
-  "buildCommand": ".vercel-venv/bin/python website/build.py --hosting-build",
-  "outputDirectory": "website/public",
-  "headers": [
+  "installCommand": "",
+  "buildCommand": "python3 -m website.runtime --check",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{src/scriptobello/**,website/**,pyproject.toml,CHANGELOG.md}"
+    }
+  },
+  "rewrites": [
     {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        }
-      ]
-    },
-    {
-      "source": "/scriptobello_web.py",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Content-Disposition",
-          "value": "attachment; filename=\"scriptobello_web.py\""
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
+      "source": "/:path*",
+      "destination": "/api/index"
     }
   ]
 }

@@ -10,6 +10,7 @@ from .source import check_source, read_document
 from .starter import create_starter
 from .preview import preview
 from .execution import execute_document
+from .server import create_app, serve_app
 
 
 def main():
@@ -23,6 +24,7 @@ def main():
     mode.add_argument("--inspect", action="store_true", help="Report document metadata as JSON without executing Python")
     mode.add_argument("--check-source", action="store_true", help="Check source structure and Python syntax without execution")
     mode.add_argument("--archive", metavar="SITE.zip", help="Export a validated ZIP archive")
+    mode.add_argument("--serve", action="store_true", help="Serve directly from memory without writing HTML")
     mode.add_argument("--build", action="store_true", help="Generate static HTML")
     mode.add_argument("--check", action="store_true", help="Validate the document without writing output")
     mode.add_argument("--check-links", action="store_true", help="Validate generated local links and anchors without writing output")
@@ -38,7 +40,7 @@ def main():
         parser.error("--strict requires --build")
     if (args.template is not None or args.color is not None) and not args.init:
         parser.error("--template and --color require --init")
-    if args.no_reload and (args.init or args.inspect or args.check_source or args.check or args.check_links or args.build or args.archive):
+    if args.no_reload and (args.init or args.inspect or args.check_source or args.check or args.check_links or args.build or args.archive or args.serve):
         parser.error("--no-reload is only for preview mode")
     if args.init:
         try:
@@ -63,7 +65,14 @@ def main():
             parser.exit(1, f"ScriptoBello: {exc}\n")
         print(f"Checked source for {len(document.pages)} page(s); Python was not executed.")
         return
-    if not args.archive and not args.build and not args.check and not args.check_links and not args.no_reload:
+    if args.serve or args.no_reload:
+        try:
+            app = create_app(source, execute=True, source_format=args.format)
+            serve_app(app, args.host, args.port)
+        except (OSError, ValueError, SyntaxError) as exc:
+            parser.exit(1, f"ScriptoBello: {exc}\n")
+        return
+    if not args.archive and not args.build and not args.check and not args.check_links:
         preview(source, source_format=args.format, host=args.host, port=args.port)
         return
     document, program = read_document(source, args.format)

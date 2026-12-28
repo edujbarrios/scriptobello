@@ -63,14 +63,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Exercise Vercel's managed uv installation
+      - name: Validate the Python Vercel function (no HTML output)
         run: |
-          python -m pip install uv
-          python website/build.py --vercel-install
-      - name: Run the Vercel build command
-        run: |
-          .vercel-venv/bin/python website/build.py --hosting-build
-          .vercel-venv/bin/python -c "from pathlib import Path; assert Path('website/public/scriptobello_web.py').read_bytes() == Path('website/scriptobello_web.py').read_bytes()"
+          python -m website.runtime --check
+          python -c "from api.index import app; assert callable(app)"
+          python -c "from pathlib import Path; assert not Path('website/public').exists(); assert not list(Path('public').glob('**/*.html'))"
 
   browser-and-package:
     runs-on: ubuntu-latest
@@ -92,7 +89,6 @@ jobs:
           name: official-docs-preview
           path: |
             website/scriptobello_web.py
-            website/public/
             website/screenshots/
       - name: Render README examples and capture browser screenshots
         run: python scripts/capture_readme.py

@@ -3,11 +3,8 @@ import argparse
 from collections import Counter
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
-from functools import partial
-from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 import sys
-import tempfile
 
 from .render import render_site
 from .output import write_site
@@ -16,6 +13,7 @@ from .starter import create_starter
 from .theme import palette
 from .audit import audit_site
 from .seo import publication_files, publication_paths
+from .server import create_app, _application, serve_app
 
 __version__ = "0.1.0"
 
@@ -238,20 +236,12 @@ def generate_palette(color: str, *, dark: bool = True) -> dict[str, str]:
     return palette(color, dark=dark)
 
 def _serve_document(document, namespace, host, port):
-    with tempfile.TemporaryDirectory(prefix="scriptobello-") as directory:
-        output = _build_document(document, directory, namespace)
-        handler = partial(SimpleHTTPRequestHandler, directory=str(output))
-        with HTTPServer((host, port), handler) as server:
-            print(f"ScriptoBello: http://{host}:{server.server_port}", flush=True)
-            try:
-                server.serve_forever()
-            except KeyboardInterrupt:
-                pass
+    serve_app(_application(document, namespace), host, port)
 
 
 def serve(source: str | Path, *, namespace=None, host: str = "127.0.0.1",
           port: int = 8000, source_format: str = "auto") -> None:
-    """Serve a generated snapshot locally (development server only).
+    """Serve a document directly from memory (local development server).
 
     Args:
         source: Python or ScriptoBello document.
@@ -260,14 +250,14 @@ def serve(source: str | Path, *, namespace=None, host: str = "127.0.0.1",
         port: Local server port.
         source_format: Source format or automatic detection.
     """
-    document, _ = read_document(Path(source), source_format)
-    _serve_document(document, namespace, host, port)
+    serve_app(create_app(source, namespace=namespace, source_format=source_format), host, port)
 
 
 def _dispatch(source, namespace, argv, *, document=None):
     parser = argparse.ArgumentParser(description="Publish a Python document.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--archive", metavar="SITE.zip", help="Export a validated ZIP archive")
+    mode.add_argument("--serve", action="store_true", help="Serve directly from Python without writing HTML")
     mode.add_argument("--build", action="store_true", help="Generate static HTML")
     mode.add_argument("--check", action="store_true", help="Execute and validate without writing output")
     mode.add_argument("--check-links", action="store_true", help="Validate generated local links and anchors without writing output")
@@ -313,4 +303,4 @@ def run():
     _dispatch(source, caller.f_globals, sys.argv[1:])
 
 
-__all__ = ["build", "export_zip", "generate_palette", "init_document", "inspect_document", "render_pages", "run", "serve", "validate"]
+__all__ = ["build", "create_app", "export_zip", "generate_palette", "init_document", "inspect_document", "render_pages", "run", "serve", "validate"]

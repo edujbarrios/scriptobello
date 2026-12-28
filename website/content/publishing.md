@@ -4,6 +4,7 @@
 scriptobello --version
 scriptobello --help
 scriptobello web.py
+python -m scriptobello web.py --serve
 scriptobello web.py --no-reload
 scriptobello web.py --format dsl
 scriptobello web.py --host 127.0.0.1 --port 8080
@@ -16,13 +17,64 @@ scriptobello web.py --archive site.zip
 
 The CLI starts a local development preview by default. It watches source and nearby supported local files, runs a fresh interpreter on rebuild, and keeps the last successful output if a rebuild fails. Edit the source and save again to recover. In script-free mode, refresh the browser manually to rebuild. Use `--host` and `--port` to configure the development server and `--no-reload` to disable live rebuilding.
 
-The preview server is for local development, not public production hosting. Execute only trusted documents.
+The preview and built-in WSGI server are for local development. Execute only trusted documents. For production, deploy the WSGI application below to a managed server.
 
 ## Validate and rebuild safely
 
 The `--check-source` option checks document structure, compiles Python syntax without running it and validates local Markdown includes. It does not import user modules or validate runtime values and links. The `--check` option executes and renders the document without writing generated pages. `--check-links` additionally audits generated local pages and fragment anchors, and exits nonzero when issues exist; it does not fetch external websites.
 
 A strict static build renders once, checks links and only writes output after that audit succeeds. The static builder records generated-page hashes in an output manifest. It refuses to overwrite unrelated or manually edited output and removes obsolete files only if unchanged from the previous build. Choose a new output directory if necessary.
+
+## Serve directly from Python
+
+```bash
+python -m scriptobello web.py --serve
+```
+
+This runs the document once and serves pages and explicitly opted-in downloads from memory. It does not create an HTML output folder. Restart to pick up source or data changes. The default live-reload preview remains available, and static export is optional.
+
+For production, expose a WSGI app from Python:
+
+```python
+import scriptobello
+
+app = scriptobello.create_app("web.py", execute=True)
+```
+
+Use a trusted document with execute=True, or supply precomputed values with namespace=values (the default never executes document code). The app prepares a snapshot per process, validates links by default, serves GET and HEAD, and returns 404 for unknown paths. It never uses an HTTP request to select or execute source files. A WSGI host, such as Vercel's Python Functions runtime, serves the app; the browser receives HTML responses, not Python code.
+
+## Deploy a Python app to Vercel
+
+For a project with an installed ScriptoBello package, put the document in web.py and create api/index.py:
+
+```python
+from pathlib import Path
+import scriptobello
+
+app = scriptobello.create_app(
+    Path(__file__).resolve().parents[1] / "web.py",
+    execute=True,
+)
+```
+
+Use the Other framework preset with a catch-all rewrite to the Python function. Set the static output directory to an empty public directory (keep a .gitkeep file in Git), not the repository root.
+
+```json
+{
+  "framework": null,
+  "functions": {
+    "api/index.py": {"includeFiles": "web.py"}
+  },
+  "rewrites": [
+    {"source": "/:path*", "destination": "/api/index"}
+  ],
+  "outputDirectory": "public"
+}
+```
+
+Declare the exact installed ScriptoBello version in requirements.txt once it is released on PyPI. Vercel imports the WSGI callable; do not launch a persistent development server from a serverless function. Read the [Python runtime documentation](https://vercel.com/docs/functions/runtimes/python/api-directory).
+
+The [official development preview](https://scriptobello.vercel.app) uses its bundled repository checkout and the same WSGI API, with an approval gate and freshness check. [Download the standalone source](/scriptobello_web.py). The site has no generated HTML deployment directory; only the explicitly published source and data are downloadable.
 
 ## Static deployment
 
@@ -35,9 +87,7 @@ Deploy the generated directory to any static web host. Each page contains its st
 
 Use `--archive site.zip` to create a portable ZIP of rendered pages and opt-in assets. Links are always validated before export; existing archives are never overwritten. Identical rendered inputs produce identical archive bytes. From Python, use `scriptobello.export_zip(source, output, namespace=values)` to export without executing document code.
 
-For Vercel, use the Other framework preset, point the build command at your ScriptoBello source, and set the output directory to your generated folder. See the [official Vercel build guide](https://vercel.com/docs/builds/configure-a-build).
-
-The maintained official documentation project is in [website/](https://github.com/edujbarrios/scriptobello/tree/main/website). The [approved development preview](https://scriptobello.vercel.app) installs the repository checkout in editable mode and automatically rebuilds from main. [Download the standalone source](/scriptobello_web.py). The hosting build rejects stale documentation and audits generated links. The final documentation will install an explicitly pinned package from PyPI, after the first public release and legal review are approved.
+The static alternative on Vercel can still use the Other framework preset with a build command and generated output folder. See the [official Vercel build guide](https://vercel.com/docs/builds/configure-a-build).
 
 ## Inspect a document
 
@@ -45,17 +95,17 @@ Use `scriptobello web.py --inspect` to print JSON metadata, including page route
 
 ## Project limitations and support
 
-ScriptoBello is for static publishing. The package, tests, browser checks and build tools use Python; no separate Node/npm installation is required. Its Markdown subset is deliberately limited and plots are static images. Built-in interface labels currently support English and Spanish. The generated API reference documents supported public objects and directly declared class members.
+ScriptoBello serves read-only document snapshots in Python and can also export static sites. The package, tests, browser checks and build tools use Python; no separate Node/npm installation is required. Its Markdown subset is deliberately limited and plots are static images. Built-in interface labels currently support English and Spanish. The generated API reference documents supported public objects and directly declared class members.
 
 See the [GitHub guide](https://github.com/edujbarrios/scriptobello/blob/main/docs/guide.md), [changelog](https://github.com/edujbarrios/scriptobello/blob/main/CHANGELOG.md) and [release checklist](https://github.com/edujbarrios/scriptobello/blob/main/RELEASING.md). Report bugs through the [project issues](https://github.com/edujbarrios/scriptobello/issues) when the repository is public; do not include sensitive information.
 
 ## Frequently asked questions
 
-**Can I share the documentation as one file?** Yes. Copy scriptobello_web.py and install the matching version of the library, then run the file through the CLI. This includes the guides, examples, release history and legal information; API documentation is generated at build time.
+**Can I share the documentation as one file?** Yes. Copy scriptobello_web.py and install the matching version of the library, then run the file through the CLI. This includes the guides, examples, release history and legal information; API documentation is generated when the app or export is prepared.
 
 **Why not execute the direct document using python web.py?** Direct macros and prose are ScriptoBello syntax, not Python grammar. Use the CLI or Python module command. For a standard Python executable, use native comment mode.
 
-**Does my visitor need Python?** No. Only the build and development preview need Python. Static exports run as HTML in the browser.
+**Does my visitor need Python?** No. Python runs on the publishing server or during a static export; visitors receive ordinary web responses.
 
 **Can I keep a legal page out of navigation?** Yes, use the hidden page option and link to it from the footer. This does not restrict access.
 
