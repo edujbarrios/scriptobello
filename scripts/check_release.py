@@ -48,7 +48,14 @@ def main():
         subprocess.run([command, str(root / "examples" / "landing.py"), "--build",
                         "--output", str(landing)], check=True, cwd=work)
         assert 'class="card"' in (landing / "index.html").read_text(encoding="utf-8")
-        print(f"Wheel {wheel.name}: clean installation, entry point and static export passed. No upload.")
+        dashboard = work / "dashboard"
+        example = str(root / "examples" / "readme_advanced.py")
+        subprocess.run([command, example, "--check-links"], check=True, cwd=work)
+        subprocess.run([command, example, "--build", "--output", str(dashboard)], check=True, cwd=work)
+        html = (dashboard / "index.html").read_text(encoding="utf-8")
+        for marker in ('lang="es"', 'class="metric-value">75%', '<details class="details">', 'Copiar código'):
+            assert marker in html, marker
+        print(f"Wheel {wheel.name}: clean installation, entry point, link audit and static export passed. No upload.")
 
 
 if __name__ == "__main__":

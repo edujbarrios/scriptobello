@@ -1,5 +1,17 @@
 # Changelog
 
+## Advanced publishing polish (unreleased)
+
+- Add calculated metric cards (`@metric`) and accessible expandable sections (`@details`).
+- Localize generated interface labels and API chrome in English and Spanish.
+- Render common Google and NumPy docstring fields as structured descriptions, with an escaped-text fallback for unfamiliar forms.
+- Add copy controls to fenced code, a skip-to-content link and keyboard search.
+- Add offline `--check-links` validation of generated pages, anchors and duplicate IDs.
+- Protect runtime element IDs and reject case-colliding or Windows-reserved routes for portable exports.
+- Add optional `plots` and `dev` installation extras; default install remains dependency-free.
+- Add a runnable Spanish dashboard and regenerate real README screenshots.
+- Keep the private initial release at 0.1.0; no package upload.
+
 ## Documentation polish (unreleased)
 
 - Rewrite the README around the project's strengths and three runnable Python-document examples.

@@ -38,11 +38,12 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Validate examples
         run: |
-          python -m scriptobello examples/portfolio.py --check
+          python -m scriptobello examples/portfolio.py --check-links
           python -m scriptobello examples/landing.py --check
           python -m scriptobello examples/package_docs.py --check
-          python -m scriptobello examples/readme_website.py --check
-          python -m scriptobello examples/readme_docs.py --check
+          python -m scriptobello examples/readme_website.py --check-links
+          python -m scriptobello examples/readme_docs.py --check-links
+          python -m scriptobello examples/readme_advanced.py --check-links
 
   browser-and-package:
     runs-on: ubuntu-latest
@@ -56,8 +57,7 @@ jobs:
           node-version: '22'
       - name: Install development requirements
         run: |
-          python -m pip install -e .
-          python -m pip install build twine playwright matplotlib
+          python -m pip install -e ".[dev]"
           python -m playwright install --with-deps chromium
       - name: JavaScript smoke tests
         run: |

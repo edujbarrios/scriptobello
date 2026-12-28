@@ -6,9 +6,9 @@ packaging quality checks; publication is a separate, manual decision.
 
 ## Local verification
 
-1. Install in editable mode: `pip install -e .`.
+1. Install in editable mode: `pip install -e .`. For the complete development toolkit, use `pip install -e ".[dev]"` and install Chromium with Playwright.
 2. Run `python -m unittest discover -s tests -v`.
-3. Build the examples and run the Node runtime smoke tests documented in README.
+3. Run `scriptobello examples/portfolio.py --check-links` and `scriptobello examples/readme_advanced.py --check-links`; repeat the audit for any site intended for publication. Build the examples and run the Node runtime smoke tests documented in README.
 4. Run `python scripts/check_release.py` to build and install a wheel in a
    fresh virtual environment. No upload is performed.
 5. Check native Python and direct macro documents, both color themes,
