@@ -1,6 +1,6 @@
 include README.md CHANGELOG.md RELEASING.md COPYRIGHT.md
 recursive-include examples *.py
-recursive-include tests *.py *.cjs
+recursive-include tests *.py
 recursive-include scripts *.py
 prune build
 prune dist

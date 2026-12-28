@@ -41,7 +41,43 @@ The footer is shared by every page. Add optional rights and license labels with 
 
 ## Markdown and code
 
-Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced Python uses tokenizer-based highlighting and a copy button (or manual selection if clipboard access is unavailable). This is a limited Markdown subset, not full CommonMark.
+Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced code gets language-specific syntax highlighting, a language label and a copy button (or manual selection if clipboard access is unavailable). Python uses the standard-library tokenizer; other supported languages use lexical highlighting generated in Python, not an external frontend library. Unknown languages remain plain, escaped text. This is a limited Markdown subset, not full CommonMark.
+
+### Supported languages
+
+Python (`py`), JavaScript (`js`, `jsx`), TypeScript (`ts`, `tsx`), shell (`bash`, `sh`, `shell`), JSON, HTML/XML/SVG, CSS, SQL, YAML (`yml`), TOML and R are supported. Add the language immediately after the opening fence. Here are several examples as rendered by ScriptoBello:
+
+```python
+from statistics import mean
+
+scores = [80, 91, 94]
+print(mean(scores))
+```
+
+```javascript
+const project = { name: "ScriptoBello", stable: false };
+console.log(project.name);
+```
+
+```json
+{"theme": "dark", "color": "#40E0D0", "version": 1}
+```
+
+```bash
+scriptobello web.py --build --strict --output public
+```
+
+```sql
+SELECT name, version
+FROM packages
+WHERE language = 'Python';
+```
+
+Syntax colors derive from the same HEX seed as the interface; switch the theme to see the accessible light palette. Code examples are inert, and copying returns the original snippet without markup.
+
+### Downloadable source
+
+Use `@download-source document.py` to export the complete source document, then `@button Download source | /document.py` to link to it. This is opt-in. The output is an exact copy, including all code and comments: review and remove secrets or private information before publishing. Use an output directory separate from the input file. This documentation uses this feature to make its own [standalone source](/scriptobello_web.py) available.
 
 Use `@include content/guide.md` to organize a larger site into document-relative UTF-8 Markdown fragments. Includes are limited to 1 MiB and must remain within the document directory. They are rendered as Markdown only: Python blocks and macros inside a fragment are not executed. Links inside fragments use the same site-page link rules, not the fragment's filesystem directory.
 

@@ -38,6 +38,9 @@ def main():
             assert response and response.ok
             expect(page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+            assert page.locator("html").evaluate("el => getComputedStyle(el).getPropertyValue('--seed').trim()") == "#40E0D0"
+            source = page.request.get(base + "scriptobello_web.py")
+            assert source.ok and source.body() == (WEBSITE / "scriptobello_web.py").read_bytes()
             page.screenshot(path=str(CAPTURES / "official-home-dark.png"), full_page=True, animations="disabled")
             page.get_by_role("button", name="Switch to light mode").click()
             expect(page.locator("html")).to_have_attribute("data-theme", "light")

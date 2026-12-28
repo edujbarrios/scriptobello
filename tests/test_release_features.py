@@ -181,6 +181,57 @@ class SeoTests(unittest.TestCase):
                 check_source(self.source)
 
 
+class DownloadSourceTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.source = self.root / "web.py"
+        self.output = self.root / "public"
+        self.body = ("@download-source document.py\n@page Home | /\n@hero Café\n"
+                     "@page Guide | /docs/guide/\n@button Download | /document.py\n")
+
+    def test_download_opt_in_exact_bytes_and_nested_link(self):
+        self.source.write_bytes(self.body.encode("utf-8"))
+        scriptobello.build(self.source, self.output, strict=True)
+        self.assertEqual((self.output / "document.py").read_bytes(), self.source.read_bytes())
+        self.assertIn('href="../../document.py"',
+                      (self.output / "docs/guide/index.html").read_text(encoding="utf-8"))
+        self.source.write_text("@hero No download\n", encoding="utf-8")
+        scriptobello.build(self.source, self.output, strict=True)
+        self.assertFalse((self.output / "document.py").exists())
+
+    def test_protect_unrelated_or_edited_source(self):
+        self.source.write_text(self.body, encoding="utf-8")
+        self.output.mkdir()
+        target = self.output / "document.py"
+        target.write_bytes(self.source.read_bytes())
+        with self.assertRaisesRegex(ValueError, "unrelated"):
+            scriptobello.build(self.source, self.output)
+        target.unlink()
+        scriptobello.build(self.source, self.output)
+        target.write_text("hand edited", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "modified"):
+            scriptobello.build(self.source, self.output)
+        self.source.write_text("@hero No download", encoding="utf-8")
+        scriptobello.build(self.source, self.output)
+        self.assertEqual(target.read_text(encoding="utf-8"), "hand edited")
+
+    def test_invalid_filenames_and_source_collision(self):
+        for directive in ("@download-source ../oops.py", "@download-source CON.py",
+                          "@download-source file.html", "@download-source /absolute.py",
+                          "@download-source a.py\n@download-source b.py"):
+            self.source.write_text(directive + "\n@hero Home", encoding="utf-8")
+            with self.subTest(directive=directive), self.assertRaises(ValueError):
+                check_source(self.source)
+        self.source.write_text("@download-source web.py\n@hero Home", encoding="utf-8")
+        original = self.source.read_bytes()
+        with self.assertRaises(ValueError):
+            scriptobello.build(self.source, self.root)
+        self.assertEqual(self.source.read_bytes(), original)
+        self.assertFalse((self.root / "index.html").exists())
+
+
 class MarkdownReleaseTests(unittest.TestCase):
     def test_markdown_table_alignment_escaping_and_code_pipes(self):
         b = chr(96)

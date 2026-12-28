@@ -22,6 +22,9 @@ def _build_document(document, output, namespace, *, strict=False):
         issues = audit_site(pages, assets=publication_paths(document))
         if issues:
             raise ValueError("Link validation failed:\n" + "\n".join(issues))
+    if (document.download_source and document.source is not None
+            and (Path(output).resolve() / document.download_source).resolve() == document.source.resolve()):
+        raise ValueError("Source download output must not overwrite the original document")
     return write_site(output, pages, assets=publication_files(document))
 
 

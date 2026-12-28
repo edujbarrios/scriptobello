@@ -26,6 +26,7 @@ plots = ["matplotlib>=3.7"]
 dev = ["matplotlib>=3.7", "playwright", "build", "twine"]
 
 [project.urls]
+Documentation = "https://scriptobello.vercel.app"
 Repository = "https://github.com/edujbarrios/scriptobello"
 Issues = "https://github.com/edujbarrios/scriptobello/issues"
 

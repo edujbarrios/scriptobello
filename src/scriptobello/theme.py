@@ -1,4 +1,5 @@
 """Generate accessible, single-seed light and dark palettes."""
+import colorsys
 import re
 
 DEFAULT_COLOR = "#6D5BD0"
@@ -71,7 +72,19 @@ def palette(seed: str = DEFAULT_COLOR, *, dark: bool = True) -> dict[str, str]:
     muted = _readable(muted, backgrounds, neutral)
     accent = _readable(seed, backgrounds, neutral)
     on_accent = max(("#FFFFFF", "#000000"), key=lambda color: contrast(accent, color))
+    hue, _, saturation = colorsys.rgb_to_hls(*(channel / 255 for channel in _rgb(seed)))
+
+    def syntax_color(rotation):
+        channels = colorsys.hls_to_rgb((hue + rotation) % 1, .72 if dark else .32,
+                                        max(.48, min(.82, saturation)))
+        color = "#" + "".join(f"{round(channel * 255):02X}" for channel in channels)
+        return _readable(color, (code,), neutral)
+
     return {
+        "syntax-string": syntax_color(-.24),
+        "syntax-number": syntax_color(-.43),
+        "syntax-property": syntax_color(.21),
+        "syntax-variable": syntax_color(.39),
         "seed": seed, "bg": background, "surface": surface,
         "hero": hero, "code": code, "ink": ink, "muted": muted,
         "accent": accent, "on-accent": on_accent,

@@ -9,11 +9,12 @@ if scriptobello.__version__ != expected_version:
 @end
 
 @title ScriptoBello
-@color #8B5CF6
+@color #40E0D0
 @description Official ScriptoBello documentation: create websites, documentation and reproducible reports from Python.
 @language en
 @robots noindex
 @base-url https://scriptobello.vercel.app
+@download-source scriptobello_web.py
 @footer Documentation generated with ScriptoBello
 @copyright 2026 | Eduardo Barrios
 @footer-link Copyright | /copyright/
@@ -31,7 +32,7 @@ Documentation for **ScriptoBello @@VERSION@@**.
 @include content/release-status.md
 
 @button Get started | /start/
-@button View or download the source | https://github.com/edujbarrios/scriptobello/blob/main/website/scriptobello_web.py
+@button Download this document | /scriptobello_web.py
 
 @columns 3
 @card Create

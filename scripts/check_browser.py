@@ -1,5 +1,6 @@
 """Optional real-browser integration check; requires Playwright and Chromium."""
 from pathlib import Path
+import os
 import re
 import subprocess
 import sys
@@ -34,6 +35,9 @@ Second body.
 @page Docs | /docs/
 @section Unique documentation heading
 Searchable content.
+```javascript
+const result = "Hello";
+```
 @page Terms | /terms/ | hidden
 @section Terms of use
 Legal content.
@@ -53,7 +57,7 @@ def main():
                 raise RuntimeError("Preview server did not start")
             url = match[0] + "/"
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch()
+                browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
                 context = browser.new_context(color_scheme="light", viewport={"width": 1280, "height": 800})
                 page = context.new_page()
                 context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url.rstrip("/"))
@@ -66,6 +70,7 @@ def main():
                 expect(page.locator(".details")).not_to_have_attribute("open", "")
                 page.get_by_text("Code sample", exact=True).click()
                 expect(page.locator(".details")).to_have_attribute("open", "")
+                expect(page.locator(".code-language")).to_have_text("Python")
                 page.get_by_role("button", name="Copy code").click()
                 expect(page.get_by_role("button", name="Copied!")).to_be_visible()
                 assert page.evaluate("navigator.clipboard.readText()") == 'print("Hello")'
@@ -76,7 +81,11 @@ def main():
                 page.keyboard.press("Control+k")
                 search = page.get_by_role("searchbox", name="Search this site")
                 expect(search).to_be_focused()
-                search.fill("Unique documentation heading")
+                search.fill("NoMatchAbsolutely123")
+                expect(page.get_by_text("No results", exact=True)).to_be_visible()
+                page.keyboard.press("Escape")
+                expect(search).to_have_attribute("aria-expanded", "false")
+                search.fill("UNIQUE DOCUMENTATION HEADING")
                 page.keyboard.press("ArrowDown")
                 expect(page.locator("#site-search-list a").first).to_be_focused()
                 page.keyboard.press("ArrowUp")
@@ -84,6 +93,10 @@ def main():
                 page.keyboard.press("Enter")
                 expect(page.get_by_role("heading", name="Unique documentation heading")).to_be_visible()
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                expect(page.locator(".code-language")).to_have_text("JavaScript")
+                expect(page.locator(".syntax-keyword")).to_have_text("const")
+                page.get_by_role("button", name="Copy code").click()
+                assert page.evaluate("navigator.clipboard.readText()") == 'const result = "Hello";'
                 footer = page.get_by_role("navigation", name="Footer navigation")
                 expect(page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Terms")).to_have_count(0)
                 expect(page.locator(".footer-copyright")).to_have_text("© 2026 Example")
@@ -106,6 +119,15 @@ def main():
                 expect(page.get_by_role("searchbox", name="Buscar en este sitio")).to_be_visible()
                 expect(page.get_by_role("button", name="Cambiar a modo oscuro")).to_be_visible()
                 expect(page.get_by_role("navigation", name="Navegación del pie de página")).to_be_visible()
+                # No JavaScript means native HTML details/navigation still work;
+                # runtime-only controls are not exposed as broken controls.
+                noscript = browser.new_context(java_script_enabled=False)
+                fallback = noscript.new_page()
+                fallback.goto(url)
+                expect(fallback.locator("html")).to_have_attribute("data-theme", "dark")
+                expect(fallback.locator("#theme-toggle")).not_to_be_visible()
+                expect(fallback.get_by_role("link", name="Docs")).to_be_visible()
+                noscript.close()
                 browser.close()
             print("Real browser: responsive layout, metric, details, clipboard, keyboard search, Spanish UI, theme persistence, live reload and error recovery passed.")
         finally:

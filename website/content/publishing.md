@@ -34,7 +34,7 @@ Deploy the generated directory to any static web host. Each page contains the st
 
 For Vercel, use the Other framework preset, point the build command at your ScriptoBello source, and set the output directory to your generated folder. See the [official Vercel build guide](https://vercel.com/docs/builds/configure-a-build).
 
-The maintained official documentation project is in [website/](https://github.com/edujbarrios/scriptobello/tree/main/website). The approved development preview installs the repository checkout in editable mode. The final documentation will install an explicitly pinned package from PyPI, after the first public release and legal review are approved.
+The maintained official documentation project is in [website/](https://github.com/edujbarrios/scriptobello/tree/main/website). The [approved development preview](https://scriptobello.vercel.app) installs the repository checkout in editable mode and automatically rebuilds from main. [Download the standalone source](/scriptobello_web.py). The hosting build rejects stale documentation and audits generated links. The final documentation will install an explicitly pinned package from PyPI, after the first public release and legal review are approved.
 
 ## Project limitations and support
 
