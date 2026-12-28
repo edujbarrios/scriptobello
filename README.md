@@ -6,7 +6,7 @@ Build websites, documentation and reproducible reports from a single `.py` docum
 
 **Python 3.11+ · Zero required runtime dependencies · Dark-first themes · Static HTML**
 
-[Quickstart](#quickstart) · [Examples](#examples) · [Why ScriptoBello?](#why-scriptobello) · [User guide](docs/guide.md) · [Changelog](CHANGELOG.md)
+[Quickstart](#quickstart) · [Examples](#examples) · [Why ScriptoBello?](#why-scriptobello) · [User guide](docs/guide.md) · [Official documentation source](website/scriptobello_web.py) · [Changelog](CHANGELOG.md)
 
 > **Release status:** 0.1.0 is the stable initial version. This repository is currently private; the package has not been published to PyPI. Use the editable installation below.
 
@@ -19,6 +19,7 @@ Publishing a Python project shouldn't mean maintaining a second technology stack
 - **Documentation that comes from your code.** Generate API references from real signatures, type annotations, structured Google/NumPy docstring fields, methods and properties, instead of duplicating them in hand-written pages.
 - **A beautiful starting point with one color.** Choose a HEX color to generate both light and dark palettes. Dark is the first-visit default; every page includes a persistent theme switch.
 - **Ready to read on any screen.** Responsive layouts, page navigation, section anchors, a table of contents, keyboard-friendly local search, copyable code and English/Spanish interface controls are built in.
+- **Legal navigation without extra templates.** Add copyright text, footer links and pages hidden from the main menu; organize larger documents with local Markdown fragments.
 - **Publish without a backend.** Export self-contained HTML pages with no mandatory runtime dependencies or external theme assets. Serve them from a static host, a subdirectory or a local folder.
 
 ScriptoBello is inspired by literate publishing and Python documentation tools such as Quarto and Great Docs, while taking its own approach: **the primary source is a `.py` document, and presentation is part of the Python publishing workflow.**
@@ -234,6 +235,11 @@ All screenshots on this page are actual Chromium captures of the included exampl
 | `@table` | A data table from records or compatible dataframes |
 | `@plot` | An embedded Matplotlib figure |
 | `@autodoc`, `@autodoc-package` | API documentation from imported objects and packages |
+| `@copyright`, `@rights`, `@license` | Optional copyright, rights and license text |
+| `@terms`, `@privacy`, `@cookies`, `@legal`, `@contact` | Localized legal links |
+| `@footer-link` | Repeatable custom footer links |
+| `@page Label \| /route/ \| hidden` | Publish an accessible page outside the primary navigation |
+| `@include` | Render local Markdown fragments without executing their contents |
 
 The [complete user guide](docs/guide.md) explains every directive, supported Markdown, native Python mode and configuration.
 
@@ -256,6 +262,23 @@ scriptobello web.py --build --output public
 The `public/` directory is the website. Deploy those files to your preferred static web host. The generated site does not need a running Python process; the local development preview is not a production server.
 
 The builder protects unrelated and manually edited files and cleans only obsolete, unchanged generated pages. See the [safe rebuilding guide](docs/guide.md#validate-and-rebuild-safely) for details.
+
+## The documentation is a ScriptoBello website
+
+ScriptoBello documents itself with its own tools. [`website/scriptobello_web.py`](website/scriptobello_web.py) is the self-contained entry point for the official documentation website: ten pages of guides, API reference, release notes and legal information. No separate documentation framework is needed.
+
+From the editable checkout:
+
+```bash
+scriptobello website/scriptobello_web.py
+python website/build.py
+```
+
+The first command opens the documentation locally; the second validates links and exports static pages. The API reference is generated directly from the installed package. The document includes the matching version, the full changelog and all prose; it works without the documentation fragments once generated.
+
+When maintaining the library, edit the guide fragments and changelog, then run `python website/sync_docs.py`. CI checks the generated document against the current library source, version and content, so a change cannot pass the quality gate with an outdated entry point. Learn more in the [documentation project guide](website/README.md).
+
+The future Vercel project will use a pinned PyPI release of ScriptoBello, not a local editable installation. The deployment remains intentionally disabled until publication and launch approval.
 
 ## Who is it for?
 
@@ -283,6 +306,7 @@ Developed by [Eduardo Barrios](https://github.com/edujbarrios). Public release a
 
 ## Copyright and terms of use
 
+
 Copyright © 2026 Eduardo Barrios. All rights reserved pending publication of the final license.
 
 - Access to this private repository does not itself grant permission to redistribute, sublicense or commercially distribute the software or its documentation. Any separately granted permissions remain unaffected.
@@ -291,3 +315,5 @@ Copyright © 2026 Eduardo Barrios. All rights reserved pending publication of th
 - The final software license will be published before public distribution and will govern use of the released package.
 
 For permissions or licensing inquiries, contact [Eduardo Barrios](https://github.com/edujbarrios).
+
+**Copyright © 2026 Eduardo Barrios — ScriptoBello.** [Copyright notice](COPYRIGHT.md) · [Terms of use (draft)](website/content/terms.md) · [Privacy and storage (draft)](website/content/privacy.md)

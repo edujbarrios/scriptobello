@@ -1,0 +1,89 @@
+## Site settings and navigation
+
+Metadata directives apply to the entire site.
+
+- `@title Project name` sets the site name; `@site` is an alias.
+- `@color #8B5CF6` derives contrasting palettes automatically from a single HEX value (#RGB or #RRGGBB). New visitors see dark mode first.
+- `@description Text` sets the HTML description.
+- `@language es` sets the document language and, for English or Spanish, localizes the built-in controls. Other tags fall back to English labels; author text remains unchanged.
+- `@page Label | /route/` creates a page. The first page must be /. Paths are portable, ASCII routes and unique ignoring case; Windows-reserved names are rejected.
+- `@page Label | /route/ | hidden` keeps a page out of the primary menu while still building it, indexing it for search, and allowing links. It is not an access control.
+- `@hero Heading` creates a primary heading; `@section Heading` creates a section heading.
+
+Known internal links are rewritten to relative index.html paths for portable static hosting. Heading anchors and a table of contents are generated automatically.
+
+## Footer and legal links
+
+```python
+import scriptobello
+
+@title My project
+@footer Made with ScriptoBello
+@copyright 2026 | Your name
+@terms /terms/
+@privacy /privacy/
+
+@hero Welcome
+
+@page Terms | /terms/ | hidden
+# Terms of use
+Your own reviewed terms.
+
+@page Privacy | /privacy/ | hidden
+# Privacy notice
+Your own reviewed privacy information.
+```
+
+The footer is shared by every page. Add optional rights and license labels with `@rights` and `@license`. Use `@terms`, `@privacy`, `@cookies`, `@legal` and `@contact` for standard legal links with English or Spanish labels. Contact accepts an email address or URL. Use the repeatable `@footer-link` directive for custom links, including a copyright page or source repository. Use `@footer` for custom text. Copyright text and footer links are opt-in: ScriptoBello never assigns an owner or legal terms to your site. The copyright string is plain text; the footer supports the Markdown inline subset. Use your actual rights holder and reviewed documents.
+
+## Markdown and code
+
+Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced Python uses tokenizer-based highlighting and a copy button (or manual selection if clipboard access is unavailable). This is a limited Markdown subset, not full CommonMark.
+
+Use `@include content/guide.md` to organize a larger site into document-relative UTF-8 Markdown fragments. Includes are limited to 1 MiB and must remain within the document directory. They are rendered as Markdown only: Python blocks and macros inside a fragment are not executed. Links inside fragments use the same site-page link rules, not the fragment's filesystem directory.
+
+## Layouts and reusable components
+
+```python
+import scriptobello
+
+@title Layout example
+
+@columns 2
+@card Start here
+Read the documentation.
+@button View docs | https://example.com/
+@end
+
+@card More
+@details What is ScriptoBello?
+It creates portable HTML from Python documents.
+@end
+@end
+@end
+
+@callout tip | Use @end to close every nested layout.
+```
+
+- `@button Label | URL` creates a link styled as a button.
+- `@callout note | Text` highlights a note, tip, info or warning.
+- `@columns 2` (2, 3 or 4) and `@end` create responsive content groups.
+- `@card Title` and `@end` create a card; the title is optional.
+- `@details Title` and `@end` create an accessible expandable section.
+- `@gallery 3` and `@end` create a responsive image gallery (2–4 columns).
+- `@image path.png | Alt text | Optional caption` embeds media. Local PNG, JPEG, GIF, WebP and AVIF files up to 10 MiB must stay inside the document directory. Explicit HTTP(S) image URLs also work, but require a network connection.
+- `@end` closes the current layout or Python block.
+
+## Accessible controls
+
+All pages have a skip-to-content link, responsive layouts, theme switching and local search. Open search with Ctrl/Cmd+K; use arrow keys and Enter to navigate results. Search covers page titles, headings and the first 1,500 characters of text within each section.
+
+See [data components and automated API documentation](/data/) for `@python`, `@metric`, `@table`, `@plot`, `@autodoc` and `@autodoc-package`.
+
+## Troubleshooting
+
+- If a layout reports an unclosed block, close each card, column group, details section or gallery with its own end directive.
+- If a variable cannot be found, define it in a Python block or a leading import before building. Check spelling and remember that data components accept variable names, not arbitrary Python expressions.
+- If a local file cannot be found, resolve it from the document directory. Includes must be regular local Markdown files; media paths must also remain inside the document directory.
+- If a code sample contains a fenced block, use four or more backticks for its outer fence. A shorter inner fence remains literal.
+- If the link audit finds an invalid path or anchor, use an existing page route or generated heading anchor and run the audit again.

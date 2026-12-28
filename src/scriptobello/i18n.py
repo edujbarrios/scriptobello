@@ -4,6 +4,7 @@ _ES = {
     "Home": "Inicio",
     "Built with ScriptoBello": "Creado con ScriptoBello",
     "Main navigation": "Navegación principal",
+    "Footer navigation": "Navegación del pie de página",
     "Skip to content": "Saltar al contenido",
     "On this page": "En esta página",
     "Search this site": "Buscar en este sitio",

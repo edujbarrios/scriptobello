@@ -5,8 +5,10 @@ from pathlib import Path
 import re
 import tokenize
 
+from .fences import fence_length
 from .theme import DEFAULT_COLOR, normalize_hex
 from .i18n import translate
+from .navigation import safe_url
 
 
 @dataclass
@@ -22,6 +24,7 @@ class Page:
     title: str
     path: str
     blocks: list[Block] = field(default_factory=list)
+    navigation: bool = True
 
 
 @dataclass
@@ -34,10 +37,11 @@ class Document:
     language: str = "en"
     footer: str | None = None
     legal: dict[str, str] = field(default_factory=dict)
+    footer_links: list[tuple[str, str]] = field(default_factory=list)
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -58,13 +62,14 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     language = "en"
     footer = None
     legal = {}
+    footer_links = []
     stack: list[Block] = []
     pages: list[Page] = []
     current = implicit_home = Page("Home", "/")
     explicit_page = False
     pending: list[str] = []
     start_line = 0
-    fenced = False
+    fenced = 0
 
     def add(block):
         (stack[-1].children if stack else current.blocks).append(block)
@@ -80,8 +85,9 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     while i < len(lines):
         line, text = lines[i]
         i += 1
-        if text.startswith("```"):
-            fenced = not fenced
+        next_fence = fence_length(text, fenced)
+        if next_fence != fenced:
+            fenced = next_fence
         elif not fenced and text.startswith("@"):
             flush()
             match = _DIRECTIVE.fullmatch(text)
@@ -107,7 +113,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer"} | _LEGAL) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link"} | _LEGAL) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -119,6 +125,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     if not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*", value):
                         raise ValueError("Invalid language tag; use en, es or en-US")
                     language = value
+                elif name == "footer":
+                    footer = value
                 elif name in _LEGAL:
                     if name in legal:
                         raise ValueError(f"Duplicate @{name}")
@@ -126,18 +134,29 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                         year, sep, owner = value.partition("|")
                         if not sep or not year.strip() or not owner.strip():
                             raise ValueError("Copyright syntax: @copyright Year | Owner")
+                    elif name in {"terms", "privacy", "cookies", "legal", "contact"}:
+                        if name == "contact" and "@" in value and ":" not in value and "/" not in value:
+                            value = "mailto:" + value
+                        value = safe_url(value)
                     legal[name] = value
-                elif name == "footer":
-                    footer = value
+                elif name == "footer-link":
+                    label, sep, url = value.partition("|")
+                    if not sep or not label.strip() or not url.strip():
+                        raise ValueError("Footer link syntax: @footer-link Label | URL")
+                    footer_links.append((label.strip(), safe_url(url)))
                 elif name == "page":
-                    label, _, route = value.partition("|")
-                    label = label.strip()
+                    parts = [part.strip() for part in value.split("|")]
+                    if len(parts) > 3 or (len(parts) == 3 and parts[2] != "hidden"):
+                        raise ValueError("Page syntax: @page Label | Route | hidden (optional)")
+                    label = parts[0]
+                    route = parts[1] if len(parts) > 1 else ""
+                    navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
                     if current.blocks or explicit_page:
                         pages.append(current)
                     default = "/" if not pages else re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
-                    current = Page(label, _route(route or default))
+                    current = Page(label, _route(route or default), navigation=navigation)
                     explicit_page = True
                 else:
                     add(Block(name, value, line))
@@ -158,7 +177,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
         implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color, path.resolve(), description, language, footer, legal)
+    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links)
 
 
 def parse(path: Path) -> Document:
@@ -189,7 +208,7 @@ def parse_dsl(path: Path) -> tuple[Document, str]:
     document_lines: list[tuple[int, str]] = []
     code = [""] * len(raw_lines)
     python_start = None
-    fenced = False
+    fenced = 0
     leading = True
     for line, text in enumerate(raw_lines, 1):
         if python_start is not None:
@@ -198,8 +217,7 @@ def parse_dsl(path: Path) -> tuple[Document, str]:
             else:
                 code[line - 1] = text
             continue
-        if text.startswith("```"):
-            fenced = not fenced
+        fenced = fence_length(text, fenced)
         if not fenced and text.rstrip() == "@python":
             python_start = line
             leading = False

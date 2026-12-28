@@ -1,0 +1,1 @@
+**DRAFT — private development preview.** The first public PyPI release and the documentation site's public launch are pending. Until the release is approved, use an editable installation from the project checkout.

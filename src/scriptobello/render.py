@@ -9,6 +9,7 @@ from .source import Document, Page
 from .autodoc import autodoc, autodoc_package
 from .markup import inline, markdown
 from .media import image
+from .includes import markdown_include
 from .navigation import Navigation, page_url, plain, safe_url, search_entries
 from .search import SEARCH_JS, search_data, search_html
 from .controls import COPY_JS
@@ -71,8 +72,9 @@ pre code{padding:0;background:transparent}
 .code-block{position:relative;margin:1rem 0;min-width:0}.code-block pre{margin:0}.code-block:has(.copy-code:not([hidden])) pre{padding-top:2.85rem}
 .copy-code{position:absolute;top:.45rem;right:.45rem;max-width:calc(100% - .9rem);border:1px solid var(--line);border-radius:.4rem;background:var(--surface);color:var(--ink);font:inherit;font-size:.78rem;padding:.3rem .55rem;cursor:pointer}
 .copy-code:hover{border-color:var(--accent)}
-.legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1rem;margin:.5rem 0}.legal-notice{margin:.5rem 0;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--line);text-align:center;padding:1.25rem;color:var(--muted);font-size:.875rem}
+.footer-structured{max-width:72rem;margin:auto;display:flex;flex-direction:column;align-items:center;gap:.45rem;overflow-wrap:anywhere}
+.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1.25rem;list-style:none;padding:0;margin:.25rem 0 0}.footer-links li{min-width:0}.footer-copyright{font-weight:550}.legal-notice{margin:0;overflow-wrap:anywhere}
 @media(max-width:850px){.layout.has-toc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;grid-row:1;border:1px solid var(--line);padding:.8rem 1rem;border-radius:.5rem}}
 @media(max-width:600px){.layout{margin:1.5rem auto;padding:0 1rem 2rem;gap:1.5rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}.hero{padding:1.5rem}.site-search{flex:1 0 100%;order:2}.search-panel{right:0;left:0;width:100%}}
 """
@@ -190,6 +192,8 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
         try:
             if block.kind == "markdown":
                 return markdown(block.value, nav)
+            if block.kind == "include":
+                return markdown(markdown_include(block.value, doc.source), nav)
             if block.kind == "button":
                 return button(block.value, nav)
             if block.kind in {"hero", "section"}:
@@ -239,9 +243,8 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
 
 
 def legal_footer(doc: Document, nav: Navigation) -> str:
+    """Combine localized legal links and author-defined footer links."""
     values = doc.legal
-    if not values:
-        return ""
     spanish = doc.language.lower().split("-")[0] == "es"
     labels = {
         "terms": ("Terms and conditions", "Términos y condiciones"),
@@ -250,34 +253,36 @@ def legal_footer(doc: Document, nav: Navigation) -> str:
         "legal": ("Legal notice", "Aviso legal"),
         "contact": ("Contact", "Contacto"),
     }
-    notice = []
+    notices = []
     if "copyright" in values:
         year, _, owner = values["copyright"].partition("|")
-        notice.append(f"© {year.strip()} {owner.strip()}")
+        notices.append(f'<div class="footer-copyright">{escape(f"© {year.strip()} {owner.strip()}")}</div>')
+    details = []
     if "rights" in values:
-        notice.append(values["rights"])
+        details.append(values["rights"])
     if "license" in values:
-        notice.append(("Licencia: " if spanish else "License: ") + values["license"])
+        details.append(("Licencia: " if spanish else "License: ") + values["license"])
+    if details:
+        notices.append(f'<p class="legal-notice">{escape(" · ".join(details))}</p>')
+    pairs = [(names[int(spanish)], values[key]) for key, names in labels.items() if key in values]
+    pairs.extend(doc.footer_links)
     links = []
-    for key, names in labels.items():
-        if key not in values:
-            continue
-        target = values[key]
-        if key == "contact" and "@" in target and ":" not in target and "/" not in target:
-            target = "mailto:" + target
-        url = escape(nav.url(target), quote=True)
-        links.append(f'<a href="{url}">{escape(names[int(spanish)])}</a>')
-    result = f'<p class="legal-notice">{escape(" · ".join(notice))}</p>' if notice else ""
+    for label, url in pairs:
+        href = nav.url(url)
+        current = ' aria-current="page"' if href == page_url(nav.current, nav.current) else ""
+        links.append(f'<li><a href="{escape(href, quote=True)}"{current}>{escape(label)}</a></li>')
     if links:
-        label = "Información legal" if spanish else "Legal information"
-        result += f'<div class="legal-links" role="group" aria-label="{label}">{"".join(links)}</div>'
-    return result
+        nav_label = escape(nav.tr("Footer navigation"), quote=True)
+        notices.append(f'<div role="navigation" aria-label="{nav_label}"><ul class="footer-links">{"".join(links)}</ul></div>')
+    return "".join(notices)
 
 
 def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     page, nav = item.page, item.nav
     links = []
     for target in doc.pages:
+        if not target.navigation:
+            continue
         current = ' aria-current="page"' if target.path == page.path else ""
         links.append(f'<a href="{escape(page_url(page.path, target.path), quote=True)}"{current}>{escape(target.title)}</a>')
     toc = nav.toc()
@@ -285,11 +290,13 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     description = f'<meta name="description" content="{escape(doc.description, quote=True)}">' if doc.description else ""
     footer = inline(doc.footer if doc.footer is not None else nav.tr("Built with ScriptoBello"), nav)
     tr = lambda message: escape(nav.tr(message), quote=True)
+    if doc.legal or doc.footer_links:
+        footer = f'<div class="footer-structured">{legal_footer(doc, nav)}<div>{footer}</div></div>'
     return f"""<!doctype html>
 <html lang="{escape(doc.language, quote=True)}" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} · {escape(doc.title)}</title>{description}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{escape(doc.title)}</a>{''.join(links)}{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></nav></header>
-<div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{legal_footer(doc, nav)}{footer}</footer>
+<div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{footer}</footer>
 <script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script></body></html>"""
 
 
