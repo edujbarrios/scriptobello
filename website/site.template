@@ -109,8 +109,54 @@ Export and deploy the static files.
 @end
 @end
 
+@section Technical documentation components
+
+Use these native components to document a package, an HTTP API or keyboard controls, even in script-free mode.
+
+@python
+example_tree = [
+    "README.md",
+    "pyproject.toml",
+    "src/my_package/__init__.py",
+    "src/my_package/client.py",
+    "tests/test_client.py",
+    "docs/",
+]
+@end
+
+```python
+@file-tree example_tree | Package structure
+@shortcut Ctrl+K | Search the documentation
+@endpoint GET | /v1/projects/{id} | Retrieve a project
+Returns a project by its unique identifier.
+@end
+```
+
+@file-tree example_tree | Package structure
+@shortcut Ctrl+K | Search the documentation
+@shortcut Shift+Tab | Move to the previous control
+
+@endpoint GET | /v1/projects/{id} | Retrieve a project
+Use the unique project identifier as the path parameter.
+
+```json
+{"id": 42, "name": "Example project"}
+```
+@badge success | 200 OK
+@end
+
+@endpoint POST | /v1/projects | Create a project
+An example request body:
+
+```json
+{"name": "New project"}
+```
+@badge success | 201 Created
+@end
+
 @page Data and documentation | /data/
 @nav-group Reference
+@width wide
 @hero Data, charts and automated documentation
 @include content/data.md
 

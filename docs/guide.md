@@ -507,3 +507,10 @@ Use `@navigation sidebar` for documentation-style navigation or retain the defau
 ```
 
 These macros write explicitly opted-in data into the root of the static site and ZIP bundles, with portable relative download links. Pandas- or Polars-compatible dataframes are converted to records automatically. CSV accepts nonempty lists or tuples of dictionaries with matching string columns and scalar values; formula-like strings are neutralized for spreadsheet safety. JSON accepts JSON-serializable values with finite numbers. Both formats are UTF-8, capped at 1 MiB per file, and checked before any output is written. Only published data should be exported. See the [live chart downloads](https://scriptobello.vercel.app/data/#download-the-example-data).
+
+
+## Technical documentation components
+
+Use `@file-tree paths | Package structure` with a Python list of relative path strings; trailing slashes identify directories. It does not read the filesystem. Use `@endpoint GET | /v1/projects/{id} | Retrieve a project` followed by Markdown or nested components and `@end` for inert HTTP documentation. The heading has an automatically generated section anchor. Add `@shortcut Ctrl+K | Search` for keyboard controls. See the [live example](https://scriptobello.vercel.app/authoring/#technical-documentation-components).
+
+Use `@width wide` after a page directive to expand the main content area for dashboards and tables. The default `@width normal` preserves previous layouts. All these components work with `@runtime static`.

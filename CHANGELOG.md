@@ -1,5 +1,11 @@
 # Changelog
 
+## Technical documentation components (unreleased)
+
+- Render display-only nested project trees, HTTP endpoint reference cards and keyboard shortcut labels from Python document macros.
+- Add an optional wide layout for data-heavy pages without changing the existing default.
+- Demonstrate every new component in the official documentation; all four options work without browser scripts.
+
 ## Comparative charts and polished data reports (unreleased)
 
 - Add native area and horizontal bar charts, plus grouped bars and multi-series lines through `@chart-series`, with adaptive legends and exact data tables.

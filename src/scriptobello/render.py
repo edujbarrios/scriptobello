@@ -22,6 +22,7 @@ from .snippets import code_file
 from .theme import theme_css
 from .execution import OUTPUT_LIMIT, OUTPUTS_KEY
 from .charts import chart, series_chart
+from .technical import file_tree, endpoint, shortcut
 
 
 CSS = """
@@ -140,6 +141,15 @@ h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
 .page-pagination a[rel=next]{grid-column:2;text-align:right}
 .data-download{margin:.25rem .4rem .25rem 0;max-width:100%;overflow-wrap:anywhere}
 .download-format{font-size:.7rem;font-weight:700;color:var(--muted);margin-left:.5rem}
+.layout.is-wide{max-width:106rem}.layout.is-wide main{max-width:none}
+.file-tree,.endpoint{margin:1.2rem 0;border:1px solid var(--line);border-radius:.7rem;background:var(--surface);padding:1rem;min-width:0}
+.file-tree figcaption{font-weight:650;margin-bottom:.6rem;color:var(--ink)}.tree-branch{list-style:none;padding-left:1rem;margin:.25rem 0}.file-tree>.tree-branch{padding-left:0}
+.tree-branch .tree-branch{margin-left:.5rem;border-left:1px solid var(--line)}.tree-label{display:flex;align-items:baseline;gap:.45rem;min-width:0;overflow-wrap:anywhere;font: .9rem/1.65 ui-monospace,monospace}.tree-marker{color:var(--muted);flex:none;width:.65rem}
+.tree-branch li[data-kind=folder]>.tree-label{color:var(--accent);font-weight:650}
+.endpoint h3{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:0 0 .75rem;min-width:0}.endpoint h3 code{font-size:.92em;overflow-wrap:anywhere;white-space:normal}.endpoint-summary{color:var(--muted);margin:.4rem 0 1rem}
+.http-method{display:inline-block;font:700 .78rem/1.45 ui-monospace,monospace;border:1px solid currentColor;border-radius:.35rem;padding:.2rem .45rem;color:var(--accent)}
+.http-method[data-method=POST],.http-method[data-method=PUT]{color:var(--syntax-string)}.http-method[data-method=PATCH]{color:var(--syntax-number)}.http-method[data-method=DELETE]{color:var(--syntax-variable)}
+.shortcut{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;padding:.65rem .8rem;margin:.45rem 0;border:1px solid var(--line);border-radius:.5rem;background:var(--surface)}.shortcut-keys{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem}.shortcut kbd{font:650 .83rem ui-monospace,monospace;background:var(--code);color:var(--ink);border:1px solid var(--line);border-bottom-width:2px;border-radius:.35rem;padding:.25rem .4rem}.shortcut-plus{color:var(--muted);font-size:.8rem}
 .chart{margin:1.5rem 0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:.85rem;overflow:hidden}
 .chart-title{font-size:1.1rem;font-weight:700;color:var(--ink);padding:.85rem 1rem 0}
 .chart-viewport{overflow-x:auto;padding:.45rem .7rem}.chart svg{display:block;width:100%;height:auto;min-width:400px;max-width:48rem;margin:auto}
@@ -355,6 +365,13 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 heading = inline(title.strip(), nav) if title.strip() else escape(nav.tr(kind.title()))
                 body = "".join(render_block(child) for child in block.children)
                 return f'<aside class="callout admonition" data-kind="{kind}"><strong>{heading}</strong><div class="admonition-body">{body}</div></aside>'
+            if block.kind == "file-tree":
+                name, _, caption = block.value.partition("|")
+                return file_tree(lookup(name.strip()), caption.strip(), nav)
+            if block.kind == "endpoint":
+                return endpoint(block.value, lambda: "".join(render_block(child) for child in block.children), nav)
+            if block.kind == "shortcut":
+                return shortcut(block.value, nav)
             if block.kind == "download-data":
                 filename, _, label = [part.strip() for part in block.value.split("|", 2)]
                 href = escape(nav.url("/" + filename), quote=True)
@@ -538,6 +555,8 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     sidebar = doc.navigation_style == "sidebar"
     if sidebar:
         layout += " has-sidebar"
+    if page.width == "wide":
+        layout += " is-wide"
     head_metadata = metadata(doc, page)
     brand_icon, favicon = "", ""
     if doc.logo:
