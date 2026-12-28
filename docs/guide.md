@@ -358,6 +358,12 @@ Try `pip install matplotlib` and
 - Run only trusted source files: Python code executes normally.
 - Planned: full CommonMark, more docstring conventions, interactive plots, production deployment documentation and an open-source release.
 
+## Programmatic publishing
+
+Use `scriptobello.init_document("web.py")` to create a starter without overwriting existing files, `scriptobello.render_pages("web.py", namespace=values)` to return a mapping of output paths to HTML, or `scriptobello.validate("web.py", namespace=values)` to check internal links without writing anything. An empty validation issue list means the checks passed; invalid source or rendering raises an exception. These functions do not execute Python document code. Provide variables required by the document through the namespace, and use `build` for static output including publication assets.
+
+To match your Python charts to the site, use `scriptobello.generate_palette("#40E0D0", dark=True)`: a dictionary of the renderer's semantic HEX colors. The [live API reference](https://scriptobello.vercel.app/api/) documents every public function.
+
 ## Tests
 
 ```bash

@@ -3,6 +3,7 @@
 ## Component toolkit and identity (unreleased)
 
 - Add keyboard-accessible tabs with no-script and deep-link support, numbered steps and native progress bars.
+- Expose public Python functions for starter creation, in-memory HTML rendering, no-write link validation and theme palette generation.
 - Include external code snippets from explicitly selected local text files and optional line ranges, without executing them.
 - Add an original bundled ScriptoBello logo and support custom logos/favicons.
 - Make exported source links downloadable even on ordinary static hosts.
