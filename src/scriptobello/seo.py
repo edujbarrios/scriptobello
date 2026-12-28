@@ -1,0 +1,78 @@
+"""Optional publication metadata and a portable XML sitemap."""
+from html import escape
+import ipaddress
+import re
+from urllib.parse import urlsplit, urlunsplit
+from xml.etree import ElementTree
+
+
+def normalize_base_url(value: str) -> str:
+    """Require an absolute HTTP(S) deployment URL with a simple path prefix."""
+    if any(char.isspace() or ord(char) < 32 or ord(char) == 127 for char in value) or "\\" in value:
+        raise ValueError("Base URL must not contain whitespace or backslashes")
+    try:
+        parts = urlsplit(value)
+        port = parts.port
+    except ValueError as exc:
+        raise ValueError("Invalid base URL") from exc
+    if (parts.scheme not in {"https", "http"} or not parts.hostname or parts.username is not None
+            or parts.password is not None or parts.query or parts.fragment or "?" in value or "#" in value
+            or not re.fullmatch(r"[a-zA-Z0-9.:-]+", parts.hostname)
+            or port == 0):
+        raise ValueError("Base URL must be an absolute HTTP(S) address without credentials, query or fragment")
+    try:
+        ipaddress.ip_address(parts.hostname)
+    except ValueError:
+        if not all(re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?", label)
+                   for label in parts.hostname.rstrip(".").split(".")):
+            raise ValueError("Invalid base URL host")
+    if parts.netloc.endswith(":"):
+        raise ValueError("Invalid base URL port")
+    prefix = parts.path.strip("/")
+    segments = prefix.split("/") if prefix else []
+    if ("//" in parts.path or any(part in {".", ".."} or
+                                  not re.fullmatch(r"[a-zA-Z0-9._~-]+", part) for part in segments)):
+        raise ValueError("Base URL path must use ordinary URL path segments")
+    return urlunsplit((parts.scheme, parts.netloc.lower(), "/" + prefix + "/" if prefix else "/", "", ""))
+
+
+def canonical_url(base_url: str, route: str) -> str:
+    return base_url + route.lstrip("/")
+
+
+def metadata(document, page) -> str:
+    """Build escaped page-specific metadata without remote requests."""
+    title = f"{page.title} · {document.title}"
+    description = page.description or document.description
+    result = []
+    if description:
+        result.append(f'<meta name="description" content="{escape(description, quote=True)}">')
+    if document.robots == "noindex":
+        result.append('<meta name="robots" content="noindex, nofollow">')
+    if document.base_url:
+        url = escape(canonical_url(document.base_url, page.path), quote=True)
+        result.extend((f'<link rel="canonical" href="{url}">',
+                       '<meta property="og:type" content="website">',
+                       f'<meta property="og:title" content="{escape(title, quote=True)}">',
+                       f'<meta property="og:url" content="{url}">'))
+        if description:
+            result.append(f'<meta property="og:description" content="{escape(description, quote=True)}">')
+    return "".join(result)
+
+
+def publication_paths(document) -> set[str]:
+    """Paths known to be exported alongside the pages."""
+    return {"sitemap.xml"} if document.base_url and document.robots != "noindex" else set()
+
+
+def publication_files(document) -> dict[str, str]:
+    """Generate an XML sitemap only for an explicitly indexable deployment URL."""
+    if not publication_paths(document):
+        return {}
+    root = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for page in document.pages:
+        item = ElementTree.SubElement(root, "url")
+        ElementTree.SubElement(item, "loc").text = canonical_url(document.base_url, page.path)
+    ElementTree.indent(root, space="  ")
+    return {"sitemap.xml": '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            ElementTree.tostring(root, encoding="unicode") + "\n"}

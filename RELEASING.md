@@ -49,6 +49,6 @@ rather than the standard Python parser; the Markdown engine supports a
 documented subset; automatic package discovery imports trusted modules;
 Matplotlib is optional; the preview server is for local development.
 
-## After publication: official website
+## Development preview and final documentation
 
-Follow [the Vercel project guide](website/README.md). Select the approved software license, review draft terms and privacy details and confirm operator/contact information; review the final website content. After verifying the release on PyPI, pin that exact version in `website/requirements.txt`, regenerate the documentation, and record approval in `website/release.json`. Only then configure Vercel's project, validate its protected preview, and authorize production. Never put deployment credentials in source control. The checked-in configuration does not create a deployment or publish any packages.
+Follow [the Vercel project guide](website/README.md). Select the approved software license, review draft terms and privacy details and confirm operator/contact information; review the final website content. After verifying the release on PyPI, pin that exact version in `website/requirements.txt`, regenerate the documentation, and record approval in `website/release.json`. The approved development preview at scriptobello.vercel.app may run from the editable repository before publication. Only after the final gate passes should the Vercel project switch to the PyPI release. Remove the noindex directive and draft markers, validate the final preview and authorize the release. Never put deployment credentials in source control. The hosting configuration never publishes packages to PyPI.

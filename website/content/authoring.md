@@ -4,7 +4,10 @@ Metadata directives apply to the entire site.
 
 - `@title Project name` sets the site name; `@site` is an alias.
 - `@color #8B5CF6` derives contrasting palettes automatically from a single HEX value (#RGB or #RRGGBB). New visitors see dark mode first.
-- `@description Text` sets the HTML description.
+- `@description Text` sets the fallback HTML description.
+- `@page-description Text` overrides the description of the current page; put it after the page directive.
+- `@base-url https://example.com/docs/` enables canonical URLs, social metadata and a sitemap for a known deployment address.
+- `@robots noindex` requests that crawlers not index a draft and omits the sitemap. It is not access control.
 - `@language es` sets the document language and, for English or Spanish, localizes the built-in controls. Other tags fall back to English labels; author text remains unchanged.
 - `@page Label | /route/` creates a page. The first page must be /. Paths are portable, ASCII routes and unique ignoring case; Windows-reserved names are rejected.
 - `@page Label | /route/ | hidden` keeps a page out of the primary menu while still building it, indexing it for search, and allowing links. It is not an access control.
@@ -41,6 +44,21 @@ The footer is shared by every page. Add optional rights and license labels with 
 Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced Python uses tokenizer-based highlighting and a copy button (or manual selection if clipboard access is unavailable). This is a limited Markdown subset, not full CommonMark.
 
 Use `@include content/guide.md` to organize a larger site into document-relative UTF-8 Markdown fragments. Includes are limited to 1 MiB and must remain within the document directory. They are rendered as Markdown only: Python blocks and macros inside a fragment are not executed. Links inside fragments use the same site-page link rules, not the fragment's filesystem directory.
+
+### Tables, checklists and strikethrough
+
+| Feature | Status | Count |
+| --- | :---: | ---: |
+| Starter templates | Ready | 3 |
+| Documentation pages | Ready | 10 |
+
+Use pipe-delimited rows with a colon at both ends of a separator for centered values, or a trailing colon for right alignment. Escape a pipe with a backslash or put it inside inline code. All rows must have the same number of cells.
+
+- [x] Create the document
+- [x] Validate the source
+- [ ] Review the publication
+
+Use Markdown task markers for read-only checklists, and `~~old text~~` for strikethrough: ~~old text~~. Status labels are localized in English and Spanish. The checkboxes are not interactive.
 
 ## Layouts and reusable components
 

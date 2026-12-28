@@ -6,6 +6,7 @@ import re
 import tokenize
 
 from .fences import fence_length
+from .seo import normalize_base_url
 from .theme import DEFAULT_COLOR, normalize_hex
 from .i18n import translate
 from .navigation import safe_url
@@ -25,6 +26,7 @@ class Page:
     path: str
     blocks: list[Block] = field(default_factory=list)
     navigation: bool = True
+    description: str = ""
 
 
 @dataclass
@@ -38,10 +40,12 @@ class Document:
     footer: str | None = None
     legal: dict[str, str] = field(default_factory=dict)
     footer_links: list[tuple[str, str]] = field(default_factory=list)
+    base_url: str | None = None
+    robots: str = "index"
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -63,6 +67,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     footer = None
     legal = {}
     footer_links = []
+    base_url = None
+    robots = "index"
     stack: list[Block] = []
     pages: list[Page] = []
     current = implicit_home = Page("Home", "/")
@@ -70,6 +76,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     pending: list[str] = []
     start_line = 0
     fenced = 0
+    fence_start = 0
 
     def add(block):
         (stack[-1].children if stack else current.blocks).append(block)
@@ -87,6 +94,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
         i += 1
         next_fence = fence_length(text, fenced)
         if next_fence != fenced:
+            if next_fence:
+                fence_start = line
             fenced = next_fence
         elif not fenced and text.startswith("@"):
             flush()
@@ -113,7 +122,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link"} | _LEGAL) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots"} | _LEGAL) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -121,6 +130,14 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     color = normalize_hex(value)
                 elif name == "description":
                     description = value
+                elif name == "page-description":
+                    current.description = value
+                elif name == "base-url":
+                    base_url = normalize_base_url(value)
+                elif name == "robots":
+                    if value not in {"index", "noindex"}:
+                        raise ValueError("@robots expects index or noindex")
+                    robots = value
                 elif name == "language":
                     if not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*", value):
                         raise ValueError("Invalid language tag; use en, es or en-US")
@@ -153,6 +170,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
+                    if current.description and not current.blocks and not explicit_page:
+                        raise ValueError("Place @page-description after its @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)
                     default = "/" if not pages else re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
@@ -168,6 +187,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
         pending.append(text)
 
     flush()
+    if fenced:
+        raise ValueError(f"{path}:{fence_start}: unclosed fenced code block")
     if stack:
         raise ValueError(f"{path}:{stack[-1].line}: unclosed @{stack[-1].kind} (expected @end)")
     pages.append(current)
@@ -177,7 +198,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
         implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links)
+    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots)
 
 
 def parse(path: Path) -> Document:
@@ -265,3 +286,29 @@ def read_document(path: Path, source_format: str = "auto") -> tuple[Document, st
     if detect_format(path, source_format) == "dsl":
         return parse_dsl(path)
     return parse(path), None
+
+
+def check_source(path: Path, source_format: str = "auto") -> Document:
+    """Check document structure and compile Python without executing it."""
+    from .includes import markdown_include
+    from .markup import markdown
+
+    document, program = read_document(path, source_format)
+    if program is None:
+        with tokenize.open(path) as source:
+            program = source.read()
+    compile(program, str(path), "exec")
+
+    def validate(block):
+        if block.kind == "include":
+            try:
+                markdown(markdown_include(block.value, document.source))
+            except ValueError as exc:
+                raise ValueError(f"{path}:{block.line}: {exc}") from exc
+        for child in block.children:
+            validate(child)
+
+    for page in document.pages:
+        for block in page.blocks:
+            validate(block)
+    return document

@@ -1,6 +1,6 @@
 # Terms of use
 
-**DRAFT — for review before public launch.** These proposed terms concern the future ScriptoBello documentation website. They are not yet adopted and are not a software license.
+**DRAFT — for review before the final release.** These proposed terms concern the ScriptoBello documentation preview. They are not yet adopted and are not a software license.
 
 ## Purpose
 

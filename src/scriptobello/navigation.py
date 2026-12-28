@@ -17,13 +17,16 @@ def page_url(current: str, target: str) -> str:
     return posixpath.relpath(end, start=start)
 
 
-def safe_url(url: str, *, current: str = "/", routes: set[str] | None = None) -> str:
+def safe_url(url: str, *, current: str = "/", routes: set[str] | None = None, assets: set[str] | None = None) -> str:
     url = url.strip()
     if not url or any(ord(char) < 32 for char in url) or "\\" in url:
         raise ValueError("Invalid URL")
     parsed = urlsplit(url)
     if parsed.scheme not in {"", "http", "https", "mailto"} or url.startswith("//"):
         raise ValueError("Unsupported URL")
+    if assets and not parsed.scheme and parsed.path.startswith("/") and parsed.path.lstrip("/") in assets:
+        relative = posixpath.relpath(parsed.path.lstrip("/"), start=current.strip("/") or ".")
+        return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
     if routes is not None and not parsed.scheme and parsed.path.startswith("/"):
         canonical = "/" + parsed.path.strip("/") + "/" if parsed.path.strip("/") else "/"
         if canonical in routes:
@@ -74,6 +77,7 @@ class Navigation:
     headings: list[Heading] = field(default_factory=list)
     used: set[str] = field(default_factory=lambda: set(_RESERVED_IDS))
     language: str = "en"
+    assets: set[str] = field(default_factory=set)
 
     def tr(self, message: str) -> str:
         return translate(self.language, message)
@@ -91,7 +95,7 @@ class Navigation:
         return f'<h{level} id="{escape(anchor, quote=True)}">{body}</h{level}>'
 
     def url(self, url: str) -> str:
-        return safe_url(url, current=self.current, routes=self.routes)
+        return safe_url(url, current=self.current, routes=self.routes, assets=self.assets)
 
     def toc(self) -> str:
         entries = [item for item in self.headings if 2 <= item.level <= 4]

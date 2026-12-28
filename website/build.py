@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import venv
 
 ROOT = Path(__file__).resolve().parent
 
@@ -37,6 +38,8 @@ def verify_release(root: Path = ROOT, *, verify_installed=False) -> str:
               if "DRAFT —" in path.read_text(encoding="utf-8")]
     if drafts:
         raise ValueError(f"Public documentation build is blocked by draft content: {', '.join(sorted(drafts))}")
+    if "@robots noindex" in source.split("@page Home | /", 1)[0].splitlines():
+        raise ValueError("Review and remove the private noindex directive before public launch")
     if verify_installed:
         distribution = importlib.metadata.distribution("scriptobello")
         if distribution.version != version or distribution.read_text("direct_url.json") is not None:
@@ -44,14 +47,62 @@ def verify_release(root: Path = ROOT, *, verify_installed=False) -> str:
     return version
 
 
+
+def hosting_mode(root: Path = ROOT, *, verify_installed=False) -> str:
+    """Select the explicitly approved development preview or the PyPI release."""
+    status = json.loads((root / "release.json").read_text(encoding="utf-8"))
+    if not isinstance(status, dict):
+        raise ValueError("Invalid documentation release status")
+    if status.get("public_site_approved") is True:
+        verify_release(root, verify_installed=verify_installed)
+        return "release"
+    if status.get("public_preview_approved") is not True:
+        raise ValueError("Public development preview has not been approved")
+    source = (root / "scriptobello_web.py").read_text(encoding="utf-8")
+    if ("@robots noindex" not in source.split("@page Home | /", 1)[0].splitlines()
+            or "DRAFT — public development preview" not in source):
+        raise ValueError("A public development preview must be marked as a draft and noindex")
+    if verify_installed:
+        # The development build must use the exact checked-out, editable package.
+        distribution = importlib.metadata.distribution("scriptobello")
+        installed_from = json.loads(distribution.read_text("direct_url.json") or "{}")
+        if (installed_from.get("url") != root.parent.resolve().as_uri() or
+                installed_from.get("dir_info", {}).get("editable") is not True):
+            raise ValueError("Development hosting requires an editable installation of this checkout")
+        subprocess.run([sys.executable, str(root / "sync_docs.py"), "--check"],
+                       check=True, cwd=root.parent)
+    return "preview"
+
+
+def install_hosting(root: Path = ROOT):
+    """Use a clean virtual environment and one explicitly approved source."""
+    mode = hosting_mode(root)
+    environment = root.parent / ".venv"
+    venv.EnvBuilder(with_pip=True).create(environment)
+    python = environment / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    command = [str(python), "-m", "pip", "--isolated", "install", "--index-url", "https://pypi.org/simple"]
+    if mode == "preview":
+        subprocess.run([*command, "-e", str(root.parent)], check=True, cwd=root.parent)
+    else:
+        subprocess.run([*command, "--only-binary=:all:", "-r", str(root / "requirements.txt")],
+                       check=True, cwd=root.parent)
+    print(f"Installed documentation dependencies for approved {mode} build.")
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--vercel-install", action="store_true", help="Install the approved hosting package into .venv")
+    mode.add_argument("--hosting-build", action="store_true", help="Build an explicitly approved preview or PyPI release")
     mode.add_argument("--release-check", action="store_true", help="Check launch approvals before installing")
     mode.add_argument("--release", action="store_true", help="Build only after launch approvals and exact package validation")
     parser.add_argument("--output", type=Path, default=ROOT / "public")
     args = parser.parse_args()
     try:
+        if args.vercel_install:
+            install_hosting()
+            return
+        if args.hosting_build:
+            print(f"Building approved hosted {hosting_mode(verify_installed=True)}.")
         if args.release_check or args.release:
             verify_release(verify_installed=args.release)
     except (OSError, ValueError, importlib.metadata.PackageNotFoundError) as exc:
@@ -60,8 +111,7 @@ def main():
         print("Documentation release gate passed.")
         return
     command = [sys.executable, "-m", "scriptobello", str(ROOT / "scriptobello_web.py")]
-    subprocess.run([*command, "--check-links"], check=True, cwd=ROOT)
-    subprocess.run([*command, "--build", "--output", str(args.output.resolve())],
+    subprocess.run([*command, "--build", "--strict", "--output", str(args.output.resolve())],
                    check=True, cwd=ROOT)
 
 

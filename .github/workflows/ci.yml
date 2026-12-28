@@ -39,6 +39,7 @@ jobs:
       - name: Official documentation freshness and link audit
         run: |
           python website/sync_docs.py --check
+          python -m scriptobello website/scriptobello_web.py --check-source
           python -m scriptobello website/scriptobello_web.py --check-links
       - name: Validate examples
         run: |

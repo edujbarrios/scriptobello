@@ -1,6 +1,6 @@
 # Privacy and browser storage
 
-**DRAFT — for review before public launch.** This describes the planned static documentation site, not a finalized privacy notice. The site has not been deployed.
+**DRAFT — for review before the final release.** This describes the development preview, not a finalized privacy notice. The library remains under private development.
 
 ## How this website works
 
@@ -10,7 +10,7 @@ The theme switch stores the selected light or dark preference in local browser s
 
 ## Hosting and external services
 
-Vercel is the planned hosting provider. If deployed there, the provider may process connection and request information, such as IP addresses and technical logs, to deliver and protect the service. See its [privacy notice](https://vercel.com/legal/privacy-notice) and confirm the actual project settings, providers and retention periods before launch.
+Vercel hosts the development preview. The provider may process connection and request information, such as IP addresses and technical logs, to deliver and protect the service. See its [privacy notice](https://vercel.com/legal/privacy-notice) and confirm the actual project settings, providers and retention periods before launch.
 
 Links to external services such as GitHub are subject to those services' own terms and privacy policies. This site does not embed third-party analytics, advertising or remote media in its prepared documentation pages.
 
@@ -18,6 +18,6 @@ Links to external services such as GitHub are subject to those services' own ter
 
 Confirm the actual data controller and verified contact, the purposes and appropriate legal bases for each processing activity, recipients, international transfers where applicable, retention periods, visitor rights and how to exercise them, and any relevant supervisory authority. Check the actual deployment, cookies, browser storage and provider settings. Update this notice whenever the site configuration materially changes.
 
-The project has not enabled analytics in this prepared configuration. Any future analytics or additional integrations require separate review and an updated notice.
+The project has not enabled analytics in this preview configuration. Any future analytics or additional integrations require separate review and an updated notice.
 
 See [Terms of use](/terms/).

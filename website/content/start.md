@@ -21,6 +21,15 @@ pip install scriptobello
 
 Optional extras: `scriptobello[plots]` adds Matplotlib, and `scriptobello[dev]` adds the browser, packaging and release tools. In a checkout, use `pip install -e ".[plots]"` or `pip install -e ".[dev]"`.
 
+## Start with a template
+
+```bash
+scriptobello web.py --init --template website --color "#8B5CF6"
+scriptobello web.py
+```
+
+Choose docs for a package documentation starter or report for a data-driven example. Add --format python for a valid native Python file. The command creates a single .py file and refuses to overwrite anything already there.
+
 ## Your first website
 
 Save this as **web.py**:

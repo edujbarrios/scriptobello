@@ -5,7 +5,8 @@ import runpy
 import sys
 
 from . import __version__, _dispatch
-from .source import read_document
+from .source import check_source, read_document
+from .starter import create_starter
 from .preview import preview
 
 
@@ -16,15 +17,42 @@ def main():
     parser.add_argument("--format", choices=("auto", "python", "dsl"), default="auto",
                         help="Auto-detect .py format, or force native Python or direct macros")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--init", action="store_true", help="Create a starter .py document without overwriting files")
+    mode.add_argument("--check-source", action="store_true", help="Check source structure and Python syntax without execution")
     mode.add_argument("--build", action="store_true", help="Generate static HTML")
     mode.add_argument("--check", action="store_true", help="Validate the document without writing output")
     mode.add_argument("--check-links", action="store_true", help="Validate generated local links and anchors without writing output")
+    parser.add_argument("--template", choices=("website", "docs", "report"), help="Starter template (with --init)")
+    parser.add_argument("--color", help="Brand HEX color (with --init)")
+    parser.add_argument("--strict", action="store_true", help="Audit local links before writing static output (with --build)")
     parser.add_argument("--no-reload", action="store_true", help="Preview a single snapshot without live reload")
     parser.add_argument("--output", default="_site", help="Static output directory")
     parser.add_argument("--host", default="127.0.0.1", help="Preview bind address")
     parser.add_argument("--port", type=int, default=8000, help="Preview port")
     args = parser.parse_args()
+    if args.strict and not args.build:
+        parser.error("--strict requires --build")
+    if (args.template is not None or args.color is not None) and not args.init:
+        parser.error("--template and --color require --init")
+    if args.no_reload and (args.init or args.check_source or args.check or args.check_links or args.build):
+        parser.error("--no-reload is only for preview mode")
+    if args.init:
+        try:
+            path = create_starter(args.source, template=args.template or "website",
+                                  color=args.color or "#8B5CF6",
+                                  source_format="dsl" if args.format == "auto" else args.format)
+        except (OSError, ValueError) as exc:
+            parser.exit(1, f"Could not create starter: {exc}\n")
+        print(f"Created {path}\nPreview with: scriptobello {args.source}")
+        return
     source = args.source.resolve()
+    if args.check_source:
+        try:
+            document = check_source(source, args.format)
+        except (OSError, ValueError, SyntaxError) as exc:
+            parser.exit(1, f"ScriptoBello: {exc}\n")
+        print(f"Checked source for {len(document.pages)} page(s); Python was not executed.")
+        return
     if not args.build and not args.check and not args.check_links and not args.no_reload:
         preview(source, source_format=args.format, host=args.host, port=args.port)
         return
@@ -45,6 +73,8 @@ def main():
         rest = ["--output", args.output, "--host", args.host, "--port", str(args.port)]
         if args.build:
             rest.append("--build")
+        if args.strict:
+            rest.append("--strict")
         if args.check:
             rest.append("--check")
         if args.check_links:

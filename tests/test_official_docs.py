@@ -166,6 +166,10 @@ class OfficialDocumentationTests(unittest.TestCase):
                 html = (target / route / "index.html").read_text(encoding="utf-8")
                 self.assertIn("© 2026 Eduardo Barrios", html)
                 self.assertIn('class="footer-links"', html)
+            home = (target / "index.html").read_text(encoding="utf-8")
+            self.assertIn('content="noindex, nofollow"', home)
+            self.assertIn("DRAFT — public development preview", home)
+            self.assertFalse((target / "sitemap.xml").exists())
             self.assertIn("build", (target / "api/index.html").read_text(encoding="utf-8"))
             self.assertIn("Official documentation and legal footer",
                           (target / "releases/index.html").read_text(encoding="utf-8"))
@@ -192,6 +196,26 @@ class OfficialDocumentationTests(unittest.TestCase):
             (root / "content/privacy.md").write_text("DRAFT — not reviewed", encoding="utf-8")
             with self.assertRaises(ValueError):
                 RELEASE["verify_release"](root)
+
+    def test_preview_mode_is_approved_but_final_release_is_separate(self):
+        self.assertEqual(RELEASE["hosting_mode"](WEBSITE), "preview")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            status = root / "release.json"
+            doc = root / "scriptobello_web.py"
+            status.write_text(json.dumps({"public_preview_approved": False}))
+            with self.assertRaises(ValueError):
+                RELEASE["hosting_mode"](root)
+            status.write_text(json.dumps({"public_preview_approved": True}))
+            doc.write_text("DRAFT — public development preview", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                RELEASE["hosting_mode"](root)
+            doc.write_text("@robots noindex\nDRAFT — public development preview", encoding="utf-8")
+            self.assertEqual(RELEASE["hosting_mode"](root), "preview")
+            # An incomplete final launch must fail instead of silently falling back to preview.
+            status.write_text(json.dumps({"public_preview_approved": True, "public_site_approved": True}))
+            with self.assertRaises((ValueError, OSError)):
+                RELEASE["hosting_mode"](root)
 
     def test_fragments_cannot_inject_macros(self):
         with tempfile.TemporaryDirectory() as directory:
