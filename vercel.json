@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "python3 website/build.py --vercel-install",
-  "buildCommand": ".venv/bin/python website/build.py --hosting-build",
+  "buildCommand": ".vercel-venv/bin/python website/build.py --hosting-build",
   "outputDirectory": "website/public",
   "headers": [
     {

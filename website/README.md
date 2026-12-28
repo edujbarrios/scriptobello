@@ -29,7 +29,7 @@ Run `python website/sync_docs.py --check` and `python -m scriptobello website/sc
 
 ## Vercel development preview
 
-The repository-root configuration in [vercel.json](../vercel.json) uses the Other framework preset and builds the Python documentation into website/public. The whole checkout is available to the installation command, which runs pip install -e . in a virtual environment. The build rechecks the generated source and the editable installation, then uses a strict static export. Only the generated output directory is deployed, not the private Python repository itself. No PyPI release or software license is implied by publishing this preview.
+The repository-root configuration in [vercel.json](../vercel.json) uses the Other framework preset and builds the Python documentation into website/public. The whole checkout is available to the installation command, which runs an editable installation (uv pip install -e . on Vercel) in a dedicated .vercel-venv environment. This avoids relying on ensurepip in the managed build image. The build rechecks the generated source and the editable installation, then uses a strict static export. Only the generated output directory is deployed, not the private Python repository itself. No PyPI release or software license is implied by publishing this preview.
 
 ## Final documentation launch — only after PyPI publication
 

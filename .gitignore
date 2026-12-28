@@ -11,3 +11,4 @@ _site/
 website/public/
 .vercel/
 website/screenshots/
+.vercel-venv/
