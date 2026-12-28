@@ -177,6 +177,10 @@ In native mode, only top-level Python comment lines become content. Place a Mark
 | `@description: Description` | Site description meta tag |
 | `@language: es` | HTML document language and localized built-in interface |
 | `@footer: Text` | Custom footer content |
+| `@copyright: 2026 | Your name` | Optional plain-text copyright notice |
+| `@footer-link: Terms \| /terms/` | Shared footer link (repeat for additional links) |
+| `@page: Terms \| /terms/ \| hidden` | Page outside primary navigation |
+| `@include: content/guide.md` | Render a local Markdown fragment |
 
 ### Layout and media
 
@@ -432,3 +436,13 @@ These optional site-wide directives work in direct documents and native Python c
 ```
 
 The license is a plain-text label, not a license grant. Legal links accept safe URLs; define the corresponding internal pages with `@page` or use external URLs. Contact accepts an email address or URL. Labels follow the English or Spanish interface. No legal documents or cookie consent mechanisms are generated automatically. Use `--check-links` to validate internal destinations.
+
+## Footer, legal pages and modular content
+
+Set `@copyright 2026 | Your name` and one or more `@footer-link Label | /route/` directives at the top level. They are displayed in every page's footer. The copyright year and owner are plain text; footer labels and URLs are escaped. Add `| hidden` to an explicit page route to omit that page from main navigation. Hidden pages are still published, searchable and accessible by links, not private. Define your own reviewed legal text; ScriptoBello does not assign legal terms or ownership automatically.
+
+Use `@include content/guide.md` to reuse UTF-8 Markdown fragments. Includes are limited to 1 MiB and must remain inside the document's directory. Their contents are Markdown only and cannot execute Python or macros. Links use the site page's route, not the fragment file's directory. Use an outer fence with four or more backticks to show fenced code in an example without activating its macros.
+
+## Official documentation
+
+The project's full standalone documentation source is [scriptobello_web.py](../website/scriptobello_web.py). Run `scriptobello website/scriptobello_web.py` from the checkout. The [maintenance guide](../website/README.md) explains synchronization, version validation and the gated Vercel deployment.

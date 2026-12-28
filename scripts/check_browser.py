@@ -10,6 +10,8 @@ from playwright.sync_api import expect, sync_playwright
 
 SOURCE = """@title Browser demo
 @color #8B5CF6
+@copyright 2026 | Example
+@footer-link Terms | /terms/
 @page Home | /
 @hero Hello from ScriptoBello
 @python
@@ -32,6 +34,9 @@ Second body.
 @page Docs | /docs/
 @section Unique documentation heading
 Searchable content.
+@page Terms | /terms/ | hidden
+@section Terms of use
+Legal content.
 """
 
 
@@ -79,6 +84,15 @@ def main():
                 page.keyboard.press("Enter")
                 expect(page.get_by_role("heading", name="Unique documentation heading")).to_be_visible()
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                footer = page.get_by_role("navigation", name="Footer navigation")
+                expect(page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Terms")).to_have_count(0)
+                expect(page.locator(".footer-copyright")).to_have_text("© 2026 Example")
+                footer.get_by_role("link", name="Terms").click()
+                expect(page.get_by_role("heading", name="Terms of use")).to_be_visible()
+                expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                expect(footer.get_by_role("link", name="Terms")).to_have_attribute("aria-current", "page")
+                page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Docs").click()
+                expect(page.get_by_role("heading", name="Unique documentation heading")).to_be_visible()
                 # A save triggers a browser reload; an error keeps the last page.
                 source.write_text(SOURCE.replace("Unique documentation heading", "Updated documentation heading"), encoding="utf-8")
                 expect(page.get_by_role("heading", name="Updated documentation heading")).to_be_visible(timeout=20000)
@@ -91,6 +105,7 @@ def main():
                 expect(page.locator("html")).to_have_attribute("lang", "es", timeout=20000)
                 expect(page.get_by_role("searchbox", name="Buscar en este sitio")).to_be_visible()
                 expect(page.get_by_role("button", name="Cambiar a modo oscuro")).to_be_visible()
+                expect(page.get_by_role("navigation", name="Navegación del pie de página")).to_be_visible()
                 browser.close()
             print("Real browser: responsive layout, metric, details, clipboard, keyboard search, Spanish UI, theme persistence, live reload and error recovery passed.")
         finally:

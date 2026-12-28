@@ -2,6 +2,7 @@
 from html import escape
 import re
 
+from .fences import fence_length
 from .navigation import Navigation, plain, safe_url
 from .highlight import python_code
 from .controls import code_block
@@ -32,7 +33,7 @@ def inline(value: str, nav: Navigation | None = None) -> str:
 def markdown(value: str, nav: Navigation | None = None) -> str:
     output, paragraph, code = [], [], []
     list_type = None
-    fenced = False
+    fenced = 0
     language = ""
 
     def flush():
@@ -47,7 +48,8 @@ def markdown(value: str, nav: Navigation | None = None) -> str:
             list_type = None
 
     for line in value.splitlines():
-        if line.startswith("```"):
+        next_fence = fence_length(line, fenced)
+        if next_fence != fenced:
             flush()
             close_list()
             if fenced:
@@ -56,10 +58,10 @@ def markdown(value: str, nav: Navigation | None = None) -> str:
                 output.append(code_block(rendered, language, nav.language if nav else "en"))
                 code.clear()
             else:
-                language = line[3:].strip()
+                language = line[next_fence:].strip()
                 if not re.fullmatch(r"[a-zA-Z0-9_+-]*", language):
                     language = ""
-            fenced = not fenced
+            fenced = next_fence
         elif fenced:
             code.append(line)
         elif not line.strip():

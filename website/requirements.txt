@@ -1,0 +1,2 @@
+# Update this exact pin only after the matching package release is available on PyPI.
+scriptobello==0.1.0

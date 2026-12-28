@@ -18,6 +18,13 @@ packaging quality checks; publication is a separate, manual decision.
 6. Review public APIs, docstrings, diagnostics, package metadata and changelog.
    Document known limitations explicitly.
 
+## Maintain the official documentation with every change
+
+- Update the Markdown guide fragments in `website/content/` and `CHANGELOG.md` alongside runtime changes. Keep code examples and the user guide accurate.
+- Keep the version in `pyproject.toml` and `scriptobello.__version__` identical. Run `python website/sync_docs.py` and commit the regenerated `website/scriptobello_web.py`. CI checks the entry point for freshness, matching its version and runtime source fingerprint.
+- Run `python website/build.py` to validate and build the ten documentation pages. Run the browser and wheel tests (including the standalone document).
+- The site is authored entirely with ScriptoBello, and the API page comes from the installed library.
+
 ## Before publishing 0.1.0
 
 - Regenerate and review the README screenshots using
@@ -41,3 +48,7 @@ Known scope limits: direct-macro documents are interpreted by ScriptoBello
 rather than the standard Python parser; the Markdown engine supports a
 documented subset; automatic package discovery imports trusted modules;
 Matplotlib is optional; the preview server is for local development.
+
+## After publication: official website
+
+Follow [the Vercel project guide](website/README.md). Select the approved software license, review draft terms and privacy details and confirm operator/contact information; review the final website content. After verifying the release on PyPI, pin that exact version in `website/requirements.txt`, regenerate the documentation, and record approval in `website/release.json`. Only then configure Vercel's project, validate its protected preview, and authorize production. Never put deployment credentials in source control. The checked-in configuration does not create a deployment or publish any packages.

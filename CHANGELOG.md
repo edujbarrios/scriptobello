@@ -1,8 +1,12 @@
 # Changelog
 
-## Legal footer (unreleased)
+## Official documentation and legal footer (unreleased)
 
-- Add optional site-wide copyright, rights, license, terms, privacy, cookies, legal notice and contact macros with localized footer labels and portable links.
+- Preserve site-wide copyright, rights, license, terms, privacy, cookies, legal notice and contact macros with localized links; add repeatable custom footer links and pages excluded from the primary menu.
+- Add safe, local Markdown includes and correct nested backtick fence handling.
+- Generate the complete standalone `website/scriptobello_web.py` document from modular guides, release notes and package version.
+- Require documentation synchronization with every runtime source change and verify the link audit and standalone wheel build in CI.
+- Prepare a static Vercel project configuration locked to an approved PyPI release and legal review; no deployment or package upload.
 
 ## Advanced publishing polish (unreleased)
 

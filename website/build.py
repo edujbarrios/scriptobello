@@ -1,0 +1,69 @@
+"""Build the official docs with ScriptoBello, privately unless approved."""
+import argparse
+import importlib.metadata
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+
+
+def pinned_version(root: Path = ROOT) -> str:
+    lines = [line.strip() for line in (root / "requirements.txt").read_text(encoding="utf-8").splitlines()
+             if line.strip() and not line.lstrip().startswith("#")]
+    if len(lines) != 1 or not (match := re.fullmatch(r"scriptobello==([A-Za-z0-9._+-]+)", lines[0])):
+        raise ValueError("Pin exactly one published ScriptoBello version in requirements.txt")
+    return match[1]
+
+
+def verify_release(root: Path = ROOT, *, verify_installed=False) -> str:
+    version = pinned_version(root)
+    status = json.loads((root / "release.json").read_text(encoding="utf-8"))
+    if (not isinstance(status, dict) or status.get("approved_version") != version or
+            any(status.get(key) is not True for key in ("pypi_verified", "legal_reviewed", "public_site_approved"))):
+        raise ValueError(
+            "Public documentation build is blocked. Approve this exact PyPI release, "
+            "review the legal documents and explicitly authorize the site in release.json.")
+    document = root / "scriptobello_web.py"
+    source = document.read_text(encoding="utf-8")
+    if f'expected_version = "{version}"' not in source.splitlines():
+        raise ValueError("The documentation entry point must match the pinned release version")
+    required = ("release-status.md", "copyright.md", "terms.md", "privacy.md")
+    if not all((root / "content" / name).is_file() for name in required):
+        raise ValueError("Required launch documents are missing")
+    drafts = [path.name for path in [document, *(root / "content").glob("*.md")]
+              if "DRAFT —" in path.read_text(encoding="utf-8")]
+    if drafts:
+        raise ValueError(f"Public documentation build is blocked by draft content: {', '.join(sorted(drafts))}")
+    if verify_installed:
+        distribution = importlib.metadata.distribution("scriptobello")
+        if distribution.version != version or distribution.read_text("direct_url.json") is not None:
+            raise ValueError("Public build requires the exact pinned, non-local PyPI installation of ScriptoBello")
+    return version
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--release-check", action="store_true", help="Check launch approvals before installing")
+    mode.add_argument("--release", action="store_true", help="Build only after launch approvals and exact package validation")
+    parser.add_argument("--output", type=Path, default=ROOT / "public")
+    args = parser.parse_args()
+    try:
+        if args.release_check or args.release:
+            verify_release(verify_installed=args.release)
+    except (OSError, ValueError, importlib.metadata.PackageNotFoundError) as exc:
+        parser.exit(1, f"{exc}\n")
+    if args.release_check:
+        print("Documentation release gate passed.")
+        return
+    command = [sys.executable, "-m", "scriptobello", str(ROOT / "scriptobello_web.py")]
+    subprocess.run([*command, "--check-links"], check=True, cwd=ROOT)
+    subprocess.run([*command, "--build", "--output", str(args.output.resolve())],
+                   check=True, cwd=ROOT)
+
+
+if __name__ == "__main__":
+    main()
