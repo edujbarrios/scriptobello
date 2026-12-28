@@ -95,6 +95,13 @@ print(f"Total sales: {total}")
 @chart donut | sales | Month | Sales | Sales by month
 ```
 
+<details>
+<summary>Generated report (real browser screenshot)</summary>
+
+<img src="docs/images/charts.png" alt="Report with executed Python, bar, line and donut charts" width="720">
+
+</details>
+
 [See all four chart types with code and rendered output](https://scriptobello.vercel.app/data/#chart-gallery).
 
 ## Documentation from real code

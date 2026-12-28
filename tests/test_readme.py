@@ -22,7 +22,7 @@ class ReadmeTests(unittest.TestCase):
     def test_all_readme_screenshots_are_present(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         images = re.findall(r"docs/images/[\w-]+\.png", readme)
-        self.assertEqual(len(set(images)), 5)
+        self.assertEqual(len(set(images)), 6)
         for image in images:
             with self.subTest(image=image):
                 data = (ROOT / image).read_bytes()
