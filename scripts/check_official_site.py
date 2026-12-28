@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -64,6 +65,7 @@ def main():
         server.shutdown()
         server.server_close()
         thread.join()
+    shutil.copyfile(CAPTURES / "official-home-dark.png", ROOT / "docs/images/official-home-dark.png")
     print("Official documentation: desktop, mobile, themes, generated API and legal footer passed.")
 
 
