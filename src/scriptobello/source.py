@@ -131,15 +131,14 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                 elif name == "code":
                     if cells is None or line not in cells:
                         raise ValueError("@code is available in direct document mode; native Python can use fenced code")
-                    language, _, filename = value.partition("|")
-                    if not re.fullmatch(r"[a-zA-Z0-9_+-]+", language.strip()):
+                    snippet_language, _, _ = value.partition("|")
+                    if not re.fullmatch(r"[a-zA-Z0-9_+-]+", snippet_language.strip()):
                         raise ValueError("@code expects a language, optionally followed by | Filename")
                     add(Block("code", value, line, code=cells[line]))
                 elif name == "exec":
                     if cells is None or line not in cells:
                         raise ValueError("@exec is available in direct document mode; native Python can use @result")
-                    label, _, title = value.partition("|")
-                    label = label.strip()
+                    label = value.partition("|")[0].strip()
                     if not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", label) or label in cell_names:
                         raise ValueError("@exec requires a unique cell ID, optionally followed by | Title")
                     cell_names.add(label)

@@ -98,6 +98,7 @@ def capture():
                 expect(page.get_by_role("tab", name="Development")).to_have_attribute("aria-selected", "true")
                 expect(page.get_by_role("progressbar", name="Release readiness")).to_have_attribute("value", "3")
                 shot("/executed/", "A report that runs", "executed-report.png", 820, full_page=True)
+                expect(page.locator(".brand")).to_have_text("Executable report")
                 expect(page.locator(".execution-cell .text-output pre").first).to_have_text("Mean score: 91.0")
                 expect(page.locator(".execution-cell .text-output pre").last).to_have_text("Maximum: 97")
                 expect(page.locator("script")).to_have_count(0)
