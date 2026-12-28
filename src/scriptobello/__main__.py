@@ -8,6 +8,7 @@ from . import __version__, _dispatch
 from .source import check_source, read_document
 from .starter import create_starter
 from .preview import preview
+from .execution import execute_document
 
 
 def main():
@@ -68,7 +69,7 @@ def main():
                 "__file__": str(source),
                 "__package__": None,
             }
-            exec(compile(program, str(source), "exec"), namespace)
+            execute_document(document, program, namespace, str(source))
         else:
             namespace = runpy.run_path(str(source), run_name="__scriptobello__")
         rest = ["--output", args.output, "--host", args.host, "--port", str(args.port)]

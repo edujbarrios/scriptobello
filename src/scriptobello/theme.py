@@ -96,4 +96,6 @@ def theme_css(seed: str) -> str:
     def variables(dark):
         return "".join(f"--{name}:{color};" for name, color in palette(seed, dark=dark).items())
     return (":root{color-scheme:dark;" + variables(True) + "}"
-            ":root[data-theme=light]{color-scheme:light;" + variables(False) + "}")
+            ":root[data-theme=light]{color-scheme:light;" + variables(False) + "}"
+            "@media print{:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;"
+            + variables(False) + "}}")

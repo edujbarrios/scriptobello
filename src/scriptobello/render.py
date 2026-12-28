@@ -2,6 +2,7 @@
 from collections.abc import Mapping, Sequence
 import base64
 import math
+from pprint import pformat
 from io import BytesIO
 from dataclasses import dataclass
 from html import escape
@@ -18,6 +19,7 @@ from .controls import COPY_JS, TABS_JS, code_block
 from .highlight import highlight_code
 from .snippets import code_file
 from .theme import theme_css
+from .execution import OUTPUT_LIMIT, OUTPUTS_KEY
 
 
 CSS = """
@@ -82,7 +84,40 @@ pre code{padding:0;background:transparent}
 .tabs{border:1px solid var(--line);border-radius:.7rem;margin:1.25rem 0;overflow:hidden;background:var(--surface)}.tab-list{display:flex;gap:.3rem;flex-wrap:wrap;padding:.45rem;background:var(--code);border-bottom:1px solid var(--line)}.tab-list button{font:inherit;font-size:.88rem;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:.4rem;padding:.45rem .8rem;cursor:pointer}.tab-list button[aria-selected=true]{color:var(--ink);background:var(--surface);border-color:var(--accent);font-weight:650}.tab-panel{min-width:0;padding:1rem 1.2rem}.tab-panel>:first-child{margin-top:0}.tab-panel>:last-child{margin-bottom:0}.tab-panel+.tab-panel{border-top:1px solid var(--line)}.tabs-enhanced .tab-panel{border-top:0}.tab-title{margin:0 0 .75rem}.tab-panel:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .steps{padding:0 0 0 2.4rem;margin:1.4rem 0;list-style:none;counter-reset:step}.step{position:relative;counter-increment:step;border-left:2px solid var(--line);padding:0 0 1.35rem 1rem;margin:0}.step:last-child{padding-bottom:0;border-left-color:transparent}.step::before{content:counter(step);position:absolute;left:-1.05rem;top:0;width:1.9rem;height:1.9rem;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;border-radius:50%;font-weight:750;font-size:.85rem}.step h3{margin:0 0 .55rem;font-size:1.16rem}.step>:last-child{margin-bottom:0}
 .progress-card{background:var(--surface);border:1px solid var(--line);border-radius:.7rem;padding:.9rem 1.1rem;margin:1rem 0;min-width:0}.progress-header{display:flex;gap:.75rem;align-items:baseline;justify-content:space-between;font-size:.9rem;font-weight:600;flex-wrap:wrap}.progress-value{color:var(--accent);font-variant-numeric:tabular-nums}.progress-card progress{display:block;width:100%;height:.65rem;appearance:none;border:0;border-radius:1rem;background:var(--code);overflow:hidden;accent-color:var(--accent);margin:.65rem 0 .15rem}.progress-card progress::-webkit-progress-bar{background:var(--code)}.progress-card progress::-webkit-progress-value{background:var(--accent);border-radius:1rem}.progress-card progress::-moz-progress-bar{background:var(--accent);border-radius:1rem}
-footer{border-top:1px solid var(--line);text-align:center;padding:1.25rem;color:var(--muted);font-size:.875rem}
+footer{border-top:1px solid var(--line);text-align:center;padding:1.5rem;color:var(--muted);font-size:.875rem}
+body{min-height:100vh;display:flex;flex-direction:column}
+.layout{flex:1;align-content:start;width:100%}
+nav .nav-links a{padding:.32rem .55rem;border-radius:.42rem}
+nav .nav-links a[aria-current]{background:var(--hero);box-shadow:none}
+nav .nav-links a:hover{text-decoration:none;background:var(--hero)}
+.hero{border:1px solid var(--line);border-left:4px solid var(--accent);padding:clamp(1.45rem,4vw,3rem);background:linear-gradient(125deg,var(--hero),var(--surface));border-radius:1rem}
+.hero-subtitle,.lead{font-size:clamp(1.05rem,2vw,1.3rem);color:var(--muted);line-height:1.6}
+.hero-subtitle{margin:.85rem 0 0;max-width:44ch}
+h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
+.card,.metric{box-shadow:0 2px 6px #0000000a}.card:focus-within{border-color:var(--accent)}
+.button{border:1px solid transparent;min-height:2.6rem;text-align:center;overflow-wrap:anywhere}
+.button-secondary{background:var(--surface);color:var(--accent);border-color:var(--accent)}
+.toc{background:var(--surface);border:1px solid var(--line);border-radius:.7rem;padding:.85rem 1rem}
+.toc li{margin:.45rem 0}
+.callout[data-kind=tip],.callout[data-kind=info]{border-left-style:solid}
+.callout[data-kind=warning],.callout[data-kind=caution]{border-left-style:double;border-left-width:6px}
+.callout[data-kind=important]{border-left-width:6px}
+.admonition-body>:first-child{margin-top:.55rem}.admonition-body>:last-child{margin-bottom:0}
+.status-badge{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--line);color:var(--ink);background:var(--surface);font-size:.83rem;font-weight:650;border-radius:99px;padding:.2rem .7rem;max-width:100%;overflow-wrap:anywhere}
+.status-badge::before{content:"";width:.47rem;height:.47rem;border-radius:50%;background:var(--muted);flex:none}
+.status-badge[data-kind=success]::before{background:#43a66b}.status-badge[data-kind=warning]::before{background:#d39a2d}.status-badge[data-kind=danger]::before{background:#df6474}.status-badge[data-kind=info]::before{background:var(--accent)}
+.badge-row{margin:.7rem 0}.quote{margin:1.3rem 0}.quote blockquote{margin:0;border-radius:0 .6rem .6rem 0;padding:1rem 1.25rem;font-size:1.08rem}.quote figcaption{font-size:.85rem;color:var(--muted);padding:.4rem 1.25rem}
+.definition{border-bottom:1px solid var(--line);padding:.7rem 0;margin:.5rem 0}.definition dt{font-weight:700}.definition dd{margin:.25rem 0 .25rem 1rem;color:var(--muted)}
+.execution-cell{border:1px solid var(--line);border-radius:.85rem;overflow:hidden;margin:1.35rem 0;background:var(--surface);min-width:0}
+.execution-cell .code-block{margin:0;border:0;border-radius:0}
+.cell-title{padding:.65rem .9rem;font-weight:700;border-bottom:1px solid var(--line)}
+.text-output{margin:1rem 0;border:1px solid var(--line);border-radius:.7rem;overflow:hidden;min-width:0;background:var(--surface)}
+.execution-cell .text-output{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
+.output-label{font-size:.8rem;font-weight:700;color:var(--muted);padding:.5rem .85rem;border-bottom:1px solid var(--line)}
+.text-output pre{margin:0;border-radius:0;padding:.85rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;background:var(--surface)}
+.output-note{margin:.6rem .85rem;color:var(--muted);font-size:.85rem}
+@media print{header,.toc,.copy-code,.theme-toggle,.site-search,footer .footer-links{display:none!important}.layout,.layout.has-toc{display:block;margin:0;padding:0;min-height:0}body{display:block}main{max-width:none}.hero,.card,.execution-cell{break-inside:avoid}a{text-decoration:underline}}
+
 .footer-structured{max-width:72rem;margin:auto;display:flex;flex-direction:column;align-items:center;gap:.45rem;overflow-wrap:anywhere}
 .footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1.25rem;list-style:none;padding:0;margin:.25rem 0 0}.footer-links li{min-width:0}.footer-copyright{font-weight:550}.legal-notice{margin:0;overflow-wrap:anywhere}
 @media(max-width:850px){.layout.has-toc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;grid-row:1;border:1px solid var(--line);padding:.8rem 1rem;border-radius:.5rem}}
@@ -126,20 +161,35 @@ THEME_TOGGLE = """
 
 
 def button(value: str, nav: Navigation | None = None) -> str:
-    label, sep, url = value.partition("|")
-    if not sep or not label.strip() or not url.strip():
-        raise ValueError("Button syntax: @button: Label | URL")
+    pieces = [part.strip() for part in value.split("|")]
+    if len(pieces) not in (2, 3) or not all(pieces):
+        raise ValueError("Button syntax: @button Label | URL | primary or secondary (optional)")
+    label, url = pieces[:2]
+    variant = pieces[2] if len(pieces) == 3 else "primary"
+    if variant not in {"primary", "secondary"}:
+        raise ValueError("Button variant must be primary or secondary")
     url = nav.url(url) if nav else safe_url(url)
     download = nav.download_attribute(url) if nav else ""
-    return f'<p><a class="button" href="{escape(url, quote=True)}"{download}>{inline(label.strip(), nav)}</a></p>'
+    classes = "button button-secondary" if variant == "secondary" else "button"
+    return f'<p><a class="{classes}" href="{escape(url, quote=True)}"{download}>{inline(label, nav)}</a></p>'
+
+
+_CALLOUT_KINDS = {"note", "tip", "info", "warning", "important", "caution"}
 
 
 def callout(value: str, nav: Navigation) -> str:
     kind, sep, content = value.partition("|")
     kind = kind.strip().lower()
-    if not sep or kind not in {"note", "tip", "info", "warning"} or not content.strip():
-        raise ValueError("Callout syntax: @callout note|tip|info|warning | Text")
-    return f'<aside class="callout"><strong>{escape(nav.tr(kind.title()))}</strong><p>{inline(content.strip(), nav)}</p></aside>'
+    if not sep or kind not in _CALLOUT_KINDS or not content.strip():
+        raise ValueError("Callout syntax: @callout note|tip|info|warning|important|caution | Text")
+    return f'<aside class="callout" data-kind="{kind}"><strong>{escape(nav.tr(kind.title()))}</strong><p>{inline(content.strip(), nav)}</p></aside>'
+
+
+def text_output(text: str, label: str, *, truncated=False, empty="") -> str:
+    """Render literal output; never interpret generated stdout as HTML."""
+    note = f'<p class="output-note">{escape(truncated)}</p>' if truncated else ""
+    body = f'<pre>{escape(text)}</pre>' if text else f'<p class="output-note">{escape(empty)}</p>'
+    return f'<div class="text-output"><div class="output-label">{escape(label)}</div>{body}{note}</div>'
 
 
 def plot(value, caption: str) -> str:
@@ -208,6 +258,67 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
             if block.kind == "code-file":
                 source, language, filename = code_file(block.value, doc.source)
                 return code_block(highlight_code(source, language), language, doc.language, filename, interactive=nav.interactive)
+            if block.kind == "code":
+                language, _, filename = block.value.partition("|")
+                language = language.strip()
+                return code_block(highlight_code(block.code, language), language, doc.language, filename.strip(),
+                                  interactive=nav.interactive)
+            if block.kind == "exec":
+                key, _, title = block.value.partition("|")
+                title = title.strip()
+                outputs = namespace.get(OUTPUTS_KEY, {})
+                result = outputs.get(key.strip()) if isinstance(outputs, Mapping) else None
+                if result is None:
+                    text, cut = "", False
+                    empty = nav.tr("Not executed")
+                else:
+                    text, cut = result
+                    empty = nav.tr("No output")
+                caption = f'<div class="cell-title">{inline(title, nav)}</div>' if title else ""
+                code = code_block(highlight_code(block.code, "python"), "python", doc.language,
+                                  interactive=nav.interactive)
+                output = text_output(text, nav.tr("Output"),
+                                     truncated=nav.tr("Output truncated") if cut else "", empty=empty)
+                return f'<div class="execution-cell">{caption}{code}{output}</div>'
+            if block.kind == "result":
+                name, _, label = block.value.partition("|")
+                value = lookup(name.strip())
+                text = value if isinstance(value, str) else pformat(value, width=88, sort_dicts=False)
+                return text_output(text[:OUTPUT_LIMIT], label.strip() or nav.tr("Result"),
+                                   truncated=nav.tr("Output truncated") if len(text) > OUTPUT_LIMIT else "",
+                                   empty=nav.tr("No output"))
+            if block.kind == "generated-markdown":
+                value = lookup(block.value)
+                if not isinstance(value, str) or len(value) > 1024 * 1024:
+                    raise ValueError("Generated Markdown must be text of at most 1 Mi characters")
+                return markdown(value, nav)
+            if block.kind == "lead":
+                return f'<p class="lead">{inline(block.value, nav)}</p>'
+            if block.kind == "badge":
+                kind, sep, label = block.value.partition("|")
+                kind = kind.strip()
+                if not sep or kind not in {"neutral", "info", "success", "warning", "danger"} or not label.strip():
+                    raise ValueError("Badge syntax: @badge neutral|info|success|warning|danger | Label")
+                return f'<p class="badge-row"><span class="status-badge" data-kind="{kind}">{inline(label.strip(), nav)}</span></p>'
+            if block.kind == "quote":
+                quote, _, attribution = block.value.partition("|")
+                if not quote.strip():
+                    raise ValueError("Quote syntax: @quote Text | Attribution (optional)")
+                cite = f'<figcaption>— {inline(attribution.strip(), nav)}</figcaption>' if attribution.strip() else ""
+                return f'<figure class="quote"><blockquote>{inline(quote.strip(), nav)}</blockquote>{cite}</figure>'
+            if block.kind == "definition":
+                term, sep, definition = block.value.partition("|")
+                if not sep or not term.strip() or not definition.strip():
+                    raise ValueError("Definition syntax: @definition Term | Definition")
+                return f'<dl class="definition"><dt>{inline(term.strip(), nav)}</dt><dd>{inline(definition.strip(), nav)}</dd></dl>'
+            if block.kind == "admonition":
+                kind, _, title = block.value.partition("|")
+                kind = kind.strip().lower()
+                if kind not in _CALLOUT_KINDS:
+                    raise ValueError("Admonition syntax: @admonition note|tip|info|warning|important|caution | Title (optional)")
+                heading = inline(title.strip(), nav) if title.strip() else escape(nav.tr(kind.title()))
+                body = "".join(render_block(child) for child in block.children)
+                return f'<aside class="callout admonition" data-kind="{kind}"><strong>{heading}</strong><div class="admonition-body">{body}</div></aside>'
             if block.kind == "progress":
                 parts = [part.strip() for part in block.value.split("|", 2)]
                 if len(parts) != 3 or not all(parts):
@@ -262,9 +373,13 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
             if block.kind == "button":
                 return button(block.value, nav)
             if block.kind in {"hero", "section"}:
-                rendered = inline(block.value, nav)
+                title, _, subtitle = block.value.partition("|") if block.kind == "hero" else (block.value, "", "")
+                if not title.strip():
+                    raise ValueError("Hero title cannot be empty")
+                rendered = inline(title.strip(), nav)
                 heading = nav.heading(1 if block.kind == "hero" else 2, plain(rendered), rendered)
-                return f'<section class="hero">{heading}</section>' if block.kind == "hero" else heading
+                sub = f'<p class="hero-subtitle">{inline(subtitle.strip(), nav)}</p>' if subtitle.strip() else ""
+                return f'<section class="hero">{heading}{sub}</section>' if block.kind == "hero" else heading
             if block.kind == "table":
                 return table(lookup(block.value), nav)
             if block.kind == "autodoc":

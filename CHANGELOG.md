@@ -1,5 +1,14 @@
 # Changelog
 
+## Executable documents and refined UI (unreleased)
+
+- Add uniquely named build-time Python cells with syntax highlighting, bounded captured stdout, clear failure behavior and explicit non-executing API fallback.
+- Add inert code macros, namespace results and generated Markdown, with escaped output and shared Python state.
+- Add nested Markdown lists, multi-line quotes, GitHub-style alerts and filename-labelled fences.
+- Add lead paragraphs, structured admonitions, badges, quotes, definitions, hero subtitles and secondary buttons.
+- Refine responsive navigation, page typography, hero presentation, cards, tables of contents, print styles and output panels.
+- Demonstrate actual cell execution in the official documentation and verify the example using Python-only tests.
+
 ## Python-first publishing (unreleased)
 
 - Add script-free output with `@runtime static`, including a strict browser script policy and native HTML fallbacks.

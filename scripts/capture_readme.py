@@ -39,6 +39,9 @@ def capture():
         subprocess.run([sys.executable, "-m", "scriptobello",
                         str(ROOT / "examples/components.py"), "--build", "--strict",
                         "--output", str(root / "components")], check=True)
+        subprocess.run([sys.executable, "-m", "scriptobello",
+                        str(ROOT / "examples/executed_report.py"), "--build", "--strict",
+                        "--output", str(root / "executed")], check=True)
         server = ThreadingHTTPServer(
             ("127.0.0.1", 0), partial(QuietHandler, directory=directory))
         thread = Thread(target=server.serve_forever, daemon=True)
@@ -94,12 +97,19 @@ def capture():
                 shot("/components/", "Your first release", "components.png", 820, full_page=True)
                 expect(page.get_by_role("tab", name="Development")).to_have_attribute("aria-selected", "true")
                 expect(page.get_by_role("progressbar", name="Release readiness")).to_have_attribute("value", "3")
+                shot("/executed/", "A report that runs", "executed-report.png", 820, full_page=True)
+                expect(page.locator(".execution-cell .text-output pre").first).to_have_text("Mean score: 91.0")
+                expect(page.locator(".execution-cell .text-output pre").last).to_have_text("Maximum: 97")
+                expect(page.locator("script")).to_have_count(0)
+                page.set_viewport_size({"width": 390, "height": 844})
+                assert_no_horizontal_overflow(page)
+                expect(page.locator(".execution-cell .text-output pre").first).to_have_text("Mean score: 91.0")
                 browser.close()
         finally:
             server.shutdown()
             server.server_close()
             thread.join()
-    print(f"Captured seven real browser screenshots in {OUTPUT}")
+    print(f"Captured eight real browser screenshots in {OUTPUT}")
 
 
 if __name__ == "__main__":

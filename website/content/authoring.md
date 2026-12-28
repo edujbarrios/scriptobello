@@ -13,7 +13,7 @@ Metadata directives apply to the entire site.
 - `@language es` sets the document language and, for English or Spanish, localizes the built-in controls. Other tags fall back to English labels; author text remains unchanged.
 - `@page Label | /route/` creates a page. The first page must be /. Paths are portable, ASCII routes and unique ignoring case; Windows-reserved names are rejected.
 - `@page Label | /route/ | hidden` keeps a page out of the primary menu while still building it, indexing it for search, and allowing links. It is not an access control.
-- `@hero Heading` creates a primary heading; `@section Heading` creates a section heading.
+- `@hero Heading | Optional subtitle` creates a primary heading with an optional introduction; `@section Heading` creates a section heading.
 
 Known internal links are rewritten to relative index.html paths for portable static hosting. Heading anchors and a table of contents are generated automatically.
 
@@ -77,6 +77,12 @@ WHERE language = 'Python';
 
 Syntax colors derive from the same HEX seed as the interface; switch the theme to see the accessible light palette. Code examples are inert, and copying returns the original snippet without markup.
 
+### Rich Markdown and code labels
+
+Indent adjacent list items to build nested lists (up to eight levels). Use a blockquote starting with `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` or `> [!CAUTION]` for GitHub-style alerts. Consecutive quote lines form paragraphs. Add `| filename.py` after the language of a fenced code block to label it.
+
+In direct document mode, use `@code python | example.py` and `@end` for explicitly inert code, or `@exec cell-id | Optional title` and `@end` for trusted executable cells. See [the executable example](/data/#executable-python-cells) for the distinction. Native Python comment documents can use fenced code and result macros.
+
 ### Downloadable source
 
 Use `@download-source document.py` to export the complete source document, then `@button Download source | /document.py` to link to it. This is opt-in. The output is an exact copy, including all code and comments: review and remove secrets or private information before publishing. Use an output directory separate from the input file. This documentation uses this feature to make its own [standalone source](/scriptobello_web.py) available.
@@ -121,7 +127,10 @@ It creates portable HTML from Python documents.
 @callout tip | Use @end to close every nested layout.
 ```
 
-- `@button Label | URL` creates a link styled as a button.
+- `@button Label | URL` creates a primary link styled as a button; add `| secondary` for an outlined alternative.
+- `@lead Text` creates introductory prose; `@badge success | Ready` adds a labeled status pill (neutral, info, success, warning, danger).
+- `@quote Text | Attribution` and `@definition Term | Definition` create semantic quote and definition blocks.
+- `@admonition tip | Optional title` opens an alert that can contain Markdown and other components. Close it with `@end`. Types: note, tip, info, warning, important, caution.
 - `@callout note | Text` highlights a note, tip, info or warning.
 - `@columns 2` (2, 3 or 4) and `@end` create responsive content groups.
 - `@card Title` and `@end` create a card; the title is optional.
@@ -144,7 +153,7 @@ The live gallery below demonstrates tabs, steps and a progress indicator. For a 
 
 ## Accessible controls
 
-All pages have a skip-to-content link, responsive layouts, theme switching and local search. Open search with Ctrl/Cmd+K; use arrow keys and Enter to navigate results. Search covers page titles, headings and the first 1,500 characters of text within each section.
+All pages have a skip-to-content link and responsive layouts. Interactive mode adds theme switching and local search. Open search with Ctrl/Cmd+K; use arrow keys and Enter to navigate results. Search covers page titles, headings and the first 1,500 characters of text within each section.
 
 See [data components and automated API documentation](/data/) for `@python`, `@metric`, `@table`, `@plot`, `@autodoc` and `@autodoc-package`.
 

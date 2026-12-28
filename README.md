@@ -248,6 +248,60 @@ Export HTML with the strict build command.
 
 [Example source](examples/components.py) · [Try the live gallery](https://scriptobello.vercel.app/authoring/#live-component-gallery). The 75% shown is example data, not ScriptoBello's actual release status.
 
+### Executable Python reports
+
+Show real Python calculations and their captured output with `@exec`. This example also renders a calculated value, generated Markdown and structured alerts, without requiring browser scripts.
+
+```python
+import scriptobello
+
+@title Executable report
+@color #40E0D0
+@runtime static
+@hero A report that runs | From Python calculations to readable documentation
+@lead Run your analysis at build time and share the output as ordinary HTML.
+@badge success | Reproducible example
+
+@section Calculate the result
+
+@exec analysis | Calculate the average
+from statistics import mean
+
+scores = [82, 91, 94, 97]
+average = mean(scores)
+print(f"Mean score: {average:.1f}")
+@end
+
+@result average | Average score
+
+@python
+summary = f"**Summary:** {len(scores)} observations were included."
+@end
+@markdown summary
+
+@admonition tip | Why is this reproducible?
+The code runs exactly once in document order. The resulting page works without Python or JavaScript in the browser.
+
+- Inputs
+  - Four example scores
+- Output
+  1. Mean score
+  2. A published report
+@end
+
+> [!NOTE]
+> The numbers are illustrative, not real project measurements.
+
+@definition Build-time | Python runs when the site is generated.
+
+@section Inspect a second cell
+@exec followup | Reuse the earlier calculation
+print(f"Maximum: {max(scores)}")
+@end
+```
+
+[Example source](examples/executed_report.py) · [Try the live execution example](https://scriptobello.vercel.app/data/#live-execution-example).
+
 ## Components
 
 | Write | Get |
@@ -260,7 +314,9 @@ Export HTML with the strict build command.
 | `@tabs`, `@tab`, `@steps`, `@step`, `@details` | Tabbed content, ordered guides and expandable sections |
 | `@metric`, `@progress`, `@table`, `@plot` | Python data visualizations |
 | `@autodoc`, `@autodoc-package` | Generated API documentation |
-| `@code-file`, `@include` | Inert local code and Markdown fragments |
+| `@code`, `@code-file`, `@include` | Inert code and Markdown fragments |
+| `@exec`, `@result`, `@markdown` | Build-time Python output and generated Markdown |
+| `@lead`, `@admonition`, `@badge`, `@quote`, `@definition` | Rich semantic content |
 | `@download-source` | Opt-in source document downloads |
 | `@copyright`, `@terms`, `@privacy` | Legal footer links |
 | `@base-url`, `@page-description`, `@robots` | Publication metadata and search indexing controls |
@@ -275,7 +331,7 @@ scriptobello web.py --check-links
 scriptobello web.py --build --strict --output public
 ```
 
-Deploy the `public/` directory on any static host. Strict builds audit links before writing; unrelated or edited output files are protected. Execute only trusted Python documents. Source downloads and code-file inclusions are explicit opt-ins: review the published content for private information.
+Deploy the `public/` directory on any static host. Strict builds audit links before writing; unrelated or edited output files are protected. Execute only trusted Python documents; `@exec` captures stdout at build time and never executes in the visitor’s browser. Source downloads and code-file inclusions are explicit opt-ins: review the published content for private information.
 
 **No browser scripts?** Add `@runtime static` to your document (or `# @runtime static` in native Python). Use `@theme light` to opt into a light initial theme; dark remains the default. Native details, progress, navigation and all tab content still work. Search, copy and theme controls are interactive-mode features. See [the static example](examples/static_site.py).
 
