@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0rc1 (private release candidate)
+
+- Make all direct-document README examples Python-highlighted code fences.
+- Add responsive nested cards, columns and galleries, plus portable images.
+- Add document description, language and footer macros.
+- Add safe Python token highlighting in rendered fenced code blocks.
+- Add `--check` and `--version` CLI switches.
+- Track generated pages with a manifest and protect unrelated or manually edited output.
+- Expand packaging checks and add a release checklist. No publication.
+
 ## 0.1.0.dev4 (private development)
 
 - Default CLI preview now reloads after source or local dependency changes.

@@ -41,6 +41,13 @@ def main():
             assert 'id="site-search-data"' in html
             assert 'scriptobello-live-reload' not in html
         subprocess.run([python, "-m", "scriptobello", "--help"], check=True, cwd=work)
+        subprocess.run([command, "--version"], check=True, cwd=work)
+        subprocess.run([command, str(root / "examples" / "landing.py"), "--check"],
+                       check=True, cwd=work)
+        landing = work / "landing"
+        subprocess.run([command, str(root / "examples" / "landing.py"), "--build",
+                        "--output", str(landing)], check=True, cwd=work)
+        assert 'class="card"' in (landing / "index.html").read_text(encoding="utf-8")
         print(f"Wheel {wheel.name}: clean installation, entry point and static export passed. No upload.")
 
 

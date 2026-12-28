@@ -4,15 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scriptobello"
-version = "0.1.0.dev4"
+version = "0.1.0rc1"
 description = "Write Python. Publish the web."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
+keywords = ["documentation", "static-site", "publishing", "python"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
 ]
+
+[project.urls]
+Repository = "https://github.com/edujbarrios/scriptobello"
+Issues = "https://github.com/edujbarrios/scriptobello/issues"
 
 [project.scripts]
 scriptobello = "scriptobello.__main__:main"

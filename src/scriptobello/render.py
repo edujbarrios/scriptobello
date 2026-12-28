@@ -8,6 +8,7 @@ from html import escape
 from .source import Document, Page
 from .autodoc import autodoc, autodoc_package
 from .markup import inline, markdown
+from .media import image
 from .navigation import Navigation, page_url, plain, safe_url, search_entries
 from .search import SEARCH_HTML, SEARCH_JS, search_data
 from .theme import theme_css
@@ -34,6 +35,13 @@ blockquote{border-left:3px solid var(--accent);margin:1rem 0;padding:.6rem 1rem;
 .api-signature{margin:.65rem 0;background:var(--code)}.api-section h5{font-size:.95rem;margin:1.1rem 0 .45rem}.docstring{white-space:pre-wrap;overflow-wrap:anywhere}.api-empty,.api-return{color:var(--muted)}
 .callout{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);padding:1rem;border-radius:.5rem;margin:1.3rem 0}.callout p{margin:.3rem 0 0}.callout strong{color:var(--accent)}
 .plot{margin:1.5rem 0}.plot img{display:block;width:100%;height:auto;border-radius:.7rem}.plot figcaption{color:var(--muted);font-size:.9rem;margin:.6rem 0;text-align:center}
+ .columns,.gallery{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:1rem;margin:1.5rem 0;align-items:stretch}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:1.3rem}
+.card h3{margin-top:0;font-size:1.25rem}.card>:last-child{margin-bottom:0}
+.image{margin:1.5rem 0;min-width:0}.image img{display:block;width:100%;height:auto;border-radius:.65rem}
+.image figcaption{font-size:.9rem;color:var(--muted);text-align:center;margin-top:.5rem}.gallery .image{margin:0}
+@media(max-width:850px){.columns,.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.columns,.gallery{grid-template-columns:minmax(0,1fr)}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .site-search{position:relative;min-width:10rem}.site-search input{width:100%;font:inherit;font-size:.9rem;padding:.5rem .75rem;border-radius:.5rem;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .site-search input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -47,6 +55,8 @@ h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:2.6rem}h2{font-size:
 .theme-toggle:hover{border-color:var(--accent)}a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 pre{overflow:auto;background:var(--code);padding:1rem;border-radius:.5rem}code{background:var(--code);padding:.1rem .25rem;border-radius:.2rem}
 table{width:100%;border-collapse:collapse;display:block;overflow:auto}th,td{text-align:left;padding:.6rem 1rem;border-bottom:1px solid var(--line)}th{background:var(--code)}
+.syntax-keyword,.syntax-builtin{color:var(--accent);font-weight:650}.syntax-string{color:var(--ink)}.syntax-number{color:var(--accent)}.syntax-comment{color:var(--muted);font-style:italic}
+pre code{padding:0;background:transparent}
 footer{border-top:1px solid var(--line);text-align:center;padding:1.25rem;color:var(--muted);font-size:.875rem}
 @media(max-width:850px){.layout.has-toc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;grid-row:1;border:1px solid var(--line);padding:.8rem 1rem;border-radius:.5rem}}
 @media(max-width:600px){.layout{margin:1.5rem auto;padding:0 1rem 2rem;gap:1.5rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}.hero{padding:1.5rem}.site-search{flex:1 0 100%;order:2}.search-panel{right:0;left:0;width:100%}}
@@ -160,35 +170,44 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 raise ValueError(f"Unknown Python member: {name!r}") from exc
         return value
 
-    blocks = []
-    for block in page.blocks:
+    def render_block(block):
         try:
             if block.kind == "markdown":
-                blocks.append(markdown(block.value, nav))
-            elif block.kind == "button":
-                blocks.append(button(block.value, nav))
-            elif block.kind == "hero":
+                return markdown(block.value, nav)
+            if block.kind == "button":
+                return button(block.value, nav)
+            if block.kind in {"hero", "section"}:
                 rendered = inline(block.value, nav)
-                blocks.append(f'<section class="hero">{nav.heading(1, plain(rendered), rendered)}</section>')
-            elif block.kind == "section":
-                rendered = inline(block.value, nav)
-                blocks.append(nav.heading(2, plain(rendered), rendered))
-            elif block.kind == "table":
-                blocks.append(table(lookup(block.value)))
-            elif block.kind == "autodoc":
-                blocks.append(autodoc(lookup(block.value, dotted=True), nav))
-            elif block.kind == "autodoc-package":
-                blocks.append(autodoc_package(lookup(block.value, dotted=True), nav))
-            elif block.kind == "callout":
-                blocks.append(callout(block.value, nav))
-            elif block.kind == "plot":
+                heading = nav.heading(1 if block.kind == "hero" else 2, plain(rendered), rendered)
+                return f'<section class="hero">{heading}</section>' if block.kind == "hero" else heading
+            if block.kind == "table":
+                return table(lookup(block.value))
+            if block.kind == "autodoc":
+                return autodoc(lookup(block.value, dotted=True), nav)
+            if block.kind == "autodoc-package":
+                return autodoc_package(lookup(block.value, dotted=True), nav)
+            if block.kind == "callout":
+                return callout(block.value, nav)
+            if block.kind == "plot":
                 name, sep, caption = block.value.partition("|")
                 if not sep or not caption.strip():
                     raise ValueError("Plot syntax: @plot figure | Description")
-                blocks.append(plot(lookup(name.strip()), caption.strip()))
+                return plot(lookup(name.strip()), caption.strip())
+            if block.kind == "image":
+                return image(block.value, doc.source, nav)
+            if block.kind in {"columns", "gallery"}:
+                content = "".join(render_block(child) for child in block.children)
+                return f'<div class="{block.kind}" style="--columns:{int(block.value)}">{content}</div>'
+            if block.kind == "card":
+                title = inline(block.value, nav)
+                heading = nav.heading(3, plain(title), title) if block.value else ""
+                content = "".join(render_block(child) for child in block.children)
+                return f'<section class="card">{heading}{content}</section>'
+            raise ValueError(f"Unsupported block {block.kind!r}")
         except ValueError as exc:
             raise ValueError(f"Line {block.line}: {exc}") from exc
-    return RenderedPage(page, nav, "".join(blocks))
+
+    return RenderedPage(page, nav, "".join(render_block(block) for block in page.blocks))
 
 
 def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
@@ -199,11 +218,13 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
         links.append(f'<a href="{escape(page_url(page.path, target.path), quote=True)}"{current}>{escape(target.title)}</a>')
     toc = nav.toc()
     layout = "layout has-toc" if toc else "layout"
+    description = f'<meta name="description" content="{escape(doc.description, quote=True)}">' if doc.description else ""
+    footer = inline(doc.footer, nav)
     return f"""<!doctype html>
-<html lang="en" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(page.title)} · {escape(doc.title)}</title><script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
+<html lang="{escape(doc.language, quote=True)}" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(page.title)} · {escape(doc.title)}</title>{description}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
 <body><header><nav aria-label="Main navigation"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{escape(doc.title)}</a>{''.join(links)}{SEARCH_HTML}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>Light mode</span></button></nav></header>
-<div class="{layout}"><main>{item.content}</main>{toc}</div><footer>Built with ScriptoBello</footer>
+<div class="{layout}"><main>{item.content}</main>{toc}</div><footer>{footer}</footer>
 <script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script></body></html>"""
 
 
