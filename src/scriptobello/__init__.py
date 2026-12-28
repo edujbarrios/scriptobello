@@ -7,23 +7,16 @@ import sys
 import tempfile
 
 from .render import render_site
+from .output import write_site
 from .source import read_document
 
-__version__ = "0.1.0.dev4"
+__version__ = "0.1.0rc1"
 
 
 def _build_document(document, output, namespace):
-    output = Path(output).resolve()
     # Render everything before touching output files, so source errors leave it intact.
     pages = render_site(document, namespace or {})
-    targets = [(output / route / "index.html", html) for route, html in pages]
-    for target, _ in targets:
-        if not target.resolve().is_relative_to(output):
-            raise ValueError("Output path escapes destination")
-    for target, html in targets:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(html, encoding="utf-8")
-    return output
+    return write_site(output, pages)
 
 
 def build(source: str | Path, output: str | Path = "_site", *, namespace=None,
@@ -76,13 +69,18 @@ def serve(source: str | Path, *, namespace=None, host: str = "127.0.0.1",
 
 def _dispatch(source, namespace, argv, *, document=None):
     parser = argparse.ArgumentParser(description="Publish a Python document.")
-    parser.add_argument("--build", action="store_true", help="Generate static HTML")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--build", action="store_true", help="Generate static HTML")
+    mode.add_argument("--check", action="store_true", help="Execute and validate without writing output")
     parser.add_argument("--output", default="_site", help="Static output directory")
     parser.add_argument("--host", default="127.0.0.1", help="Preview bind address")
     parser.add_argument("--port", type=int, default=8000, help="Preview port")
     args = parser.parse_args(argv)
     document = document if document is not None else read_document(Path(source))[0]
-    if args.build:
+    if args.check:
+        pages = render_site(document, namespace or {})
+        print(f"Validated {len(pages)} page(s).")
+    elif args.build:
         print(_build_document(document, args.output, namespace))
     else:
         _serve_document(document, namespace, args.host, args.port)

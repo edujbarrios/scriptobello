@@ -13,6 +13,7 @@ class Block:
     kind: str
     value: str
     line: int
+    children: list['Block'] = field(default_factory=list)
 
 
 @dataclass
@@ -27,9 +28,13 @@ class Document:
     title: str
     pages: list[Page]
     color: str = DEFAULT_COLOR
+    source: Path | None = None
+    description: str = ""
+    language: str = "en"
+    footer: str = "Built with ScriptoBello"
 
 
-_DIRECTIVES = {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot"}
+_DIRECTIVES = {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "end", "description", "language", "footer"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -44,6 +49,10 @@ def _route(value: str) -> str:
 def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     title = path.stem.replace("_", " ").title()
     color = DEFAULT_COLOR
+    description = ""
+    language = "en"
+    footer = "Built with ScriptoBello"
+    stack: list[Block] = []
     pages: list[Page] = []
     current = Page("Home", "/")
     explicit_page = False
@@ -51,11 +60,14 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     start_line = 0
     fenced = False
 
+    def add(block):
+        (stack[-1].children if stack else current.blocks).append(block)
+
     def flush():
         if pending:
             value = "\n".join(pending).strip("\n")
             if value.strip():
-                current.blocks.append(Block("markdown", value, start_line))
+                add(Block("markdown", value, start_line))
             pending.clear()
 
     i = 0
@@ -74,13 +86,35 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                 if i < len(lines) and lines[i][1].strip() and not lines[i][1].startswith("@"):
                     value = lines[i][1].strip()
                     i += 1
-            if name not in _DIRECTIVES or not value:
+            if name not in _DIRECTIVES or (not value and name not in {"end", "card"}):
                 raise ValueError(f"{path}:{line}: invalid directive {text!r}")
             try:
-                if name in {"title", "site"}:
+                if name == "end":
+                    if value or not stack:
+                        raise ValueError("Unexpected @end")
+                    stack.pop()
+                elif name in {"columns", "gallery", "card"}:
+                    if len(stack) >= 8:
+                        raise ValueError("Layout nesting is limited to eight levels")
+                    if name in {"columns", "gallery"} and value not in {"2", "3", "4"}:
+                        raise ValueError(f"@{name} expects 2, 3 or 4")
+                    block = Block(name, value, line)
+                    add(block)
+                    stack.append(block)
+                elif name in {"title", "site", "color", "page", "description", "language", "footer"} and stack:
+                    raise ValueError(f"@{name} is not allowed inside a layout block")
+                elif name in {"title", "site"}:
                     title = value
                 elif name == "color":
                     color = normalize_hex(value)
+                elif name == "description":
+                    description = value
+                elif name == "language":
+                    if not re.fullmatch(r"[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*", value):
+                        raise ValueError("Invalid language tag; use en, es or en-US")
+                    language = value
+                elif name == "footer":
+                    footer = value
                 elif name == "page":
                     label, _, route = value.partition("|")
                     label = label.strip()
@@ -92,7 +126,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     current = Page(label, _route(route or default))
                     explicit_page = True
                 else:
-                    current.blocks.append(Block(name, value, line))
+                    add(Block(name, value, line))
             except ValueError as exc:
                 raise ValueError(f"{path}:{line}: {exc}") from exc
             continue
@@ -101,12 +135,14 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
         pending.append(text)
 
     flush()
+    if stack:
+        raise ValueError(f"{path}:{stack[-1].line}: unclosed @{stack[-1].kind} (expected @end)")
     pages.append(current)
     if len({page.path for page in pages}) != len(pages):
         raise ValueError("Duplicate page route")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color)
+    return Document(title, pages, color, path.resolve(), description, language, footer)
 
 
 def parse(path: Path) -> Document:
@@ -153,8 +189,6 @@ def parse_dsl(path: Path) -> tuple[Document, str]:
             leading = False
             document_lines.append((line, ""))
             continue
-        if not fenced and text.rstrip() == "@end":
-            raise ValueError(f"{path}:{line}: unexpected @end")
         if leading and not text.strip():
             continue
         if leading and re.match(r"^(?:import\s+|from\s+)", text):

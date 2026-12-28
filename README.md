@@ -4,7 +4,7 @@ Write Python. Publish the web.
 
 ScriptoBello is an experimental Python-native website and documentation generator. Write direct publication macros and prose, or write content as comments in an executable Python file. Mix in Python code and render its results on a website.
 
-**Status:** private, pre-alpha development. The public release and open-source license will be decided later. Not published on PyPI.
+**Status:** private release candidate (0.1.0rc1). The public release and open-source license will be decided later. Not published on PyPI.
 
 ## Development installation
 
@@ -23,7 +23,7 @@ On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
 Save this as **`web.py`**, the primary ScriptoBello document extension:
 
-```text
+```python
 import scriptobello
 
 @title My site
@@ -164,12 +164,71 @@ In native mode, only top-level Python comment lines become content. Place a Mark
 | `@autodoc-package: package` | Recursively discover and document public submodules |
 | `@callout: tip \| Helpful text` | Note, tip, information or warning block |
 | `@plot: fig \| Description` | Embed a Matplotlib-compatible figure as a PNG |
+| `@image: assets/photo.png \| Alt text \| Caption` | Embed a local or remote image |
+| `@columns: 2` / `@end` | Responsive two-, three- or four-column group |
+| `@card: Title` / `@end` | Content card, optionally within columns |
+| `@gallery: 3` / `@end` | Responsive image gallery |
+| `@description: Description` | Site description meta tag |
+| `@language: es` | HTML document language |
+| `@footer: Text` | Custom footer content |
+
+### Layout and media
+
+```python
+import scriptobello
+
+@title A personal website
+@color #8B5CF6
+@description My work and projects
+@language en
+@footer Made with ScriptoBello
+
+@hero Hello, world
+
+@columns 2
+
+@card Projects
+My recent work.
+@button See my projects | https://example.com/
+@end
+
+@card About
+I build software with Python.
+@end
+
+@end
+
+@gallery 2
+@image assets/team.png | Our team | The people behind the project
+@image assets/work.jpg | Our work
+@end
+```
+
+Every `@card`, `@columns` and `@gallery` block closes with `@end`.
+A card can contain ordinary prose, images, tables, buttons and other blocks.
+Columns and galleries adapt to narrow screens, and use the single brand color
+in both themes. Local PNG, JPEG, GIF, WebP and AVIF images (up to 10 MiB each)
+are embedded directly in HTML and must be inside the document's directory.
+Explicit HTTP(S) image URLs also work, but those images require a network
+connection when viewing. `@image` requires meaningful alternative text.
+The language macro sets the HTML language attribute; built-in interface
+labels are currently English. The description and footer are optional.
+
+For a runnable layout example without external assets:
+
+```bash
+scriptobello examples/landing.py
+```
+
+Fenced Python code in rendered documents is syntax-highlighted by the
+standard-library tokenizer, with HTML escaping and a plain-text fallback
+for incomplete snippets.
 
 The first page must use `/`. Module and table names refer to variables in the document namespace; arbitrary expressions are not evaluated.
 
 ## Documentation and publishing
 
-```text
+```python
 import my_library
 
 @title My library
@@ -192,7 +251,7 @@ rather than fully parsed field lists. A specific imported class or function
 can be selected with `@autodoc my_library.ClassName` or
 `@autodoc my_library.function_name`. For recursive discovery, use the explicit package macro:
 
-```text
+```python
 import my_library
 
 @title Package reference
@@ -219,7 +278,7 @@ portable to a subfolder, GitHub Pages or a local directory.
 
 Matplotlib is an optional dependency for authors who want plots.
 
-```text
+```python
 import matplotlib.pyplot as plt
 
 @title Data report
@@ -245,12 +304,13 @@ Try `pip install matplotlib` and
 - Self-contained static HTML per page; no runtime dependencies.
 - Direct DSL and backwards-compatible Python native mode.
 - Multipage navigation, heading anchors, automatic contents, local cross-page search.
-- Markdown subset, buttons, callouts, tables and optional Matplotlib charts.
+- Markdown subset, Python syntax highlighting, buttons, callouts, tables and optional Matplotlib charts.
+- Responsive cards, columns, galleries, portable images and document metadata.
 - Automatic API references with signatures, docstrings, methods and properties.
 - Single-seed palettes, dark-first themes and a persistent light/dark toggle.
 - Local HTTP preview with automatic reload, isolated rebuilds and recovery from source errors; not for production.
 - Run only trusted source files: Python code executes normally.
-- Planned: complete Markdown, fully parsed docstrings, interactive plots, production deployment documentation and an open-source release.
+- Planned: full CommonMark, fully parsed docstrings, interactive plots, production deployment documentation and an open-source release.
 
 ## Tests
 
@@ -267,6 +327,22 @@ node tests/test_search_runtime.cjs _site
 ```
 
 These tests exercise the generated theme and search scripts with a simulated DOM and storage.
+
+## Validate and rebuild safely
+
+```bash
+scriptobello --version
+scriptobello web.py --check
+scriptobello web.py --build --output public
+```
+
+`--check` executes the trusted Python code and validates the rendered pages
+without writing output. The static builder records generated-page hashes
+in a small output manifest. It removes obsolete pages only when their
+contents match the previous generated version and refuses to overwrite
+unrelated or manually edited generated pages. Choose a clean output
+directory if you have edited generated files or need to migrate an older
+output. Original source documents and unrelated files are not cleaned.
 
 ## Pre-publication check
 
@@ -288,3 +364,17 @@ Optional live-reload browser-runtime test with Node.js:
 ```bash
 python -c "from scriptobello.preview import _RELOAD_SCRIPT; print(_RELOAD_SCRIPT.replace('__REVISION__', '1'))" | node tests/test_reload_runtime.cjs
 ```
+
+See [RELEASING.md](RELEASING.md) for the manual release gate.
+
+Optional real-browser integration check:
+
+```bash
+pip install playwright
+python -m playwright install chromium
+python scripts/check_browser.py
+```
+
+This checks theme switching and persistence, responsive layout, search and
+live reload in Chromium. It is an optional development dependency, not a
+runtime requirement.
