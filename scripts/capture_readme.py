@@ -29,7 +29,7 @@ def capture():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        for name in ("website", "docs", "report", "advanced"):
+        for name in ("website", "docs", "report", "advanced", "charts"):
             subprocess.run(
                 [sys.executable, "-m", "scriptobello",
                  str(ROOT / "examples" / f"readme_{name}.py"),
@@ -105,12 +105,20 @@ def capture():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert_no_horizontal_overflow(page)
                 expect(page.locator(".execution-cell .text-output pre").first).to_have_text("Mean score: 91.0")
+                shot("/charts/", "A report from one file", "charts.png", 820, full_page=True)
+                expect(page.locator("figure.chart")).to_have_count(3)
+                expect(page.get_by_role("img", name="Monthly sales")).to_be_visible()
+                expect(page.locator(".execution-cell .text-output pre")).to_have_text("Total sales: 107")
+                page.locator(".chart-data summary").first.click()
+                expect(page.get_by_role("cell", name="18", exact=True)).to_be_visible()
+                page.set_viewport_size({"width": 390, "height": 844})
+                assert_no_horizontal_overflow(page)
                 browser.close()
         finally:
             server.shutdown()
             server.server_close()
             thread.join()
-    print(f"Captured eight real browser screenshots in {OUTPUT}")
+    print(f"Captured nine real browser screenshots in {OUTPUT}")
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ from .highlight import highlight_code
 from .snippets import code_file
 from .theme import theme_css
 from .execution import OUTPUT_LIMIT, OUTPUTS_KEY
+from .charts import chart
 
 
 CSS = """
@@ -122,6 +123,24 @@ h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
 .footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1.25rem;list-style:none;padding:0;margin:.25rem 0 0}.footer-links li{min-width:0}.footer-copyright{font-weight:550}.legal-notice{margin:0;overflow-wrap:anywhere}
 @media(max-width:850px){.layout.has-toc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;grid-row:1;border:1px solid var(--line);padding:.8rem 1rem;border-radius:.5rem}}
 @media(max-width:600px){.layout{margin:1.5rem auto;padding:0 1rem 2rem;gap:1.5rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}.hero{padding:1.5rem}.nav-tools{order:1;flex:1 1 100%;margin-left:0}.nav-links{order:2;flex:1 1 100%;border-top:1px solid var(--line);padding-top:.6rem;gap:.4rem .8rem}.search-panel{right:0;left:0;width:min(23rem,85vw)}}
+.actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:1.2rem 0}.actions p{margin:0}.actions .button{display:flex;align-items:center;justify-content:center}
+.layout.has-sidebar{max-width:88rem;grid-template-columns:minmax(0,12.5rem) minmax(0,1fr);gap:2rem}
+.layout.has-sidebar.has-toc{grid-template-columns:minmax(0,12.5rem) minmax(0,1fr) minmax(0,12.5rem)}
+.side-nav{align-self:start;position:sticky;top:1.5rem;margin:0;padding:.65rem;width:100%;display:flex;flex-direction:column;align-items:stretch;gap:.25rem;background:var(--surface);border:1px solid var(--line);border-radius:.7rem;max-height:calc(100vh - 3rem);overflow:auto;font-size:.9rem}
+.side-nav a{color:var(--muted);padding:.55rem .65rem;border-radius:.4rem;overflow-wrap:anywhere}
+.side-nav a[aria-current]{background:var(--hero);color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.side-nav a:hover{text-decoration:none;background:var(--hero);color:var(--ink)}
+.chart{margin:1.5rem 0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:.85rem;overflow:hidden}
+.chart-title{font-size:1.1rem;font-weight:700;color:var(--ink);padding:.85rem 1rem 0}
+.chart-viewport{overflow-x:auto;padding:.45rem .7rem}.chart svg{display:block;width:100%;height:auto;min-width:400px;max-width:48rem;margin:auto}
+.chart svg text{font:13px system-ui,sans-serif;fill:var(--muted)}.chart svg .chart-value{fill:var(--ink);font-weight:650;font-size:12px}.chart svg .chart-total{fill:var(--ink);font-weight:750;font-size:25px}
+.chart svg .chart-grid{stroke:var(--line);stroke-width:1}.chart svg .chart-axis{stroke:var(--muted);stroke-width:1}.chart svg .chart-bar,.chart svg .chart-point{fill:var(--accent)}.chart svg .chart-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart svg .chart-point{stroke:var(--surface);stroke-width:2}
+.chart-data{border-top:1px solid var(--line);padding:.6rem 1rem;font-size:.9rem}.chart-data summary{cursor:pointer;color:var(--accent);font-weight:600}.chart-data table{margin:.5rem 0}
+.chart-legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.4rem 1rem .9rem;list-style:none;margin:0;color:var(--muted);font-size:.85rem}.chart-legend li{display:flex;align-items:center;gap:.4rem}.chart-swatch{display:inline-block;width:.8rem;height:.8rem;border-radius:.25rem;flex:none}
+@media(max-width:1200px){.has-sidebar .columns,.has-sidebar .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.layout.has-sidebar,.layout.has-sidebar.has-toc{grid-template-columns:minmax(0,1fr);gap:1.5rem}.side-nav{position:static;max-height:none;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:.25rem;padding:.4rem}.side-nav a{white-space:nowrap;flex:none}.layout.has-sidebar .toc{grid-row:auto;position:static}.layout.has-sidebar main{grid-row:2}}
+@media(max-width:560px){.has-sidebar .columns,.has-sidebar .gallery{grid-template-columns:minmax(0,1fr)}.actions .button{min-height:44px}}
+@media print{.layout.has-sidebar,.layout.has-sidebar.has-toc{display:block}.side-nav{display:none!important}.chart{break-inside:avoid}.chart svg{min-width:0}}
 """
 
 THEME_INIT = """
@@ -319,6 +338,14 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 heading = inline(title.strip(), nav) if title.strip() else escape(nav.tr(kind.title()))
                 body = "".join(render_block(child) for child in block.children)
                 return f'<aside class="callout admonition" data-kind="{kind}"><strong>{heading}</strong><div class="admonition-body">{body}</div></aside>'
+            if block.kind == "chart":
+                parts = [part.strip() for part in block.value.split("|", 4)]
+                if len(parts) != 5 or not all(parts):
+                    raise ValueError("Chart syntax: @chart bar|line|scatter|donut | records | x column | y column | Title")
+                kind, name, x, y, title = parts
+                return chart(kind, lookup(name), x, y, title, nav)
+            if block.kind == "actions":
+                return '<div class="actions">' + "".join(render_block(child) for child in block.children) + "</div>"
             if block.kind == "progress":
                 parts = [part.strip() for part in block.value.split("|", 2)]
                 if len(parts) != 3 or not all(parts):
@@ -467,6 +494,9 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
         links.append(f'<a href="{escape(page_url(page.path, target.path), quote=True)}"{current}>{escape(target.title)}</a>')
     toc = nav.toc()
     layout = "layout has-toc" if toc else "layout"
+    sidebar = doc.navigation_style == "sidebar"
+    if sidebar:
+        layout += " has-sidebar"
     head_metadata = metadata(doc, page)
     brand_icon, favicon = "", ""
     if doc.logo:
@@ -484,11 +514,15 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     if not interactive:
         head_script = '''<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'">'''
     runtime_attr = ' data-runtime="static"' if not interactive else ""
+    top_links = "" if sidebar else f'<div class="nav-links">{"".join(links)}</div>'
+    side_links = (f'<nav class="side-nav" aria-label="{tr("Main navigation")}">'
+                  f'{"".join(links)}</nav>') if sidebar else ""
+    header_label = tr("Site header" if sidebar else "Main navigation")
     return f"""<!doctype html>
 <html lang="{escape(doc.language, quote=True)}" data-theme="{doc.theme}" data-theme-key="{escape(doc.title, quote=True)}"{runtime_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}{favicon}{head_script}<style>{theme_css(doc.color)}{CSS}</style></head>
-<body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a><div class="nav-links">{''.join(links)}</div>{nav_tools}</nav></header>
-<div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{footer}</footer>
+<body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{header_label}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a>{top_links}{nav_tools}</nav></header>
+<div class="{layout}">{side_links}<main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{footer}</footer>
 {runtime_scripts}</body></html>"""
 
 

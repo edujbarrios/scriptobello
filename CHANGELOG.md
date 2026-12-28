@@ -1,5 +1,12 @@
 # Changelog
 
+## Native charts and documentation navigation (unreleased)
+
+- Render bar, line, scatter and donut charts from Python records without optional plotting packages, using adaptive theme colors and expandable exact-value tables.
+- Add an optional documentation sidebar with responsive navigation and grouped primary/secondary actions.
+- Publish a live chart gallery with the exact code and data for every graph.
+- Streamline the README around the one-file workflow, executable reports and package documentation.
+
 ## Executable documents and refined UI (unreleased)
 
 - Add uniquely named build-time Python cells with syntax highlighting, bounded captured stdout, clear failure behavior and explicit non-executing API fallback.
