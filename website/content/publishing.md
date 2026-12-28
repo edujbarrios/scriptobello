@@ -39,6 +39,10 @@ For Vercel, use the Other framework preset, point the build command at your Scri
 
 The maintained official documentation project is in [website/](https://github.com/edujbarrios/scriptobello/tree/main/website). The [approved development preview](https://scriptobello.vercel.app) installs the repository checkout in editable mode and automatically rebuilds from main. [Download the standalone source](/scriptobello_web.py). The hosting build rejects stale documentation and audits generated links. The final documentation will install an explicitly pinned package from PyPI, after the first public release and legal review are approved.
 
+## Inspect a document
+
+Use `scriptobello web.py --inspect` to print JSON metadata, including page routes, navigation visibility, width, component counts and planned output assets. Python code is never executed for this operation. From Python, call `scriptobello.inspect_document("web.py")`. This is a structural inspection; use `--check-links` to execute and audit a trusted document's generated output.
+
 ## Project limitations and support
 
 ScriptoBello is for static publishing. The package, tests, browser checks and build tools use Python; no separate Node/npm installation is required. Its Markdown subset is deliberately limited and plots are static images. Built-in interface labels currently support English and Spanish. The generated API reference documents supported public objects and directly declared class members.

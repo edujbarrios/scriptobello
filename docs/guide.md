@@ -514,3 +514,15 @@ These macros write explicitly opted-in data into the root of the static site and
 Use `@file-tree paths | Package structure` with a Python list of relative path strings; trailing slashes identify directories. It does not read the filesystem. Use `@endpoint GET | /v1/projects/{id} | Retrieve a project` followed by Markdown or nested components and `@end` for inert HTTP documentation. The heading has an automatically generated section anchor. Add `@shortcut Ctrl+K | Search` for keyboard controls. See the [live example](https://scriptobello.vercel.app/authoring/#technical-documentation-components).
 
 Use `@width wide` after a page directive to expand the main content area for dashboards and tables. The default `@width normal` preserves previous layouts. All these components work with `@runtime static`.
+
+
+## Responsive UI compositions
+
+Use `@grid compact`, `@grid balanced` (default), or `@grid spacious` with direct child components to let cards wrap according to the available content width, not just the viewport.
+
+Use `@link-card Title | URL | Optional description` for a fully clickable navigational card. Use `@profile Name | Optional role | Optional image` and `@end` for a profile with a nested body; images use the ordinary image safety rules and initials are the default. Use `@timeline Title` with nested `@event Date | Title` blocks for ordered milestones. Use `@faq Title` with nested `@question Question | open` (the `open` field is optional), answer content and `@end` for native disclosures. Every container must be closed.
+
+See the [live UI gallery](https://scriptobello.vercel.app/authoring/#responsive-ui-components) or run `scriptobello examples/ui_components.py --check-links`. These components work in both runtimes without requiring browser scripts.
+
+
+Use `scriptobello web.py --inspect` or `scriptobello.inspect_document("web.py")` to inspect JSON-serializable structural metadata without executing the document. The report includes pages, planned publication assets and counts of parsed block kinds, not evaluated variable values or generated HTML.

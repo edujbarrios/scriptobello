@@ -23,6 +23,7 @@ from .theme import theme_css
 from .execution import OUTPUT_LIMIT, OUTPUTS_KEY
 from .charts import chart, series_chart
 from .technical import file_tree, endpoint, shortcut
+from .components import link_card, profile, timeline_event, question
 
 
 CSS = """
@@ -141,6 +142,14 @@ h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
 .page-pagination a[rel=next]{grid-column:2;text-align:right}
 .data-download{margin:.25rem .4rem .25rem 0;max-width:100%;overflow-wrap:anywhere}
 .download-format{font-size:.7rem;font-weight:700;color:var(--muted);margin-left:.5rem}
+.auto-grid{--grid-min:17rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--grid-min)),1fr));gap:1rem;margin:1.35rem 0;align-items:stretch}
+.auto-grid[data-size=compact]{--grid-min:13rem}.auto-grid[data-size=spacious]{--grid-min:23rem}.auto-grid>*{min-width:0;margin:0}
+.link-card{display:flex;flex-direction:column;gap:.55rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:.8rem;padding:1.2rem;min-width:0;overflow-wrap:anywhere;box-shadow:0 2px 6px #0000000a}
+.link-card-header{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;font-size:1.08rem}.link-card-arrow{color:var(--accent);font-size:1.3rem;flex:none}.link-card-description{color:var(--muted);font-size:.92rem;font-weight:400}.link-card:hover,.link-card:focus-visible{border-color:var(--accent);background:var(--hero);text-decoration:none}.link-card:hover strong,.link-card:focus-visible strong{color:var(--accent)}
+.profile{background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:1.25rem;min-width:0;margin:1.3rem 0;box-shadow:0 2px 6px #0000000a}.profile-header{display:flex;align-items:center;gap:1rem}.profile-identity{flex:1;min-width:0;overflow-wrap:anywhere}.profile-identity h3{margin:0;color:var(--ink);font-size:1.22rem}.profile-role{margin:.25rem 0 0;color:var(--muted);font-size:.9rem}.profile-avatar{width:5rem;height:5rem;flex:none;object-fit:cover;border:1px solid var(--line);border-radius:50%}.profile-initials{display:grid;place-items:center;background:var(--hero);border-color:var(--accent);color:var(--accent);font-size:1.65rem;font-weight:750}.profile-body{margin-top:1rem}.profile-body>:first-child{margin-top:0}.profile-body>:last-child{margin-bottom:0}.auto-grid>.profile{margin:0}
+.timeline,.faq{margin:1.75rem 0;min-width:0}.timeline-list{list-style:none;padding:0 0 0 1.15rem;margin:1.25rem 0;border-left:2px solid var(--line)}.timeline-event{position:relative;padding-left:.6rem;margin:0 0 1.35rem;display:grid;grid-template-columns:minmax(0,8rem) minmax(0,1fr);gap:.9rem;align-items:start}.timeline-event:last-child{margin-bottom:0}.timeline-event::before{content:"";position:absolute;top:.55rem;left:-1.55rem;width:.65rem;height:.65rem;border:2px solid var(--accent);background:var(--bg);border-radius:50%}.timeline-date{color:var(--muted);font-size:.85rem;font-weight:650;overflow-wrap:anywhere;padding-top:.12rem}.timeline-content{min-width:0;overflow-wrap:anywhere}.timeline-content h3{margin:0 0 .4rem;font-size:1.1rem}.timeline-content>:last-child{margin-bottom:0}
+.faq-list{display:grid;gap:.6rem}.faq-question{border:1px solid var(--line);background:var(--surface);border-radius:.65rem;overflow-wrap:anywhere}.faq-question summary{padding:1rem;cursor:pointer;font-weight:650;color:var(--ink);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem}.faq-question summary::-webkit-details-marker{display:none}.faq-question summary::after{content:"+";flex:none;color:var(--accent);font-size:1.35rem;line-height:1}.faq-question[open] summary::after{content:"−"}.faq-question[open] summary{color:var(--accent);border-bottom:1px solid var(--line)}.faq-question summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:.65rem}.faq-answer{padding:1rem}.faq-answer>:first-child{margin-top:0}.faq-answer>:last-child{margin-bottom:0}
+@media(max-width:600px){.timeline-event{grid-template-columns:minmax(0,1fr);gap:.15rem}.profile-avatar{width:3.75rem;height:3.75rem}.profile-header{gap:.7rem}.auto-grid{gap:.8rem}}
 .layout.is-wide{max-width:106rem}.layout.is-wide main{max-width:none}
 .file-tree,.endpoint{margin:1.2rem 0;border:1px solid var(--line);border-radius:.7rem;background:var(--surface);padding:1rem;min-width:0}
 .file-tree figcaption{font-weight:650;margin-bottom:.6rem;color:var(--ink)}.tree-branch{list-style:none;padding-left:1rem;margin:.25rem 0}.file-tree>.tree-branch{padding-left:0}
@@ -162,7 +171,7 @@ table caption{text-align:left;color:var(--ink);font-weight:650;padding:.6rem 0}
 @media(max-width:1200px){.has-sidebar .columns,.has-sidebar .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1000px){.side-nav-group{display:contents}.side-nav-heading{display:none}.layout.has-sidebar,.layout.has-sidebar.has-toc{grid-template-columns:minmax(0,1fr);gap:1.5rem}.side-nav{position:static;max-height:none;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:.25rem;padding:.4rem}.side-nav a{white-space:nowrap;flex:none}.layout.has-sidebar .toc{grid-row:auto;position:static}.layout.has-sidebar main{grid-row:2}}
 @media(max-width:560px){.has-sidebar .columns,.has-sidebar .gallery{grid-template-columns:minmax(0,1fr)}.actions .button{min-height:44px}}
-@media print{.layout.has-sidebar,.layout.has-sidebar.has-toc{display:block}.side-nav,.page-pagination{display:none!important}.chart{break-inside:avoid}.chart svg{min-width:0}}
+@media print{.layout.has-sidebar,.layout.has-sidebar.has-toc{display:block}.side-nav,.page-pagination{display:none!important}.profile,.timeline-event,.link-card{break-inside:avoid}.chart{break-inside:avoid}.chart svg{min-width:0}}
 """
 
 THEME_INIT = """
@@ -365,6 +374,27 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 heading = inline(title.strip(), nav) if title.strip() else escape(nav.tr(kind.title()))
                 body = "".join(render_block(child) for child in block.children)
                 return f'<aside class="callout admonition" data-kind="{kind}"><strong>{heading}</strong><div class="admonition-body">{body}</div></aside>'
+            if block.kind == "grid":
+                size = block.value or "balanced"
+                return f'<div class="auto-grid" data-size="{size}">' + "".join(render_block(child) for child in block.children) + "</div>"
+            if block.kind == "link-card":
+                return link_card(block.value, nav)
+            if block.kind == "profile":
+                return profile(block.value, lambda: "".join(render_block(child) for child in block.children), doc.source, nav)
+            if block.kind in {"timeline", "faq"}:
+                kind = block.kind
+                heading = inline(block.value, nav)
+                label = nav.heading(2, plain(heading), heading) if block.value else ""
+                body = "".join(render_block(child) for child in block.children)
+                if kind == "timeline":
+                    body = f'<ol class="timeline-list">{body}</ol>'
+                else:
+                    body = f'<div class="faq-list">{body}</div>'
+                return f'<section class="{kind}">{label}{body}</section>'
+            if block.kind == "event":
+                return timeline_event(block.value, lambda: "".join(render_block(child) for child in block.children), nav)
+            if block.kind == "question":
+                return question(block.value, lambda: "".join(render_block(child) for child in block.children))
             if block.kind == "file-tree":
                 name, _, caption = block.value.partition("|")
                 return file_tree(lookup(name.strip()), caption.strip(), nav)

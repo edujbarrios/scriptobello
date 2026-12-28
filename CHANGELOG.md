@@ -1,5 +1,13 @@
 # Changelog
 
+## Responsive UI composition (unreleased)
+
+- Add auto-fitting component grids, fully clickable link cards, profile cards with optional portraits, ordered timelines and native FAQs.
+- Improve the official homepage with a wider layout, clearer navigation cards and a first-page quickstart.
+- Add keyboard-accessible, theme-aware components that work without browser scripts.
+- Include a standalone UI example and live component gallery.
+- Add `inspect_document()` and `--inspect` to report document structure and output paths as JSON without running Python code.
+
 ## Technical documentation components (unreleased)
 
 - Render display-only nested project trees, HTTP endpoint reference cards and keyboard shortcut labels from Python document macros.

@@ -1,10 +1,11 @@
 """Run a trusted Python or ScriptoBello DSL document."""
 import argparse
+import json
 from pathlib import Path
 import runpy
 import sys
 
-from . import __version__, _dispatch
+from . import __version__, _dispatch, inspect_document
 from .source import check_source, read_document
 from .starter import create_starter
 from .preview import preview
@@ -19,6 +20,7 @@ def main():
                         help="Auto-detect .py format, or force native Python or direct macros")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--init", action="store_true", help="Create a starter .py document without overwriting files")
+    mode.add_argument("--inspect", action="store_true", help="Report document metadata as JSON without executing Python")
     mode.add_argument("--check-source", action="store_true", help="Check source structure and Python syntax without execution")
     mode.add_argument("--archive", metavar="SITE.zip", help="Export a validated ZIP archive")
     mode.add_argument("--build", action="store_true", help="Generate static HTML")
@@ -36,7 +38,7 @@ def main():
         parser.error("--strict requires --build")
     if (args.template is not None or args.color is not None) and not args.init:
         parser.error("--template and --color require --init")
-    if args.no_reload and (args.init or args.check_source or args.check or args.check_links or args.build or args.archive):
+    if args.no_reload and (args.init or args.inspect or args.check_source or args.check or args.check_links or args.build or args.archive):
         parser.error("--no-reload is only for preview mode")
     if args.init:
         try:
@@ -48,6 +50,12 @@ def main():
         print(f"Created {path}\nPreview with: scriptobello {args.source}")
         return
     source = args.source.resolve()
+    if args.inspect:
+        try:
+            print(json.dumps(inspect_document(source, source_format=args.format), ensure_ascii=False, indent=2))
+        except (OSError, ValueError, SyntaxError) as exc:
+            parser.exit(1, f"ScriptoBello: {exc}\n")
+        return
     if args.check_source:
         try:
             document = check_source(source, args.format)
