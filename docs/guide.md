@@ -432,3 +432,16 @@ These optional site-wide directives work in direct documents and native Python c
 ```
 
 The license is a plain-text label, not a license grant. Legal links accept safe URLs; define the corresponding internal pages with `@page` or use external URLs. Contact accepts an email address or URL. Labels follow the English or Spanish interface. No legal documents or cookie consent mechanisms are generated automatically. Use `--check-links` to validate internal destinations.
+
+
+## SEO and social previews
+
+Optional site-wide macros (also supported as native Python comments):
+
+```python
+@seo-title Example project
+@seo-description Documentation and examples
+@seo-image https://example.com/preview.png
+```
+
+These generate Open Graph metadata on every page. The SEO description overrides the HTML meta description; the HTML page title remains unchanged. Images require an absolute HTTP(S) URL. No external service or dependency is required.
