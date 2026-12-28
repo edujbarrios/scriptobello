@@ -278,3 +278,16 @@ ScriptoBello is intentionally focused on static publishing. Python documents mus
 - [Release checklist](RELEASING.md)
 
 Developed by [Eduardo Barrios](https://github.com/edujbarrios). Public release and licensing are pending; no automatic PyPI publication is configured.
+
+---
+
+## Copyright and terms of use
+
+Copyright © 2026 Eduardo Barrios. All rights reserved pending publication of the final license.
+
+- Access to this private repository does not itself grant permission to redistribute, sublicense or commercially distribute the software or its documentation. Any separately granted permissions remain unaffected.
+- The software is provided as is, without warranties, to the extent permitted by applicable law. Users are responsible for reviewing and trusting any Python documents they execute.
+- Nothing in these terms limits rights that cannot be waived under applicable law.
+- The final software license will be published before public distribution and will govern use of the released package.
+
+For permissions or licensing inquiries, contact [Eduardo Barrios](https://github.com/edujbarrios).
