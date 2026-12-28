@@ -1,5 +1,9 @@
 # Changelog
 
+## Legal footer (unreleased)
+
+- Add optional site-wide copyright, rights, license, terms, privacy, cookies, legal notice and contact macros with localized footer labels and portable links.
+
 ## Advanced publishing polish (unreleased)
 
 - Add calculated metric cards (`@metric`) and accessible expandable sections (`@details`).
