@@ -274,6 +274,10 @@ scriptobello website/scriptobello_web.py
 python website/build.py
 ```
 
+**The generated official documentation — captured in Chromium:**
+
+![ScriptoBello documentation website with dark theme, navigation, search, guide cards, table of contents and legal footer](docs/images/official-home-dark.png)
+
 The first command opens the documentation locally; the second validates links and exports static pages. The API reference is generated directly from the installed package. The document includes the matching version, the full changelog and all prose; it works without the documentation fragments once generated.
 
 When maintaining the library, edit the guide fragments and changelog, then run `python website/sync_docs.py`. CI checks the generated document against the current library source, version and content, so a change cannot pass the quality gate with an outdated entry point. Learn more in the [documentation project guide](website/README.md).

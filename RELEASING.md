@@ -29,7 +29,7 @@ packaging quality checks; publication is a separate, manual decision.
 
 - Regenerate and review the README screenshots using
   `python scripts/capture_readme.py` (requires Playwright, Chromium and
-  Matplotlib). The private GitHub README uses relative image paths; once the
+  Matplotlib). Run `python scripts/check_official_site.py` to refresh the official documentation screenshot too. The private GitHub README uses relative image paths; once the
   repository is public, verify the PyPI description with public absolute
   image and documentation URLs before uploading.
 - Decide and add an open-source license with the repository owner's approval.
