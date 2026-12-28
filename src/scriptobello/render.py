@@ -23,7 +23,8 @@ from .theme import theme_css
 from .execution import OUTPUT_LIMIT, OUTPUTS_KEY
 from .charts import chart, series_chart
 from .technical import file_tree, endpoint, shortcut
-from .components import link_card, profile, timeline_event, question
+from .components import link_card, profile, timeline_event, question, property_row
+from .diff import code_diff
 
 
 CSS = """
@@ -142,6 +143,21 @@ h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
 .page-pagination a[rel=next]{grid-column:2;text-align:right}
 .data-download{margin:.25rem .4rem .25rem 0;max-width:100%;overflow-wrap:anywhere}
 .download-format{font-size:.7rem;font-weight:700;color:var(--muted);margin-left:.5rem}
+/* Flexible side-by-side panels, semantic properties and generated code diffs. */
+.split-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.4rem 0;align-items:start}
+.split-layout[data-ratio=left]{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.split-layout[data-ratio=right]{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.split-pane{min-width:0;border:1px solid var(--line);border-radius:.8rem;background:var(--surface);padding:1.2rem;overflow-wrap:anywhere}
+.split-pane>:first-child{margin-top:0}.split-pane>:last-child{margin-bottom:0}.split-pane h3{font-size:1.15rem}
+.properties{margin:1.4rem 0}.property-list{border:1px solid var(--line);border-radius:.8rem;background:var(--surface);overflow:hidden;margin:0}
+.property-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1rem;padding:.8rem 1rem;align-items:baseline}
+.property-row+.property-row{border-top:1px solid var(--line)}.property-row dt{font-weight:650;color:var(--muted);overflow-wrap:anywhere}.property-row dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.code-diff{min-width:0;margin:1.4rem 0;border:1px solid var(--line);border-radius:.8rem;overflow:hidden;background:var(--surface)}
+.diff-caption{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;padding:.8rem 1rem;border-bottom:1px solid var(--line);font-size:.9rem;font-weight:650}.diff-stats{display:flex;gap:.4rem;font-variant-numeric:tabular-nums}
+.diff-stat{padding:.12rem .5rem;border-radius:.35rem;border:1px solid var(--line)}.diff-code{padding:.55rem 0;margin:0;border-radius:0;font: .85rem/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.diff-line{display:block;padding:0 1rem;min-height:1.65em;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}.diff-line[data-kind=hunk],.diff-line[data-kind=note]{color:var(--muted)}.diff-line[data-kind=note]{font-style:italic}
+.diff-line[data-kind=added],.diff-add{background:color-mix(in srgb,#22c55e 15%,var(--surface));color:var(--ink)}.diff-line[data-kind=removed],.diff-remove{background:color-mix(in srgb,#ef4444 15%,var(--surface));color:var(--ink)}.diff-line[data-kind=added]{border-left:3px solid #22c55e;padding-left:calc(1rem - 3px)}.diff-line[data-kind=removed]{border-left:3px solid #ef4444;padding-left:calc(1rem - 3px)}.diff-empty{padding:.7rem 1rem;margin:0;color:var(--muted)}
+@media(max-width:850px){.split-layout,.split-layout[data-ratio=left],.split-layout[data-ratio=right]{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.property-row{grid-template-columns:minmax(0,1fr);gap:.2rem}.split-pane{padding:1rem}}
+@media print{.code-diff,.property-row,.split-pane{break-inside:avoid}.split-layout{display:block}.split-pane+.split-pane{margin-top:1rem}}
 .auto-grid{--grid-min:17rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--grid-min)),1fr));gap:1rem;margin:1.35rem 0;align-items:stretch}
 .auto-grid[data-size=compact]{--grid-min:13rem}.auto-grid[data-size=spacious]{--grid-min:23rem}.auto-grid>*{min-width:0;margin:0}
 .link-card{display:flex;flex-direction:column;gap:.55rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:.8rem;padding:1.2rem;min-width:0;overflow-wrap:anywhere;box-shadow:0 2px 6px #0000000a}
@@ -374,6 +390,24 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 heading = inline(title.strip(), nav) if title.strip() else escape(nav.tr(kind.title()))
                 body = "".join(render_block(child) for child in block.children)
                 return f'<aside class="callout admonition" data-kind="{kind}"><strong>{heading}</strong><div class="admonition-body">{body}</div></aside>'
+            if block.kind == "diff":
+                parts = [part.strip() for part in block.value.split("|", 2)]
+                if len(parts) < 2 or not all(parts[:2]):
+                    raise ValueError("Diff syntax: @diff before | after | Title (optional)")
+                return code_diff(lookup(parts[0]), lookup(parts[1]), parts[2] if len(parts) == 3 else "", nav)
+            if block.kind == "split":
+                ratio = block.value or "equal"
+                return f'<div class="split-layout" data-ratio="{ratio}">' + "".join(render_block(child) for child in block.children) + "</div>"
+            if block.kind == "pane":
+                title = inline(block.value, nav)
+                heading = nav.heading(3, plain(title), title) if block.value else ""
+                body = "".join(render_block(child) for child in block.children)
+                return f'<div class="split-pane">{heading}{body}</div>'
+            if block.kind == "properties":
+                title = inline(block.value, nav)
+                heading = nav.heading(2, plain(title), title) if block.value else ""
+                rows = "".join(property_row(child.value, nav) for child in block.children)
+                return f'<section class="properties">{heading}<dl class="property-list">{rows}</dl></section>'
             if block.kind == "grid":
                 size = block.value or "balanced"
                 return f'<div class="auto-grid" data-size="{size}">' + "".join(render_block(child) for child in block.children) + "</div>"

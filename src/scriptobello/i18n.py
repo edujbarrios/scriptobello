@@ -2,6 +2,11 @@
 
 _ES = {
     "Home": "Inicio",
+    "Code changes": "Cambios en el código",
+    "Added lines": "Líneas añadidas",
+    "Removed lines": "Líneas eliminadas",
+    "No changes": "Sin cambios",
+    "No newline at end of file": "Sin salto de línea al final del archivo",
     "Folder": "Carpeta",
     "File": "Archivo",
     "Built with ScriptoBello": "Creado con ScriptoBello",

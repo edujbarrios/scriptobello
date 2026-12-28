@@ -185,6 +185,64 @@ An example request body:
 @badge success | 201 Created
 @end
 
+@section Split layouts, properties and code diffs
+
+Explain a code example beside its output or description, document configuration in a semantic property list, and show changes between Python strings. All three components work without browser scripts.
+
+```python
+@split left
+@pane Example
+@code python | config.py
+timeout = 30
+retries = 3
+@end
+@end
+@pane What changed?
+Increase the timeout to support slower connections. Add retries for temporary failures.
+@end
+@end
+
+@properties Configuration
+@property **Timeout** | `30` seconds
+@property **Retries** | `3` attempts
+@property Reference | [Configuration notes](#configuration)
+@end
+
+@python
+old_config = "timeout = 10\n"
+new_config = "timeout = 30\nretries = 3\n"
+@end
+
+@diff old_config | new_config | Configuration update
+```
+
+@split left
+@pane Example
+@code python | config.py
+timeout = 30
+retries = 3
+@end
+@end
+@pane What changed?
+Increase the timeout to support slower connections. Add retries for temporary failures.
+@end
+@end
+
+@properties Configuration
+@property **Timeout** | `30` seconds
+@property **Retries** | `3` attempts
+@property Reference | [Configuration notes](#configuration)
+@end
+
+@python
+old_config = "timeout = 10\n"
+new_config = "timeout = 30\nretries = 3\n"
+@end
+
+@diff old_config | new_config | Configuration update
+
+@button Complete technical guide example | https://github.com/edujbarrios/scriptobello/blob/main/examples/technical_guide.py | secondary
+
 @section Responsive UI components
 
 Combine flexible grids, full-card links, profiles, timelines and FAQ sections. The examples below work with the interactive or static runtime.
