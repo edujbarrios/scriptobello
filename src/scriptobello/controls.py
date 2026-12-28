@@ -6,12 +6,13 @@ from .i18n import translate
 from .highlight import language_label
 
 
-def code_block(source_html: str, language: str, locale: str) -> str:
+def code_block(source_html: str, language: str, locale: str, filename: str = "") -> str:
     tr = lambda message: escape(translate(locale, message), quote=True)
     attr = f' class="language-{escape(language, quote=True)}"' if language else ""
+    file_label = f' <span class="code-filename">{escape(filename)}</span>' if filename else ""
     return (
         '<div class="code-block"><div class="code-toolbar">'
-        f'<span class="code-language">{tr(language_label(language))}</span>'
+        f'<div class="code-title"><span class="code-language">{tr(language_label(language))}</span>{file_label}</div>'
         f'<button type="button" class="copy-code" data-copied="{tr("Copied!")}" '
         f'data-manual="{tr("Code selected. Use your keyboard to copy.")}" hidden>'
         f'{tr("Copy code")}</button></div>'
@@ -54,5 +55,68 @@ COPY_JS = """
         });
         button.hidden = false;
     }
+})();
+"""
+
+
+# Tab content remains visible and readable if JavaScript is unavailable.
+TABS_JS = """
+(() => {
+    const groups = [];
+    for (const group of document.querySelectorAll(".tabs")) {
+        const list = group.querySelector(":scope > .tab-list");
+        const tabs = Array.from(list.children);
+        const panels = Array.from(group.querySelectorAll(":scope > .tab-panel"));
+        if (!tabs.length || tabs.length !== panels.length) continue;
+        function select(index, focus = false) {
+            tabs.forEach((tab, i) => {
+                const active = i === index;
+                tab.setAttribute("aria-selected", String(active));
+                tab.tabIndex = active ? 0 : -1;
+                panels[i].hidden = !active;
+            });
+            if (focus) tabs[index].focus();
+        }
+        list.setAttribute("role", "tablist");
+        tabs.forEach((tab, i) => {
+            tab.setAttribute("role", "tab");
+            panels[i].setAttribute("role", "tabpanel");
+            panels[i].setAttribute("aria-labelledby", tab.id);
+            panels[i].tabIndex = 0;
+            panels[i].querySelector(":scope > .tab-title").hidden = true;
+            tab.addEventListener("click", () => select(i));
+            tab.addEventListener("keydown", event => {
+                let index;
+                if (event.key === "ArrowRight") index = (i + 1) % tabs.length;
+                else if (event.key === "ArrowLeft") index = (i + tabs.length - 1) % tabs.length;
+                else if (event.key === "Home") index = 0;
+                else if (event.key === "End") index = tabs.length - 1;
+                else return;
+                event.preventDefault();
+                select(index, true);
+            });
+        });
+        select(0);
+        list.hidden = false;
+        group.classList.add("tabs-enhanced");
+        groups.push({panels, select});
+    }
+    function revealAnchor() {
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+        const target = id && document.getElementById(id);
+        if (!target) return;
+        let revealed = false;
+        for (const {panels, select} of groups) {
+            const index = panels.findIndex(panel => panel.contains(target));
+            if (index >= 0 && panels[index].hidden) {
+                select(index);
+                revealed = true;
+            }
+        }
+        if (revealed) target.scrollIntoView();
+    }
+    window.addEventListener("hashchange", revealAnchor);
+    revealAnchor();
 })();
 """

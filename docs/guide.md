@@ -235,6 +235,16 @@ To publish the document itself, opt in with `@download-source filename.py` and l
 
 The first page must use `/`. Page routes are case-insensitively unique and may not use Windows-reserved path names, so exports work across platforms. Module, table and metric names refer to variables in the document namespace; arbitrary expressions are not evaluated.
 
+### More publication components
+
+- `@logo scriptobello` embeds the bundled logo and favicon; specify a document-relative image or explicit HTTP(S) URL to use your own.
+- `@tabs Label` with `@tab Title` children creates keyboard-friendly tabs. Close each child and the parent with `@end`. Content remains visible without JavaScript, and deep links reveal their panels.
+- `@steps Label` with `@step Title` children creates a numbered list of instructions.
+- `@progress value | maximum | Label` uses Python numeric variables or literal numbers, with finite values from zero to a positive maximum.
+- `@code-file path.py | python | 2:8` includes selected source lines without executing them. Language and inclusive one-based range are optional. Only regular, document-relative, non-hidden UTF-8 files of supported code/text types up to 256 KiB are permitted. Review snippets for private data.
+
+Try `scriptobello examples/components.py` or visit the [live component gallery](https://scriptobello.vercel.app/authoring/#live-component-gallery).
+
 ### Metric cards and expandable sections
 
 ```python

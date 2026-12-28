@@ -43,10 +43,11 @@ class Document:
     base_url: str | None = None
     robots: str = "index"
     download_source: str | None = None
+    logo: str | None = None
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -71,6 +72,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     base_url = None
     robots = "index"
     download_source = None
+    logo = None
     stack: list[Block] = []
     pages: list[Page] = []
     current = implicit_home = Page("Home", "/")
@@ -115,8 +117,14 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                 if name == "end":
                     if value or not stack:
                         raise ValueError("Unexpected @end")
-                    stack.pop()
-                elif name in {"columns", "gallery", "card", "details"}:
+                    closed = stack.pop()
+                    if closed.kind in {"tabs", "steps"}:
+                        child_kind = "tab" if closed.kind == "tabs" else "step"
+                        if not closed.children or any(child.kind != child_kind for child in closed.children):
+                            raise ValueError(f"@{closed.kind} must contain only @{child_kind} blocks")
+                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step"}:
+                    if name in {"tab", "step"} and (not stack or stack[-1].kind != {"tab": "tabs", "step": "steps"}[name]):
+                        raise ValueError(f"@{name} must be a direct child of its parent layout")
                     if len(stack) >= 8:
                         raise ValueError("Layout nesting is limited to eight levels")
                     if name in {"columns", "gallery"} and value not in {"2", "3", "4"}:
@@ -124,7 +132,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source"} | _LEGAL) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo"} | _LEGAL) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -141,6 +149,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     if download_source is not None:
                         raise ValueError("Duplicate @download-source")
                     download_source = value
+                elif name == "logo":
+                    if logo is not None:
+                        raise ValueError("Duplicate @logo")
+                    logo = value
                 elif name == "base-url":
                     base_url = normalize_base_url(value)
                 elif name == "robots":
@@ -207,7 +219,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
         implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source)
+    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source, logo)
 
 
 def parse(path: Path) -> Document:
@@ -301,17 +313,24 @@ def check_source(path: Path, source_format: str = "auto") -> Document:
     """Check document structure and compile Python without executing it."""
     from .includes import markdown_include
     from .markup import markdown
+    from .media import logo_source
+    from .snippets import code_file
 
     document, program = read_document(path, source_format)
     if program is None:
         with tokenize.open(path) as source:
             program = source.read()
     compile(program, str(path), "exec")
+    if document.logo:
+        logo_source(document.logo, document.source)
 
     def validate(block):
-        if block.kind == "include":
+        if block.kind in {"include", "code-file"}:
             try:
-                markdown(markdown_include(block.value, document.source))
+                if block.kind == "include":
+                    markdown(markdown_include(block.value, document.source))
+                else:
+                    code_file(block.value, document.source)
             except ValueError as exc:
                 raise ValueError(f"{path}:{block.line}: {exc}") from exc
         for child in block.children:

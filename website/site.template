@@ -10,6 +10,7 @@ if scriptobello.__version__ != expected_version:
 
 @title ScriptoBello
 @color #40E0D0
+@logo scriptobello
 @description Official ScriptoBello documentation: create websites, documentation and reproducible reports from Python.
 @language en
 @robots noindex
@@ -65,6 +66,42 @@ Build portable static HTML with themes, local search and accessible navigation.
 @page Authoring | /authoring/
 @hero Authoring and components
 @include content/authoring.md
+
+@section Live component gallery
+
+@tabs Installation and validation
+@tab Development
+Install from your local checkout using this command:
+
+```bash
+pip install -e .
+```
+@end
+@tab Validation
+Run the strict link validation:
+
+```bash
+scriptobello web.py --check-links
+```
+
+@section Validate your links
+This heading can be linked directly. The correct tab opens automatically.
+@end
+@end
+
+@progress 3 | 4 | Example release readiness
+
+@steps Publishing steps
+@step Write
+Create your Python document.
+@end
+@step Preview
+Review the site with the local development server.
+@end
+@step Publish
+Export and deploy the static files.
+@end
+@end
 
 @page Data and documentation | /data/
 @hero Data, charts and automated documentation

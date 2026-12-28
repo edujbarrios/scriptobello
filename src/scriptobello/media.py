@@ -1,6 +1,7 @@
 """Portable, escaped image components for a single-file site."""
 import base64
 from html import escape
+from importlib.resources import files
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -65,3 +66,14 @@ def image(value: str, document: Path | None, nav: Navigation) -> str:
     caption = f"<figcaption>{inline(parts[2], nav)}</figcaption>" if len(parts) == 3 and parts[2] else ""
     return (f'<figure class="image"><img src="{escape(url, quote=True)}" '
             f'alt="{escape(parts[1], quote=True)}" loading="lazy" decoding="async">{caption}</figure>')
+
+
+
+def logo_source(value: str, document: Path | None) -> str:
+    """Embed a local brand image or the bundled ScriptoBello mark."""
+    if value == "scriptobello":
+        data = files("scriptobello").joinpath("assets", "logo.png").read_bytes()
+        if not _has_signature(data, "image/png"):
+            raise ValueError("Bundled ScriptoBello logo is invalid")
+        return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+    return image_source(value, document)

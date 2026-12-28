@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import re
 import shutil
 from pathlib import Path
 import subprocess
@@ -39,6 +40,10 @@ def main():
             expect(page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
             assert page.locator("html").evaluate("el => getComputedStyle(el).getPropertyValue('--seed').trim()") == "#40E0D0"
+            expect(page.locator(".brand-logo")).to_be_visible()
+            assert page.locator(".brand-logo").evaluate("el => el.complete && el.naturalWidth > 0")
+            expect(page.locator('link[rel="icon"]')).to_have_attribute("href", re.compile("^data:image/png;base64,"))
+            expect(page.get_by_role("link", name="Download this document")).to_have_attribute("download", "")
             source = page.request.get(base + "scriptobello_web.py")
             assert source.ok and source.body() == (WEBSITE / "scriptobello_web.py").read_bytes()
             page.screenshot(path=str(CAPTURES / "official-home-dark.png"), full_page=True, animations="disabled")
@@ -56,6 +61,28 @@ def main():
             expect(footer.get_by_role("link", name="Terms and conditions")).to_have_attribute("aria-current", "page")
             expect(page.locator(".footer-copyright")).to_contain_text("Eduardo Barrios")
             page.screenshot(path=str(CAPTURES / "official-terms.png"), full_page=True, animations="disabled")
+            page.goto(base + "authoring/#live-component-gallery")
+            development = page.get_by_role("tab", name="Development")
+            validation = page.get_by_role("tab", name="Validation")
+            expect(development).to_have_attribute("aria-selected", "true")
+            development.focus()
+            page.keyboard.press("ArrowRight")
+            expect(validation).to_be_focused()
+            expect(validation).to_have_attribute("aria-selected", "true")
+            expect(page.get_by_role("heading", name="Validate your links")).to_be_visible()
+            page.keyboard.press("Home")
+            expect(development).to_have_attribute("aria-selected", "true")
+            page.goto(base + "authoring/#validate-your-links")
+            expect(validation).to_have_attribute("aria-selected", "true")
+            expect(page.get_by_role("heading", name="Validate your links")).to_be_visible()
+            expect(page.get_by_role("progressbar", name="Example release readiness")).to_have_attribute("value", "3")
+            expect(page.locator(".steps li")).to_have_count(3)
+            fallback = browser.new_context(java_script_enabled=False)
+            fallback_page = fallback.new_page()
+            fallback_page.goto(base + "authoring/#live-component-gallery")
+            expect(fallback_page.get_by_role("heading", name="Development", exact=True)).to_be_visible()
+            expect(fallback_page.get_by_role("heading", name="Validation", exact=True)).to_be_visible()
+            fallback.close()
             assert not errors, errors
             mobile = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="light", is_mobile=True, has_touch=True)
             response = mobile.goto(base)

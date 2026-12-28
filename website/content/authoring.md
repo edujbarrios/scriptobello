@@ -128,6 +128,18 @@ It creates portable HTML from Python documents.
 - `@image path.png | Alt text | Optional caption` embeds media. Local PNG, JPEG, GIF, WebP and AVIF files up to 10 MiB must stay inside the document directory. Explicit HTTP(S) image URLs also work, but require a network connection.
 - `@end` closes the current layout or Python block.
 
+## Additional components
+
+Use these macros to add structured content, keeping authoring entirely in Python documents.
+
+- `@logo scriptobello` uses the bundled project logo in the site navigation and as the favicon. For your own brand, give a local image path (or explicit HTTP(S) image URL). The site title remains accessible; the logo is decorative.
+- `@tabs Label` contains one or more `@tab Title` blocks, each closed by `@end`; close the parent with another `@end`. Tabs support arrow keys, Home and End, and deep links to a heading open the appropriate panel. All panels remain readable if JavaScript is unavailable.
+- `@steps Label` contains `@step Title` blocks and presents a numbered, semantic ordered list.
+- `@progress value | maximum | Label` renders a native accessible progress indicator. Use finite numbers or names of Python variables; values must be between zero and the positive maximum.
+- `@code-file examples/demo.py | python | 2:8` shows lines 2–8 from a document-relative source file without executing it. Both the language and inclusive range are optional; leave the language field empty to infer it, e.g. `@code-file demo.py | | 2:8`. Supported text/code files must be UTF-8, no larger than 256 KiB, and inside the document directory. Review their contents before publishing; the chosen lines are displayed publicly.
+
+The live gallery below demonstrates tabs, steps and a progress indicator. For a standalone example, see [components.py](https://github.com/edujbarrios/scriptobello/blob/main/examples/components.py).
+
 ## Accessible controls
 
 All pages have a skip-to-content link, responsive layouts, theme switching and local search. Open search with Ctrl/Cmd+K; use arrow keys and Enter to navigate results. Search covers page titles, headings and the first 1,500 characters of text within each section.
