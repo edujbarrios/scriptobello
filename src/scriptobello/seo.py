@@ -62,17 +62,26 @@ def metadata(document, page) -> str:
 
 def publication_paths(document) -> set[str]:
     """Paths known to be exported alongside the pages."""
-    return {"sitemap.xml"} if document.base_url and document.robots != "noindex" else set()
+    paths = {"sitemap.xml"} if document.base_url and document.robots != "noindex" else set()
+    if document.download_source:
+        paths.add(document.download_source)
+    return paths
 
 
-def publication_files(document) -> dict[str, str]:
-    """Generate an XML sitemap only for an explicitly indexable deployment URL."""
-    if not publication_paths(document):
-        return {}
-    root = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    for page in document.pages:
-        item = ElementTree.SubElement(root, "url")
-        ElementTree.SubElement(item, "loc").text = canonical_url(document.base_url, page.path)
-    ElementTree.indent(root, space="  ")
-    return {"sitemap.xml": '<?xml version="1.0" encoding="UTF-8"?>\n' +
-            ElementTree.tostring(root, encoding="unicode") + "\n"}
+def publication_files(document) -> dict[str, str | bytes]:
+    """Export the optional sitemap and explicitly opted-in document source."""
+    files = {}
+    if "sitemap.xml" in publication_paths(document):
+        root = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+        for page in document.pages:
+            item = ElementTree.SubElement(root, "url")
+            ElementTree.SubElement(item, "loc").text = canonical_url(document.base_url, page.path)
+        ElementTree.indent(root, space="  ")
+        files["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n' +
+                                ElementTree.tostring(root, encoding="unicode") + "\n")
+    if document.download_source:
+        if not document.source or not document.source.is_file():
+            raise ValueError("Source download requires an existing document file")
+        # Preserve its original bytes, including any Python encoding declaration.
+        files[document.download_source] = document.source.read_bytes()
+    return files

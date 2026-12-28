@@ -21,8 +21,10 @@ CSS = """
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;color:var(--ink);background:var(--bg);font:17px/1.65 system-ui,sans-serif}
 header{border-bottom:1px solid var(--line);background:var(--surface)}
-nav{max-width:72rem;margin:auto;padding:1rem 2rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
-.brand{font-size:1.3rem;font-weight:750;margin-right:auto;color:var(--ink)}
+nav{max-width:80rem;margin:auto;padding:1rem 2rem;display:flex;align-items:center;gap:1rem 1.4rem;flex-wrap:wrap}
+.nav-links{display:flex;align-items:center;flex-wrap:wrap;flex:1 1 auto;gap:.45rem 1rem;font-size:.9rem}.nav-links a{color:var(--muted);padding:.25rem 0}.nav-links a:hover,.nav-links a[aria-current]{color:var(--accent)}.nav-links a[aria-current]{box-shadow:0 2px var(--accent)}
+.nav-tools{display:flex;align-items:center;gap:.6rem;min-width:0;margin-left:auto}.nav-tools .site-search{flex:1 1 11rem;min-width:0}.nav-tools .theme-toggle{flex:0 0 auto;white-space:nowrap}
+.brand{font-size:1.3rem;font-weight:750;color:var(--ink);overflow-wrap:anywhere;min-width:0}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a[aria-current]{font-weight:700}
 main{min-width:0;max-width:52rem;margin:0 auto;width:100%;overflow-wrap:break-word}
 .layout{max-width:78rem;margin:3rem auto;padding:0 2rem 4rem;min-height:60vh;display:grid;grid-template-columns: minmax(0,1fr);gap:3rem}
@@ -40,8 +42,8 @@ blockquote{border-left:3px solid var(--accent);margin:1rem 0;padding:.6rem 1rem;
 .callout{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);padding:1rem;border-radius:.5rem;margin:1.3rem 0}.callout p{margin:.3rem 0 0}.callout strong{color:var(--accent)}
 .plot{margin:1.5rem 0}.plot img{display:block;width:100%;height:auto;border-radius:.7rem}.plot figcaption{color:var(--muted);font-size:.9rem;margin:.6rem 0;text-align:center}
  .columns,.gallery{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:1rem;margin:1.5rem 0;align-items:stretch}
-.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:1.3rem}
-.card h3{margin-top:0;font-size:1.25rem}.card>:last-child{margin-bottom:0}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:1.3rem;display:flex;flex-direction:column}
+.card h3{margin:0 0 .45rem;font-size:1.25rem}.card>p{margin:.5rem 0}.card>:last-child{margin-bottom:0}.card>p:last-child:has(>.button){margin-top:auto;padding-top:.85rem}
 .image{margin:1.5rem 0;min-width:0}.image img{display:block;width:100%;height:auto;border-radius:.65rem}
 .image figcaption{font-size:.9rem;color:var(--muted);text-align:center;margin-top:.5rem}.gallery .image{margin:0}
 @media(max-width:850px){.columns,.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -53,13 +55,13 @@ blockquote{border-left:3px solid var(--accent);margin:1rem 0;padding:.6rem 1rem;
 .search-panel p{font-size:.82rem;color:var(--muted);margin:.2rem .25rem .5rem}.search-panel ul{list-style:none;margin:0;padding:0}
 .search-panel a{display:block;padding:.6rem;border-radius:.4rem}.search-panel a:hover,.search-panel a:focus-visible{background:var(--hero);text-decoration:none}.search-panel small{display:block;color:var(--muted);font-size:.8rem}
 h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:2.6rem}h2{font-size:1.8rem;margin-top:2rem}
-.hero{background:var(--hero);border:1px solid var(--line);border-radius:1rem;padding:2.5rem;margin:1.5rem 0}.hero h1{margin:0}
+.hero{background:var(--hero);border:1px solid var(--line);border-radius:1rem;padding:2.5rem;margin:1.5rem 0}.hero h1{margin:0;text-wrap:balance}.hero{border-top:3px solid var(--accent)}
 .button{display:inline-block;background:var(--accent);color:var(--on-accent);padding:.65rem 1rem;border-radius:.5rem;font-weight:650}
 .theme-toggle{display:inline-flex;align-items:center;gap:.45rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:.5rem;padding:.45rem .7rem;cursor:pointer;font:inherit;font-size:.85rem}
 .theme-toggle:hover{border-color:var(--accent)}a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 pre{overflow:auto;background:var(--code);padding:1rem;border-radius:.5rem}code{background:var(--code);padding:.1rem .25rem;border-radius:.2rem}
 table{width:100%;border-collapse:collapse;display:block;overflow:auto}th,td{text-align:left;padding:.6rem 1rem;border-bottom:1px solid var(--line)}th{background:var(--code)}.align-center{text-align:center}.align-right{text-align:right}.align-left{text-align:left}.task-item{list-style:none}.task-check{color:var(--accent);font-weight:700}
-.syntax-keyword,.syntax-builtin{color:var(--accent);font-weight:650}.syntax-string{color:var(--ink)}.syntax-number{color:var(--accent)}.syntax-comment{color:var(--muted);font-style:italic}
+.syntax-keyword,.syntax-builtin,.syntax-tag{color:var(--accent);font-weight:650}.syntax-string{color:var(--syntax-string)}.syntax-number{color:var(--syntax-number)}.syntax-property{color:var(--syntax-property)}.syntax-variable{color:var(--syntax-variable)}.syntax-comment{color:var(--muted);font-style:italic}
 pre code{padding:0;background:transparent}
 .skip-link{position:absolute;left:1rem;top:.5rem;z-index:20;background:var(--surface);padding:.6rem 1rem;border:1px solid var(--accent);border-radius:.5rem;transform:translateY(-200%)}
 .skip-link:focus{transform:translateY(0)}
@@ -70,14 +72,14 @@ pre code{padding:0;background:transparent}
 .details-body{padding:0 1.2rem 1rem}.details-body>:first-child{margin-top:0}.details-body>:last-child{margin-bottom:0}
 .metric{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:1.3rem;display:flex;flex-direction:column;justify-content:center;gap:.45rem;overflow-wrap:anywhere}
 .metric-label{font-size:.92rem;color:var(--muted);font-weight:650}.metric-value{font-size:clamp(1.65rem,3vw,2.4rem);line-height:1.15;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}.metric-detail{font-size:.88rem;color:var(--muted)}
-.code-block{position:relative;margin:1rem 0;min-width:0}.code-block pre{margin:0}.code-block:has(.copy-code:not([hidden])) pre{padding-top:2.85rem}
-.copy-code{position:absolute;top:.45rem;right:.45rem;max-width:calc(100% - .9rem);border:1px solid var(--line);border-radius:.4rem;background:var(--surface);color:var(--ink);font:inherit;font-size:.78rem;padding:.3rem .55rem;cursor:pointer}
-.copy-code:hover{border-color:var(--accent)}
+.code-block{margin:1rem 0;min-width:0;border:1px solid var(--line);border-radius:.7rem;overflow:hidden}.code-block pre{margin:0;border-radius:0;font-size:.88rem;line-height:1.65;white-space:pre;overflow-wrap:normal}.code-toolbar{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.45rem .8rem;background:var(--surface);border-bottom:1px solid var(--line);min-height:2.65rem}.code-language{font-size:.77rem;letter-spacing:.025em;font-weight:650;color:var(--muted);overflow-wrap:anywhere;min-width:0}
+.copy-code{flex:0 1 auto;max-width:70%;border:1px solid var(--line);border-radius:.4rem;background:var(--surface);color:var(--ink);font:inherit;font-size:.78rem;padding:.3rem .55rem;cursor:pointer}
+.copy-code:hover{border-color:var(--accent)}.button:hover{text-decoration:none;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--accent)}.markdown-table tbody tr:nth-child(even){background:var(--surface)}
 footer{border-top:1px solid var(--line);text-align:center;padding:1.25rem;color:var(--muted);font-size:.875rem}
 .footer-structured{max-width:72rem;margin:auto;display:flex;flex-direction:column;align-items:center;gap:.45rem;overflow-wrap:anywhere}
 .footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1.25rem;list-style:none;padding:0;margin:.25rem 0 0}.footer-links li{min-width:0}.footer-copyright{font-weight:550}.legal-notice{margin:0;overflow-wrap:anywhere}
 @media(max-width:850px){.layout.has-toc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none;grid-row:1;border:1px solid var(--line);padding:.8rem 1rem;border-radius:.5rem}}
-@media(max-width:600px){.layout{margin:1.5rem auto;padding:0 1rem 2rem;gap:1.5rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}.hero{padding:1.5rem}.site-search{flex:1 0 100%;order:2}.search-panel{right:0;left:0;width:100%}}
+@media(max-width:600px){.layout{margin:1.5rem auto;padding:0 1rem 2rem;gap:1.5rem}nav{padding:.75rem 1rem;gap:.8rem}h1{font-size:2rem}.hero{padding:1.5rem}.nav-tools{order:1;flex:1 1 100%;margin-left:0}.nav-links{order:2;flex:1 1 100%;border-top:1px solid var(--line);padding-top:.6rem;gap:.4rem .8rem}.search-panel{right:0;left:0;width:min(23rem,85vw)}}
 """
 
 THEME_INIT = """
@@ -296,7 +298,7 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     return f"""<!doctype html>
 <html lang="{escape(doc.language, quote=True)}" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
-<body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{escape(doc.title)}</a>{''.join(links)}{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></nav></header>
+<body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{escape(doc.title)}</a><div class="nav-links">{''.join(links)}</div><div class="nav-tools">{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div></nav></header>
 <div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{footer}</footer>
 <script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script></body></html>"""
 

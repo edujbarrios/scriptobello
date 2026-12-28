@@ -229,9 +229,9 @@ For a runnable layout example without external assets:
 scriptobello examples/landing.py
 ```
 
-Fenced Python code in rendered documents is syntax-highlighted by the
-standard-library tokenizer, with HTML escaping and a plain-text fallback
-for incomplete snippets. Fenced code blocks include a copy button when JavaScript is available. If clipboard access is blocked, the original code is selected for manual copying.
+Fenced code blocks highlight Python, JavaScript, TypeScript, Shell, JSON, HTML/XML, CSS, SQL, YAML, TOML and R (including common fence aliases such as `py`, `js`, `ts`, `sh` and `yml`). The Python tokenizer handles Python; other languages use lightweight lexical highlighting. Unsupported languages and incomplete Python snippets remain escaped text. Each code block displays its language and preserves the exact snippet text for clipboard copying. Colors are generated from the site seed with readable contrast in both modes. Raw code is never executed by the highlighter.
+
+To publish the document itself, opt in with `@download-source filename.py` and link to `/filename.py` (or use a button). The static export copies the original document bytes and rewrites links even on nested pages. No source is exported by default. Review the entire source for confidential information, credentials and private comments first: the complete document will become publicly downloadable. Use a separate output directory.
 
 The first page must use `/`. Page routes are case-insensitively unique and may not use Windows-reserved path names, so exports work across platforms. Module, table and metric names refer to variables in the document namespace; arbitrary expressions are not evaluated.
 
@@ -339,7 +339,7 @@ Try `pip install matplotlib` and
 - Self-contained static HTML per page; no runtime dependencies.
 - Direct DSL and backwards-compatible Python native mode.
 - Multipage navigation, heading anchors, automatic contents, local cross-page search.
-- Markdown subset, Python syntax highlighting, buttons, callouts, tables and optional Matplotlib charts.
+- Markdown subset, multilingual syntax highlighting, buttons, callouts, tables and optional Matplotlib charts.
 - Responsive cards, columns, galleries, metric cards, expandable sections, portable images and document metadata.
 - English/Spanish generated UI, keyboard search (Ctrl/Cmd+K, arrow keys and Enter), code copying, skip-to-content and offline link validation.
 - Automatic API references with signatures, docstrings, methods and properties.
@@ -354,15 +354,14 @@ Try `pip install matplotlib` and
 python -m unittest discover -s tests -v
 ```
 
-Optional JavaScript runtime smoke test (requires Node.js):
+Browser integration tests are written in Python with Playwright, including theme persistence, search, clipboard, accessibility and live-reload recovery. No Node.js tooling or JavaScript test files are needed.
 
 ```bash
-scriptobello examples/portfolio.py --build
-node tests/test_theme_runtime.cjs _site
-node tests/test_search_runtime.cjs _site
+python -m pip install -e ".[dev]"
+python -m playwright install chromium
+python scripts/check_browser.py
+python scripts/check_official_site.py
 ```
-
-These tests exercise the generated theme and search scripts with a simulated DOM and storage.
 
 ## Validate and rebuild safely
 
@@ -395,12 +394,6 @@ For offline testing with existing setuptools/wheel tooling, add
 a clean virtual environment, installs the wheel without dependencies, checks
 the installed version and CLI entry point, and renders the portfolio example.
 It does not publish to PyPI.
-
-Optional live-reload browser-runtime test with Node.js:
-
-```bash
-python -c "from scriptobello.preview import _RELOAD_SCRIPT; print(_RELOAD_SCRIPT.replace('__REVISION__', '1'))" | node tests/test_reload_runtime.cjs
-```
 
 See [RELEASING.md](../RELEASING.md) for the manual release gate.
 

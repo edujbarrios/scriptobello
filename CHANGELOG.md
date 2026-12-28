@@ -1,5 +1,14 @@
 # Changelog
 
+## Language-aware publishing and Python-only quality checks (unreleased)
+
+- Highlight fenced code by language in Python: Python, JavaScript, TypeScript, Shell, JSON, HTML/XML, CSS, SQL, YAML, TOML and R; preserve the original source with safe plain-text fallback.
+- Add language labels, adaptive syntax palettes, clearer code toolbars, aligned cards and responsive navigation.
+- Add opt-in source downloads with portable relative links and generated-file ownership safeguards.
+- Brand the official public preview with #40E0D0 and offer its standalone documentation source as a download.
+- Replace standalone JavaScript tests and Node setup with Python-based Chromium integration tests; validate the same strict hosting build in CI.
+- Keep the Vercel editable build isolated using managed uv; the final PyPI release remains gated.
+
 ## Authoring toolkit and public documentation preview (unreleased)
 
 - Add three scaffold templates in direct or native Python mode: website, docs and report.

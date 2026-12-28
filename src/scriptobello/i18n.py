@@ -18,6 +18,7 @@ _ES = {
     "Switch to dark mode": "Cambiar a modo oscuro",
     "Light mode": "Modo claro",
     "Dark mode": "Modo oscuro",
+    "Text": "Texto",
     "Copy code": "Copiar código",
     "Copied!": "¡Copiado!",
     "Code selected. Use your keyboard to copy.": "Código seleccionado. Usa el teclado para copiar.",

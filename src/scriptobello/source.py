@@ -42,10 +42,11 @@ class Document:
     footer_links: list[tuple[str, str]] = field(default_factory=list)
     base_url: str | None = None
     robots: str = "index"
+    download_source: str | None = None
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -69,6 +70,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     footer_links = []
     base_url = None
     robots = "index"
+    download_source = None
     stack: list[Block] = []
     pages: list[Page] = []
     current = implicit_home = Page("Home", "/")
@@ -122,7 +124,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots"} | _LEGAL) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source"} | _LEGAL) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -132,6 +134,13 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     description = value
                 elif name == "page-description":
                     current.description = value
+                elif name == "download-source":
+                    if (not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\.py", value)
+                            or re.fullmatch(r"(?i:con|prn|aux|nul|com[1-9]|lpt[1-9])", value[:-3])):
+                        raise ValueError("@download-source expects a simple, portable .py filename")
+                    if download_source is not None:
+                        raise ValueError("Duplicate @download-source")
+                    download_source = value
                 elif name == "base-url":
                     base_url = normalize_base_url(value)
                 elif name == "robots":
@@ -198,7 +207,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
         implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots)
+    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source)
 
 
 def parse(path: Path) -> Document:

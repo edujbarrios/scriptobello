@@ -4,7 +4,7 @@ import re
 
 from .fences import fence_length
 from .navigation import Navigation, plain, safe_url
-from .highlight import python_code
+from .highlight import highlight_code
 from .controls import code_block
 
 _INLINE = re.compile(r"(`[^`\n]+`|\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*|~~[^~\n]+~~)")
@@ -109,7 +109,7 @@ def markdown(value: str, nav: Navigation | None = None) -> str:
             close_list()
             if fenced:
                 source = "\n".join(code)
-                rendered = python_code(source) if language.lower() in {"python", "py"} else escape(source)
+                rendered = highlight_code(source, language)
                 output.append(code_block(rendered, language, nav.language if nav else "en"))
                 code.clear()
             else:

@@ -6,9 +6,9 @@ Build websites, documentation and reproducible reports from a single `.py` docum
 
 **Python 3.11+ · Zero required runtime dependencies · Dark-first themes · Static HTML**
 
-[Quickstart](#quickstart) · [Examples](#examples) · [Why ScriptoBello?](#why-scriptobello) · [User guide](docs/guide.md) · [Official documentation source](website/scriptobello_web.py) · [Changelog](CHANGELOG.md)
+[Quickstart](#quickstart) · [Examples](#examples) · [Why ScriptoBello?](#why-scriptobello) · [User guide](docs/guide.md) · [Live documentation](https://scriptobello.vercel.app) · [Download documentation source](https://scriptobello.vercel.app/scriptobello_web.py) · [Changelog](CHANGELOG.md)
 
-> **Release status:** 0.1.0 is the stable initial version under private development. The package has not been published to PyPI. Use the editable installation below. The official development preview is being connected to [scriptobello.vercel.app](https://scriptobello.vercel.app).
+> **Release status:** 0.1.0 is the stable initial version under private development. The package has not been published to PyPI. Use the editable installation below. The official development preview is live at [scriptobello.vercel.app](https://scriptobello.vercel.app).
 
 ## Why ScriptoBello?
 
@@ -18,7 +18,8 @@ Publishing a Python project shouldn't mean maintaining a second technology stack
 - **Python stays at the center.** Execute Python blocks, import your packages, turn Python objects into tables, and embed Matplotlib figures. Your existing Python workflow becomes your publishing workflow.
 - **Documentation that comes from your code.** Generate API references from real signatures, type annotations, structured Google/NumPy docstring fields, methods and properties, instead of duplicating them in hand-written pages.
 - **A beautiful starting point with one color.** Choose a HEX color to generate both light and dark palettes. Dark is the first-visit default; every page includes a persistent theme switch.
-- **Ready to read on any screen.** Responsive layouts, page navigation, section anchors, a table of contents, keyboard-friendly local search, copyable code and English/Spanish interface controls are built in.
+- **Ready to read on any screen.** Responsive layouts, page navigation, section anchors, a table of contents, keyboard-friendly local search, language-aware, copyable code and English/Spanish interface controls are built in.
+- **Code that reads like code.** Syntax highlighting and language labels for Python, JavaScript, TypeScript, Shell, JSON, HTML/XML, CSS, SQL, YAML, TOML and R, entirely generated in Python. Unknown languages remain safely escaped plain text.
 - **Legal navigation without extra templates.** Add copyright text, footer links and pages hidden from the main menu; organize larger documents with local Markdown fragments.
 - **Publish without a backend.** Export self-contained HTML pages with no mandatory runtime dependencies or external theme assets. Serve them from a static host, a subdirectory or a local folder.
 
@@ -293,6 +294,8 @@ The first command opens the documentation locally; the second validates links an
 
 When maintaining the library, edit the guide fragments and changelog, then run `python website/sync_docs.py`. CI checks the generated document against the current library source, version and content, so a change cannot pass the quality gate with an outdated entry point. Learn more in the [documentation project guide](website/README.md).
 
+The [live documentation](https://scriptobello.vercel.app) uses the brand cyan #40E0D0. It is automatically rebuilt from GitHub on each main-branch change. Visitors can download the exact standalone [scriptobello_web.py](https://scriptobello.vercel.app/scriptobello_web.py) source. Your own site can opt in with `@download-source filename.py` and link to it; review the entire source for confidential material before publishing.
+
 The Vercel development preview uses an editable installation of the private checkout and is marked as a draft with noindex metadata. The final site will switch to an exact PyPI pin only after publication and legal review.
 
 ## Who is it for?
@@ -306,7 +309,7 @@ The Vercel development preview uses an editable installation of the private chec
 
 ## Stability and development
 
-The initial stable version is validated on Python 3.11–3.13 across Linux, macOS and Windows. The quality checks cover Python unit tests, JavaScript runtime behavior, real-browser interactions and clean wheel installation. The package has no mandatory runtime dependencies.
+The initial stable version is validated on Python 3.11–3.13 across Linux, macOS and Windows. The quality checks cover Python unit tests, Python-based Chromium integration tests, the real Vercel hosting build and clean wheel installation. No Node.js test suite is required. The package has no mandatory runtime dependencies.
 
 ScriptoBello is intentionally focused on static publishing. Python documents must be trusted because they execute code; its Markdown support is a documented subset, inherited API members are not yet generated, and plots are static images. Built-in interface labels support English and Spanish (other languages fall back to English). Common Google/NumPy fields are structured; unfamiliar docstring formats remain escaped text. Interactive plots and expanded Markdown support are future work.
 
