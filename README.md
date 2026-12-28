@@ -1,384 +1,229 @@
 # ScriptoBello
 
-Write Python. Publish the web.
+**Write Python. Publish the web.**
 
-ScriptoBello is an experimental Python-native website and documentation generator. Write direct publication macros and prose, or write content as comments in an executable Python file. Mix in Python code and render its results on a website.
+Build websites, documentation and reproducible reports from a single `.py` document. Combine readable publishing macros, Markdown and real Python code, then generate a responsive, portable website with one command.
 
-**Status:** private stable initial version (0.1.0), pending public release. The public release and open-source license will be decided later. Not published on PyPI.
+**Python 3.11+ · Zero required runtime dependencies · Dark-first themes · Static HTML**
 
-## Development installation
+[Quickstart](#quickstart) · [Examples](#examples) · [Why ScriptoBello?](#why-scriptobello) · [User guide](docs/guide.md) · [Changelog](CHANGELOG.md)
 
-With Python 3.11 or later, from a checkout of this repository:
+> **Release status:** 0.1.0 is the stable initial version. This repository is currently private; the package has not been published to PyPI. Use the editable installation below.
+
+## Why ScriptoBello?
+
+Publishing a Python project shouldn't mean maintaining a second technology stack just to present your work. ScriptoBello brings your narrative, code, documentation and visual design into the same authoring workflow.
+
+- **One document, not a maze of files.** Use direct macros like `@hero`, `@card` and `@page` alongside ordinary text. No HTML templates, CSS configuration or JavaScript framework required.
+- **Python stays at the center.** Execute Python blocks, import your packages, turn Python objects into tables, and embed Matplotlib figures. Your existing Python workflow becomes your publishing workflow.
+- **Documentation that comes from your code.** Generate API references from real signatures, type annotations, docstrings, methods and properties, instead of duplicating them in hand-written pages.
+- **A beautiful starting point with one color.** Choose a HEX color to generate both light and dark palettes. Dark is the first-visit default; every page includes a persistent theme switch.
+- **Ready to read on any screen.** Responsive layouts, page navigation, section anchors, a table of contents and local search are built in.
+- **Publish without a backend.** Export self-contained HTML pages with no mandatory runtime dependencies or external theme assets. Serve them from a static host, a subdirectory or a local folder.
+
+ScriptoBello is inspired by literate publishing and Python documentation tools such as Quarto and Great Docs, while taking its own approach: **the primary source is a `.py` document, and presentation is part of the Python publishing workflow.**
+
+## Quickstart
+
+Install from a local checkout of this repository:
 
 ```bash
-python -m venv .venv
-# macOS / Linux
-source .venv/bin/activate
 pip install -e .
 ```
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
-
-## Quickstart: direct ScriptoBello syntax
-
-Save this as **`web.py`**, the primary ScriptoBello document extension:
+Save the following as `web.py`. This is direct ScriptoBello syntax: no strings or comment prefixes are needed for the prose and macros.
 
 ```python
 import scriptobello
 
-@title My site
+@title Studio Bello
 @color #8B5CF6
-@hero Hello, world!
+@hero Make your ideas visible
 
-Welcome to **my Python website**.
+A small studio for curious people building things with Python.
 
-@button Example | https://example.com/
+@button Explore our work | https://example.com/
 
-@section Results
-
-@python
-records = [{"Month": "January", "Sales": 120}]
+@columns 3
+@card Create
+Turn an idea into a website with simple, readable markup.
 @end
 
-@table records
+@card Document
+Share guides, examples and reference material.
+@end
+
+@card Publish
+Export self-contained HTML and host it anywhere.
+@end
+@end
+
+@footer Built with ScriptoBello
 ```
+
+Run your website:
 
 ```bash
 scriptobello web.py
-scriptobello web.py --build
-# Equivalent:
-python -m scriptobello web.py --build
 ```
 
-The primary extension is `.py` for both authoring modes. The ScriptoBello
-command automatically distinguishes direct macros from valid native Python
-syntax. A direct-macro `.py` document is interpreted by **ScriptoBello**, not
-the standard Python interpreter: invoke `scriptobello web.py` or
-`python -m scriptobello web.py`, not `python web.py`.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Edit your document and the preview refreshes automatically.
 
-Ordinary Python files with document comments still work with `python web.py`.
-Use `--format dsl` to explicitly select direct macros, or `--format python`
-for native Python. The alternative `.sbd` extension remains supported for
-compatibility with earlier documents. Standard Python linters and formatters
-may report syntax errors in direct-macro `.py` documents; select native mode
-if strict Python tooling compatibility is needed.
-Leading single-line imports and explicit `@python` / `@end` blocks execute in
-one shared Python namespace. Data directives use the final namespace after
-execution. Other lines are prose or Markdown; direct macros accept a space or a colon.
-The source is trusted executable code; never run untrusted documents.
+**The generated website — dark mode, with the single brand color above:**
 
-## Themes
+![Studio Bello website rendered in dark mode, with a purple hero, call-to-action and three responsive cards](docs/images/website-dark.png)
 
-Set just one color with `@color #8B5CF6` (or `# @color: #8B5CF6` in a native
-Python document). Hexadecimal `#RGB` and `#RRGGBB` are supported; the default
-brand color is `#6D5BD0` when omitted.
+<details>
+<summary>See the same website in light mode and on a mobile screen</summary>
 
-Both themes derive backgrounds, surfaces, text, code blocks, borders, links
-and buttons from that seed. Accent and text colors are adjusted for contrast
-in each mode. Every generated page starts dark on a first visit, regardless of
-the operating-system theme. The navbar includes a light/dark toggle. The
-visitor's explicit choice is stored locally in the browser, per site title
-and origin; it persists across pages and visits when browser storage is
-available. No server, third-party scripts or separate theme files are required.
+**Light mode:** the complete palette comes from the same HEX color. No additional theme configuration.
 
-## Alternative: native Python comments
+![The same Studio Bello site rendered in light mode](docs/images/website-light.png)
+
+**Mobile:** the same source, with cards stacked automatically.
+
+<img src="docs/images/website-mobile.png" alt="Studio Bello in a narrow mobile viewport with cards stacked vertically" width="300">
+
+</details>
+
+[Example source](examples/readme_website.py) · Run the bundled demo with `scriptobello examples/readme_website.py`.
+
+> **About the .py extension:** direct-macro documents are interpreted by ScriptoBello, not by the standard Python parser. Run them with `scriptobello web.py` or `python -m scriptobello web.py`. If you want an entirely valid Python file executable with `python web.py`, use the [native Python mode](docs/guide.md#alternative-native-python-comments).
+
+## Examples
+
+### Documentation that writes itself
+
+Build a multipage project website with an automatic API reference. This example imports the bundled [demo module](examples/demo_api.py); replace it with your own package when documenting a real project.
 
 ```python
 import scriptobello
+import demo_api
 
-# @title: My site
-# @color: #8B5CF6
-# @hero: Hello, world!
-# Welcome to **my Python website**.
-# @button: Follow me | https://www.instagram.com/
-
-# ## Results
-
-records = [{"Month": "January", "Sales": 120}]
-
-# @table: records
-
-if __name__ == "__main__":
-    scriptobello.run()
-```
-
-Save as `web.py` and run:
-
-```bash
-python web.py
-python web.py --build
-```
-
-The first command starts a local development preview at http://127.0.0.1:8000.
-The second generates a static site in `_site/`. When invoked directly through
-native Python, `scriptobello.run()` previews a single snapshot. For the live
-development workflow, invoke the ScriptoBello CLI instead.
-
-## Live development
-
-```bash
-scriptobello web.py
-scriptobello web.py --no-reload
-scriptobello web.py --build
-```
-
-By default the CLI preview reloads automatically when the open browser polls
-and detects changes in the source document, nearby Python modules or common
-local data files. Each rebuild runs the trusted document in a fresh Python
-interpreter, so code and imported module changes take effect. A failed
-rebuild keeps the last successful site visible and shows a notice; saving
-again retries. If the first build fails, the preview shows a recoverable error
-page. `--no-reload` serves only a snapshot, and `--build` never includes the
-development reload script.
-
-The watcher covers the document directory and its subdirectories and excludes
-hidden directories, virtual environments named `venv`, generated output
-`_site`, build caches and common dependency folders. Dependencies outside
-that directory are not watched. This server is only for local development;
-publish static output or use a production server for deployment.
-
-Use `python -m scriptobello web.py --build` or `python -m scriptobello web.py` if you prefer the import-only source format; this executes the document's top-level Python code, without running its `if __name__ == "__main__"` block. Importing the package alone does not start a server.
-
-Try the included multipage demo:
-
-```bash
-python examples/site.py
-python examples/site.py --build
-scriptobello examples/portfolio.py --build
-```
-
-## Initial syntax
-
-In native mode, only top-level Python comment lines become content. Place a Markdown heading marker after the Python comment marker, e.g. `# ## Heading`. In native or direct mode, blank lines separate paragraphs. Headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code and fenced code blocks are supported. Raw HTML is escaped. This is a limited Markdown subset, not yet full Markdown.
-
-| Directive | Purpose |
-| --- | --- |
-| `@title: My site` | Site title |
-| `@color: #8B5CF6` | Generate an automatic light/dark palette |
-| `@section: Heading` | Section heading |
-| `@page: Name \| /path/` | Start a new page |
-| `@hero: Title` | Hero heading |
-| `@button: Label \| https://example.com` | Link button |
-| `@table: records` | Table from a list of dictionaries or a compatible dataframe |
-| `@autodoc: module` | Reference for public functions/classes in an imported module, or a specific class/function |
-| `@autodoc-package: package` | Recursively discover and document public submodules |
-| `@callout: tip \| Helpful text` | Note, tip, information or warning block |
-| `@plot: fig \| Description` | Embed a Matplotlib-compatible figure as a PNG |
-| `@image: assets/photo.png \| Alt text \| Caption` | Embed a local or remote image |
-| `@columns: 2` / `@end` | Responsive two-, three- or four-column group |
-| `@card: Title` / `@end` | Content card, optionally within columns |
-| `@gallery: 3` / `@end` | Responsive image gallery |
-| `@description: Description` | Site description meta tag |
-| `@language: es` | HTML document language |
-| `@footer: Text` | Custom footer content |
-
-### Layout and media
-
-```python
-import scriptobello
-
-@title A personal website
-@color #8B5CF6
-@description My work and projects
-@language en
-@footer Made with ScriptoBello
-
-@hero Hello, world
-
-@columns 2
-
-@card Projects
-My recent work.
-@button See my projects | https://example.com/
-@end
-
-@card About
-I build software with Python.
-@end
-
-@end
-
-@gallery 2
-@image assets/team.png | Our team | The people behind the project
-@image assets/work.jpg | Our work
-@end
-```
-
-Every `@card`, `@columns` and `@gallery` block closes with `@end`.
-A card can contain ordinary prose, images, tables, buttons and other blocks.
-Columns and galleries adapt to narrow screens, and use the single brand color
-in both themes. Local PNG, JPEG, GIF, WebP and AVIF images (up to 10 MiB each)
-are embedded directly in HTML and must be inside the document's directory.
-Explicit HTTP(S) image URLs also work, but those images require a network
-connection when viewing. `@image` requires meaningful alternative text.
-The language macro sets the HTML language attribute; built-in interface
-labels are currently English. The description and footer are optional.
-
-For a runnable layout example without external assets:
-
-```bash
-scriptobello examples/landing.py
-```
-
-Fenced Python code in rendered documents is syntax-highlighted by the
-standard-library tokenizer, with HTML escaping and a plain-text fallback
-for incomplete snippets.
-
-The first page must use `/`. Module and table names refer to variables in the document namespace; arbitrary expressions are not evaluated.
-
-## Documentation and publishing
-
-```python
-import my_library
-
-@title My library
+@title Demo API
 @color #0D9488
 
 @page Home | /
-@hero My project
-@button API reference | /reference/
+@hero A small Python library
+Bring your project's source code and documentation together.
+@button Browse the API | /reference/
 
 @page API reference | /reference/
-@autodoc my_library
+@hero API reference
+
+Reference generated directly from a Python module.
+
+@autodoc demo_api
 ```
 
-The API renderer reads public functions and classes (using `__all__` when
-present), signatures, parameter names, kinds, annotations, defaults, return
-types and docstrings. It also documents directly declared public instance,
-class and static methods and properties. Google- and NumPy-style docstring
-section headings are recognized; detailed entries are preserved as text
-rather than fully parsed field lists. A specific imported class or function
-can be selected with `@autodoc my_library.ClassName` or
-`@autodoc my_library.function_name`. For recursive discovery, use the explicit package macro:
+**The generated API reference — signatures, docstrings, parameter tables, page navigation and a table of contents:**
 
-```python
-import my_library
+![Generated Demo API reference with a teal hero, API signature, parameter table, search bar and generated contents](docs/images/api-reference.png)
 
-@title Package reference
-@autodoc-package my_library
-```
+[Example source](examples/readme_docs.py) · [API documentation guide](docs/guide.md#documentation-and-publishing)
 
-Public submodules and subpackages are discovered and documented in one page.
-Modules beginning with an underscore are skipped; import failures are shown
-as warnings. Discovery imports modules and can execute package initialization
-code. Use it only with trusted packages, and prefer selective `@autodoc`
-for large packages or packages with side effects. Inherited class members are
-not documented yet.
+Run the bundled demo with `scriptobello examples/readme_docs.py`.
 
-Try `scriptobello examples/package_docs.py --build`.
+### Reproducible reports
 
-Pages automatically receive stable section anchors and a table of contents.
-A compact client-side search index covers page titles, headings and the first
-1,500 characters of text within each section. All generated pages include the
-index, so searching needs no server or third-party service. Known internal
-page links are relative and target `index.html`, making the exported site
-portable to a subfolder, GitHub Pages or a local directory.
-
-## Scientific graphics
-
-Matplotlib is an optional dependency for authors who want plots.
+Use actual Python data as the source for both a table and a chart. The figure is rendered and embedded in the exported HTML, so the reader does not need Matplotlib. Install it separately as an optional authoring dependency (`pip install matplotlib`).
 
 ```python
 import matplotlib.pyplot as plt
 
-@title Data report
-@color #0D9488
+@title Monthly report
+@color #D97706
+@hero A quarter of growth
+
+A reproducible report generated from Python data.
 
 @python
-fig, ax = plt.subplots()
-ax.plot([1, 2, 3], [2, 4, 8])
+months = ["January", "February", "March"]
+sales = [120, 185, 240]
+records = [{"Month": m, "Sales": s} for m, s in zip(months, sales)]
+
+fig, ax = plt.subplots(figsize=(4.5, 2.5), layout="constrained")
+bars = ax.bar(months, sales, color="#D97706")
+ax.bar_label(bars, padding=3)
+ax.set_ylim(0, 280)
+ax.set_ylabel("Sales")
+ax.spines[["top", "right"]].set_visible(False)
 @end
 
-@plot fig | Growth over time
+@columns 2
+@card Monthly totals
+@table records
+@end
+
+@card Sales trend
+@plot fig | Sales increased across the quarter.
+@end
+@end
+
+@callout note | The table and chart share the same Python data.
 ```
 
-The PNG is embedded in the generated HTML, with the supplied description
-as alternative text and a caption. Exported charts retain their original
-Matplotlib style in both web themes. No plot library is required to view them.
+**The generated report — real Python data, a Matplotlib chart and side-by-side content cards:**
 
-Try `pip install matplotlib` and
-`scriptobello examples/science.py --build` for the optional chart example.
+![Generated report with amber accents, monthly totals table, bar chart and a callout](docs/images/data-report.png)
 
-## Scope
+[Example source](examples/readme_report.py) · [Scientific graphics guide](docs/guide.md#scientific-graphics)
 
-- Self-contained static HTML per page; no runtime dependencies.
-- Direct DSL and backwards-compatible Python native mode.
-- Multipage navigation, heading anchors, automatic contents, local cross-page search.
-- Markdown subset, Python syntax highlighting, buttons, callouts, tables and optional Matplotlib charts.
-- Responsive cards, columns, galleries, portable images and document metadata.
-- Automatic API references with signatures, docstrings, methods and properties.
-- Single-seed palettes, dark-first themes and a persistent light/dark toggle.
-- Local HTTP preview with automatic reload, isolated rebuilds and recovery from source errors; not for production.
-- Run only trusted source files: Python code executes normally.
-- Planned: full CommonMark, fully parsed docstrings, interactive plots, production deployment documentation and an open-source release.
+Run the bundled demo with `scriptobello examples/readme_report.py`.
 
-## Tests
+All screenshots on this page are actual Chromium captures of the included examples, not mockups. They can be regenerated with [the screenshot script](scripts/capture_readme.py) using optional Playwright, Chromium and Matplotlib installations: `pip install playwright matplotlib`, `python -m playwright install chromium`, then `python scripts/capture_readme.py`.
 
-```bash
-python -m unittest discover -s tests -v
-```
+## From source to website
 
-Optional JavaScript runtime smoke test (requires Node.js):
+| What you write | What ScriptoBello generates |
+| --- | --- |
+| `@title`, `@hero`, Markdown | A readable, styled page |
+| `@page` | Multipage navigation, portable links and local search |
+| `@color #8B5CF6` | Automatic light and dark palettes |
+| `@columns`, `@card`, `@gallery`, `@image` | Responsive layouts and media |
+| `@button`, `@callout` | Calls to action and highlighted notes |
+| `@python` … `@end` | Real Python execution in a shared namespace |
+| `@table` | A data table from records or compatible dataframes |
+| `@plot` | An embedded Matplotlib figure |
+| `@autodoc`, `@autodoc-package` | API documentation from imported objects and packages |
 
-```bash
-scriptobello examples/portfolio.py --build
-node tests/test_theme_runtime.cjs _site
-node tests/test_search_runtime.cjs _site
-```
+The [complete user guide](docs/guide.md) explains every directive, supported Markdown, native Python mode and configuration.
 
-These tests exercise the generated theme and search scripts with a simulated DOM and storage.
-
-## Validate and rebuild safely
+## Build and publish
 
 ```bash
-scriptobello --version
+# Preview locally with automatic reload
+scriptobello web.py
+
+# Validate without writing the generated pages
 scriptobello web.py --check
+
+# Export the production-ready static files
 scriptobello web.py --build --output public
 ```
 
-`--check` executes the trusted Python code and validates the rendered pages
-without writing output. The static builder records generated-page hashes
-in a small output manifest. It removes obsolete pages only when their
-contents match the previous generated version and refuses to overwrite
-unrelated or manually edited generated pages. Choose a clean output
-directory if you have edited generated files or need to migrate an older
-output. Original source documents and unrelated files are not cleaned.
+The `public/` directory is the website. Deploy those files to your preferred static web host. The generated site does not need a running Python process; the local development preview is not a production server.
 
-## Pre-publication check
+The builder protects unrelated and manually edited files and cleans only obsolete, unchanged generated pages. See the [safe rebuilding guide](docs/guide.md#validate-and-rebuild-safely) for details.
 
-Run the complete unit and integration test suite, then verify the wheel:
+## Who is it for?
 
-```bash
-python -m unittest discover -s tests -v
-python scripts/check_release.py
-```
+| You are building… | ScriptoBello helps you… |
+| --- | --- |
+| A Python package | Publish guides and keep the API reference tied to the source |
+| A research project | Combine executable analyses, results and prose |
+| A portfolio or project page | Use clean layouts and a consistent brand palette |
+| A tutorial or learning resource | Explain Python with highlighted snippets, callouts and navigation |
 
-For offline testing with existing setuptools/wheel tooling, add
-`--no-build-isolation` to the release check. The script builds a wheel, creates
-a clean virtual environment, installs the wheel without dependencies, checks
-the installed version and CLI entry point, and renders the portfolio example.
-It does not publish to PyPI.
+## Stability and development
 
-Optional live-reload browser-runtime test with Node.js:
+The initial stable version is validated on Python 3.11–3.13 across Linux, macOS and Windows. The quality checks cover Python unit tests, JavaScript runtime behavior, real-browser interactions and clean wheel installation. The package has no mandatory runtime dependencies.
 
-```bash
-python -c "from scriptobello.preview import _RELOAD_SCRIPT; print(_RELOAD_SCRIPT.replace('__REVISION__', '1'))" | node tests/test_reload_runtime.cjs
-```
+ScriptoBello is intentionally focused on static publishing. Python documents must be trusted because they execute code; its Markdown support is a documented subset, inherited API members are not yet generated, and plots are static images. Built-in interface labels are currently English. Interactive plots, richer docstring parsing and expanded Markdown support are future work.
 
-See [RELEASING.md](RELEASING.md) for the manual release gate.
+- [Full user guide](docs/guide.md)
+- [Examples directory](examples/)
+- [Changelog](CHANGELOG.md)
+- [Release checklist](RELEASING.md)
 
-The verification pipeline builds and tests the project on Python 3.11–3.13,
-Linux, Windows and macOS, runs Chromium integration checks and validates the
-source distribution and wheel. It never publishes packages automatically.
-
-Optional real-browser integration check:
-
-```bash
-pip install playwright
-python -m playwright install chromium
-python scripts/check_browser.py
-```
-
-This checks theme switching and persistence, responsive layout, search and
-live reload in Chromium. It is an optional development dependency, not a
-runtime requirement.
+Developed by [Eduardo Barrios](https://github.com/edujbarrios). Public release and licensing are pending; no automatic PyPI publication is configured.
