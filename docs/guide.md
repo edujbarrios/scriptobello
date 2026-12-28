@@ -516,6 +516,24 @@ Use `@file-tree paths | Package structure` with a Python list of relative path s
 Use `@width wide` after a page directive to expand the main content area for dashboards and tables. The default `@width normal` preserves previous layouts. All these components work with `@runtime static`.
 
 
+## Side-by-side guides and code comparisons
+
+Use `@split equal` (default), `@split left` or `@split right` for exactly two `@pane` blocks. The named side gets 60% of the available width after the gap; panels stack on narrow viewports. Each pane can contain Markdown, code or other components. Titles are optional.
+
+`@properties Title` contains one or more `@property Name | Value` directives with inline Markdown. Close the list with `@end`. The output is a semantic definition list.
+
+```python
+@python
+before = "timeout = 10\n"
+after = "timeout = 30\nretries = 3\n"
+@end
+@diff before | after | Configuration update
+```
+
+`@diff` uses in-memory Python strings (not files), three lines of context, visible +/− markers and counts, and notes for missing final newlines. It limits each input to 500 lines and 128,000 characters and normalizes CRLF/CR to LF. For programmatic rendering, pass the values in the namespace rather than executing the source. These components work in both runtimes.
+
+See [the full example](../examples/technical_guide.py) and [live gallery](https://scriptobello.vercel.app/authoring/#split-layouts-properties-and-code-diffs).
+
 ## Responsive UI compositions
 
 Use `@grid compact`, `@grid balanced` (default), or `@grid spacious` with direct child components to let cards wrap according to the available content width, not just the viewport.

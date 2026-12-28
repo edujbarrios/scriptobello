@@ -58,3 +58,9 @@ def question(value, body):
         raise ValueError("Question syntax: @question Question | open (optional)")
     opened = " open" if len(parts) == 2 else ""
     return f'<details class="faq-question"{opened}><summary>{escape(parts[0])}</summary><div class="faq-answer">{body()}</div></details>'
+
+
+def property_row(value, nav):
+    """Render a semantic name/value pair, supporting safe inline markup."""
+    name, _, detail = value.partition("|")
+    return f'<div class="property-row"><dt>{inline(name.strip(), nav)}</dt><dd>{inline(detail.strip(), nav)}</dd></div>'

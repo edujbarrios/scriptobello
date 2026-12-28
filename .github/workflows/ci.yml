@@ -54,6 +54,7 @@ jobs:
           python -m scriptobello examples/executed_report.py --check-links
           python -m scriptobello examples/readme_charts.py --check-links
           python -m scriptobello examples/ui_components.py --check-links
+          python -m scriptobello examples/technical_guide.py --check-links
 
   hosting-build:
     runs-on: ubuntu-latest

@@ -25,6 +25,7 @@ Known internal links are rewritten to relative index.html paths for portable sta
 ## Responsive UI compositions
 
 - `@grid compact|balanced|spacious` creates an automatically wrapping grid (balanced by default). Each direct child block is a cell; close with `@end`.
+- `@split equal|left|right` arranges exactly two `@pane Title` blocks. The default is equal; left or right gives that pane 60% of the available width after the gap. Titles are optional. Close each pane and the split with `@end`; on narrower screens panels stack.
 - `@link-card Title | URL | Description` creates a full-card link with plain-text title and optional description. Internal links and explicitly exported downloads are rewritten portably.
 - `@profile Name | Role | Image` opens a profile with optional role and image path or HTTP(S) URL. The portrait uses initials when omitted. Add any body components and close with `@end`.
 - `@timeline Title` contains one or more `@event Date | Title` blocks, each closed by `@end`; close the timeline too. Dates are text and events retain author order.
@@ -34,11 +35,13 @@ See the [live responsive UI component gallery](#responsive-ui-components).
 
 ## Technical documentation
 
+- `@properties Heading` contains one or more `@property Name | Value` lines. Both fields support inline Markdown; the optional heading becomes a section anchor. Close the list with `@end`.
+- `@diff before | after | Title` compares two Python string variables and renders a unified diff with context, addition/removal counts, and final-newline changes. The title is optional; the component reads no files and executes neither string. Each input is limited to 500 lines and 128,000 characters, and CRLF/CR line endings are normalized.
 - `@file-tree paths | Caption` renders a nested tree from a Python list of relative path strings. End a directory path with `/`. Paths are display-only: no file is read. Folders sort before files; up to 150 paths and eight levels are accepted.
 - `@endpoint GET | /v1/projects/{id} | Summary` opens an HTTP reference entry. Add explanatory Markdown, tables, code or other components, then close with `@end`. The heading gets a linkable anchor. This is documentation, not a live API request.
 - `@shortcut Ctrl+K | Search` displays a keyboard shortcut with semantic key labels. Use plus signs to separate up to five keys.
 
-See the [live technical component gallery](#technical-documentation-components).
+See the [live technical component gallery](#technical-documentation-components) and [split layouts, properties and code diffs](#split-layouts-properties-and-code-diffs).
 
 ## Footer and legal links
 

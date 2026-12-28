@@ -1,5 +1,11 @@
 # Changelog
 
+## Technical guide composition (unreleased)
+
+- Add responsive two-pane split layouts with optional 60/40 proportions, semantic property lists and automatic unified code diffs from Python strings.
+- Include bounded, escaped, localized diff rendering with context, change counts and final-newline handling, without executing the compared text.
+- Add a standalone technical guide, live examples, source validation and Python-only regression and browser coverage.
+
 ## Responsive UI composition (unreleased)
 
 - Add auto-fitting component grids, fully clickable link cards, profile cards with optional portraits, ordered timelines and native FAQs.
