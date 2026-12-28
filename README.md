@@ -16,9 +16,9 @@ Publishing a Python project shouldn't mean maintaining a second technology stack
 
 - **One document, not a maze of files.** Use direct macros like `@hero`, `@card` and `@page` alongside ordinary text. No HTML templates, CSS configuration or JavaScript framework required.
 - **Python stays at the center.** Execute Python blocks, import your packages, turn Python objects into tables, and embed Matplotlib figures. Your existing Python workflow becomes your publishing workflow.
-- **Documentation that comes from your code.** Generate API references from real signatures, type annotations, docstrings, methods and properties, instead of duplicating them in hand-written pages.
+- **Documentation that comes from your code.** Generate API references from real signatures, type annotations, structured Google/NumPy docstring fields, methods and properties, instead of duplicating them in hand-written pages.
 - **A beautiful starting point with one color.** Choose a HEX color to generate both light and dark palettes. Dark is the first-visit default; every page includes a persistent theme switch.
-- **Ready to read on any screen.** Responsive layouts, page navigation, section anchors, a table of contents and local search are built in.
+- **Ready to read on any screen.** Responsive layouts, page navigation, section anchors, a table of contents, keyboard-friendly local search, copyable code and English/Spanish interface controls are built in.
 - **Publish without a backend.** Export self-contained HTML pages with no mandatory runtime dependencies or external theme assets. Serve them from a static host, a subdirectory or a local folder.
 
 ScriptoBello is inspired by literate publishing and Python documentation tools such as Quarto and Great Docs, while taking its own approach: **the primary source is a `.py` document, and presentation is part of the Python publishing workflow.**
@@ -171,6 +171,51 @@ ax.spines[["top", "right"]].set_visible(False)
 
 Run the bundled demo with `scriptobello examples/readme_report.py`.
 
+### A small dashboard, in Spanish
+
+Create dynamic metric cards from calculated Python variables, reveal explanations in a native disclosure, and let readers copy the code. The built-in interface follows `@language es`; the same page still has both automatic color themes.
+
+````python
+import scriptobello
+
+@title Studio Analytics
+@language es
+@color #3B82F6
+@hero Indicadores del proyecto
+
+Un pequeño panel generado a partir de datos de Python.
+
+@python
+completed = 18
+total = 24
+progress = f"{completed / total:.0%}"
+@end
+
+@columns 3
+@metric completed | Completadas
+@metric total | Tareas totales
+@metric progress | Progreso | Del proyecto
+@end
+
+@section Metodología
+@details ¿Cómo se calcula el progreso?
+
+```python
+progress = f"{completed / total:.0%}"
+```
+
+El porcentaje se actualiza al cambiar los datos.
+@end
+
+@callout tip | Puedes copiar el código directamente.
+````
+
+**The generated panel — localized navigation, calculated metrics and a collapsible explanation with copyable code:**
+
+![Generated Studio Analytics dashboard with blue metrics, Spanish controls and an expanded explanation with a copy-code button](docs/images/advanced.png)
+
+[Example source](examples/readme_advanced.py) · Run with `scriptobello examples/readme_advanced.py`.
+
 All screenshots on this page are actual Chromium captures of the included examples, not mockups. They can be regenerated with [the screenshot script](scripts/capture_readme.py) using optional Playwright, Chromium and Matplotlib installations: `pip install playwright matplotlib`, `python -m playwright install chromium`, then `python scripts/capture_readme.py`.
 
 ## From source to website
@@ -182,6 +227,9 @@ All screenshots on this page are actual Chromium captures of the included exampl
 | `@color #8B5CF6` | Automatic light and dark palettes |
 | `@columns`, `@card`, `@gallery`, `@image` | Responsive layouts and media |
 | `@button`, `@callout` | Calls to action and highlighted notes |
+| `@details` | Expandable sections and FAQs |
+| `@metric` | Dynamic metric cards from Python variables |
+| `@language es` | Spanish navigation, controls and API labels |
 | `@python` … `@end` | Real Python execution in a shared namespace |
 | `@table` | A data table from records or compatible dataframes |
 | `@plot` | An embedded Matplotlib figure |
@@ -197,6 +245,9 @@ scriptobello web.py
 
 # Validate without writing the generated pages
 scriptobello web.py --check
+
+# Check generated links and anchors without writing files
+scriptobello web.py --check-links
 
 # Export the production-ready static files
 scriptobello web.py --build --output public
@@ -219,7 +270,7 @@ The builder protects unrelated and manually edited files and cleans only obsolet
 
 The initial stable version is validated on Python 3.11–3.13 across Linux, macOS and Windows. The quality checks cover Python unit tests, JavaScript runtime behavior, real-browser interactions and clean wheel installation. The package has no mandatory runtime dependencies.
 
-ScriptoBello is intentionally focused on static publishing. Python documents must be trusted because they execute code; its Markdown support is a documented subset, inherited API members are not yet generated, and plots are static images. Built-in interface labels are currently English. Interactive plots, richer docstring parsing and expanded Markdown support are future work.
+ScriptoBello is intentionally focused on static publishing. Python documents must be trusted because they execute code; its Markdown support is a documented subset, inherited API members are not yet generated, and plots are static images. Built-in interface labels support English and Spanish (other languages fall back to English). Common Google/NumPy fields are structured; unfamiliar docstring formats remain escaped text. Interactive plots and expanded Markdown support are future work.
 
 - [Full user guide](docs/guide.md)
 - [Examples directory](examples/)

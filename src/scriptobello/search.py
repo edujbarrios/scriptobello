@@ -1,5 +1,8 @@
 """Client-side static search; no remote service or dependencies."""
 import json
+from html import escape
+
+from .i18n import translate
 
 from .navigation import page_url
 
@@ -16,14 +19,18 @@ def search_data(entries: list[dict], current: str) -> str:
     return json.dumps(records, ensure_ascii=False).replace("<", "\\u003c")
 
 
-SEARCH_HTML = """
-<div class="site-search" id="site-search" hidden>
-<label for="site-search-input" class="sr-only">Search this site</label>
-<input id="site-search-input" type="search" autocomplete="off" placeholder="Search..." aria-controls="site-search-results" aria-expanded="false">
+def search_html(language: str) -> str:
+    tr = lambda message: escape(translate(language, message), quote=True)
+    return f"""
+<div class="site-search" id="site-search" data-no-results="{tr("No results")}"
+     data-result="{tr("result")}" data-results="{tr("results")}" hidden>
+<label for="site-search-input" class="sr-only">{tr("Search this site")}</label>
+<input id="site-search-input" type="search" autocomplete="off" placeholder="{tr("Search...")}" aria-controls="site-search-results" aria-expanded="false" aria-keyshortcuts="Control+k Meta+k">
 <div class="search-panel" id="site-search-results" hidden>
 <p id="site-search-status" role="status"></p><ul id="site-search-list"></ul>
 </div></div>
 """
+
 
 SEARCH_JS = """
 (() => {
@@ -32,6 +39,7 @@ SEARCH_JS = """
     const panel = document.getElementById("site-search-results");
     const list = document.getElementById("site-search-list");
     const status = document.getElementById("site-search-status");
+    const labels = box.dataset || {};
     const entries = JSON.parse(document.getElementById("site-search-data").textContent);
     function normalize(value) {
         return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
@@ -57,7 +65,7 @@ SEARCH_JS = """
             matches.push({entry, score});
         }
         matches.sort((a, b) => b.score - a.score);
-        status.textContent = matches.length ? matches.length + (matches.length === 1 ? " result" : " results") : "No results";
+        status.textContent = matches.length ? matches.length + " " + (matches.length === 1 ? labels.result || "result" : labels.results || "results") : labels.noResults || "No results";
         for (const {entry} of matches.slice(0, 10)) {
             const item = document.createElement("li");
             const link = document.createElement("a");
@@ -76,7 +84,27 @@ SEARCH_JS = """
     input.addEventListener("input", update);
     input.addEventListener("focus", update);
     box.addEventListener("keydown", event => {
-        if (event.key === "Escape") { input.focus(); close(); }
+        if (event.key === "Escape") { input.focus(); close(); return; }
+        if (panel.hidden) return;
+        const links = Array.from(list.querySelectorAll("a"));
+        if (!links.length) return;
+        const active = links.indexOf(document.activeElement);
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            const next = event.key === "ArrowDown" ? active + 1 : active < 0 ? links.length - 1 : active - 1;
+            if (next < 0 && active === 0) input.focus();
+            else links[(next + links.length) % links.length].focus();
+        } else if (event.key === "Enter" && document.activeElement === input) {
+            event.preventDefault();
+            links[0].click();
+        }
+    });
+    document.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
+            event.preventDefault();
+            input.focus();
+            input.select();
+        }
     });
     document.addEventListener("click", event => {
         if (!box.contains(event.target)) close();

@@ -2,6 +2,8 @@ name: Quality checks
 
 on:
   push:
+    branches-ignore:
+      - docs/readme-visuals
   pull_request:
 
 permissions:
@@ -38,11 +40,12 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Validate examples
         run: |
-          python -m scriptobello examples/portfolio.py --check
+          python -m scriptobello examples/portfolio.py --check-links
           python -m scriptobello examples/landing.py --check
           python -m scriptobello examples/package_docs.py --check
-          python -m scriptobello examples/readme_website.py --check
-          python -m scriptobello examples/readme_docs.py --check
+          python -m scriptobello examples/readme_website.py --check-links
+          python -m scriptobello examples/readme_docs.py --check-links
+          python -m scriptobello examples/readme_advanced.py --check-links
 
   browser-and-package:
     runs-on: ubuntu-latest

@@ -28,7 +28,7 @@ def capture():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        for name in ("website", "docs", "report"):
+        for name in ("website", "docs", "report", "advanced"):
             subprocess.run(
                 [sys.executable, "-m", "scriptobello",
                  str(ROOT / "examples" / f"readme_{name}.py"),
@@ -79,12 +79,22 @@ def capture():
                 shot("/report/", "A quarter of growth", "data-report.png", 820, full_page=True)
                 expect(page.locator(".plot img")).to_be_visible()
                 assert page.locator(".plot img").evaluate("el => el.complete && el.naturalWidth > 0")
+                page.set_viewport_size({"width": 1200, "height": 820})
+                response = page.goto(base + "/advanced/")
+                assert response and response.ok
+                expect(page.get_by_role("heading", name="Indicadores del proyecto")).to_be_visible()
+                expect(page.locator("html")).to_have_attribute("lang", "es")
+                expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+                page.get_by_text("¿Cómo se calcula el progreso?", exact=True).click()
+                expect(page.get_by_role("button", name="Copiar código")).to_be_visible()
+                page.evaluate("document.fonts.ready")
+                page.screenshot(path=str(OUTPUT / "advanced.png"), full_page=True, animations="disabled")
                 browser.close()
         finally:
             server.shutdown()
             server.server_close()
             thread.join()
-    print(f"Captured five real browser screenshots in {OUTPUT}")
+    print(f"Captured six real browser screenshots in {OUTPUT}")
 
 
 if __name__ == "__main__":

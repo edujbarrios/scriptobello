@@ -6,6 +6,7 @@ import re
 import tokenize
 
 from .theme import DEFAULT_COLOR, normalize_hex
+from .i18n import translate
 
 
 @dataclass
@@ -31,10 +32,10 @@ class Document:
     source: Path | None = None
     description: str = ""
     language: str = "en"
-    footer: str = "Built with ScriptoBello"
+    footer: str | None = None
 
 
-_DIRECTIVES = {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "end", "description", "language", "footer"}
+_DIRECTIVES = {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -43,6 +44,8 @@ def _route(value: str) -> str:
     if value and not all(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", x)
                          for x in value.split("/")):
         raise ValueError(f"Invalid page route: {value!r}")
+    if any(re.fullmatch(r"(?i:con|prn|aux|nul|com[1-9]|lpt[1-9])", part) for part in value.split("/")):
+        raise ValueError(f"Invalid page route: {value!r} contains a reserved Windows path name")
     return "/" + value + "/" if value else "/"
 
 
@@ -51,10 +54,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     color = DEFAULT_COLOR
     description = ""
     language = "en"
-    footer = "Built with ScriptoBello"
+    footer = None
     stack: list[Block] = []
     pages: list[Page] = []
-    current = Page("Home", "/")
+    current = implicit_home = Page("Home", "/")
     explicit_page = False
     pending: list[str] = []
     start_line = 0
@@ -93,7 +96,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
                     if value or not stack:
                         raise ValueError("Unexpected @end")
                     stack.pop()
-                elif name in {"columns", "gallery", "card"}:
+                elif name in {"columns", "gallery", "card", "details"}:
                     if len(stack) >= 8:
                         raise ValueError("Layout nesting is limited to eight levels")
                     if name in {"columns", "gallery"} and value not in {"2", "3", "4"}:
@@ -138,8 +141,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]]) -> Document:
     if stack:
         raise ValueError(f"{path}:{stack[-1].line}: unclosed @{stack[-1].kind} (expected @end)")
     pages.append(current)
-    if len({page.path for page in pages}) != len(pages):
-        raise ValueError("Duplicate page route")
+    if len({page.path.casefold() for page in pages}) != len(pages):
+        raise ValueError("Duplicate page route (routes must also be unique ignoring case)")
+    if pages[0] is implicit_home:
+        implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
     return Document(title, pages, color, path.resolve(), description, language, footer)

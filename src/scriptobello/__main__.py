@@ -18,13 +18,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--build", action="store_true", help="Generate static HTML")
     mode.add_argument("--check", action="store_true", help="Validate the document without writing output")
+    mode.add_argument("--check-links", action="store_true", help="Validate generated local links and anchors without writing output")
     parser.add_argument("--no-reload", action="store_true", help="Preview a single snapshot without live reload")
     parser.add_argument("--output", default="_site", help="Static output directory")
     parser.add_argument("--host", default="127.0.0.1", help="Preview bind address")
     parser.add_argument("--port", type=int, default=8000, help="Preview port")
     args = parser.parse_args()
     source = args.source.resolve()
-    if not args.build and not args.check and not args.no_reload:
+    if not args.build and not args.check and not args.check_links and not args.no_reload:
         preview(source, source_format=args.format, host=args.host, port=args.port)
         return
     document, program = read_document(source, args.format)
@@ -46,6 +47,8 @@ def main():
             rest.append("--build")
         if args.check:
             rest.append("--check")
+        if args.check_links:
+            rest.append("--check-links")
         _dispatch(source, namespace, rest, document=document)
     finally:
         sys.argv = old_argv

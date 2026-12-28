@@ -12,6 +12,15 @@ SOURCE = """@title Browser demo
 @color #8B5CF6
 @page Home | /
 @hero Hello from ScriptoBello
+@python
+total = 42
+@end
+@metric total | Completed tasks
+@details Code sample
+```python
+print("Hello")
+```
+@end
 @columns 2
 @card First card
 First body.
@@ -42,17 +51,32 @@ def main():
                 browser = playwright.chromium.launch()
                 context = browser.new_context(color_scheme="light", viewport={"width": 1280, "height": 800})
                 page = context.new_page()
+                context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url.rstrip("/"))
                 page.goto(url)
                 expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                 expect(page.get_by_role("button", name="Switch to light mode")).to_be_visible()
                 page.get_by_role("button", name="Switch to light mode").click()
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
-                # Responsive layout and search should work at narrow viewport.
+                expect(page.locator(".metric-value")).to_have_text("42")
+                expect(page.locator(".details")).not_to_have_attribute("open", "")
+                page.get_by_text("Code sample", exact=True).click()
+                expect(page.locator(".details")).to_have_attribute("open", "")
+                page.get_by_role("button", name="Copy code").click()
+                expect(page.get_by_role("button", name="Copied!")).to_be_visible()
+                assert page.evaluate("navigator.clipboard.readText()") == 'print("Hello")'
+                # Responsive layout and keyboard search should work at narrow viewport.
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.locator(".columns").evaluate("el => getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length") == 1
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.get_by_role("searchbox", name="Search this site").fill("Unique documentation heading")
-                page.locator("#site-search-list a").filter(has_text="Unique documentation heading").first.click()
+                page.keyboard.press("Control+k")
+                search = page.get_by_role("searchbox", name="Search this site")
+                expect(search).to_be_focused()
+                search.fill("Unique documentation heading")
+                page.keyboard.press("ArrowDown")
+                expect(page.locator("#site-search-list a").first).to_be_focused()
+                page.keyboard.press("ArrowUp")
+                expect(search).to_be_focused()
+                page.keyboard.press("Enter")
                 expect(page.get_by_role("heading", name="Unique documentation heading")).to_be_visible()
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
                 # A save triggers a browser reload; an error keeps the last page.
@@ -63,8 +87,12 @@ def main():
                 expect(page.get_by_role("heading", name="Updated documentation heading")).to_be_visible()
                 source.write_text(SOURCE, encoding="utf-8")
                 expect(page.get_by_role("heading", name="Unique documentation heading")).to_be_visible(timeout=20000)
+                source.write_text(SOURCE.replace("@title Browser demo", "@title Browser demo\n@language es"), encoding="utf-8")
+                expect(page.locator("html")).to_have_attribute("lang", "es", timeout=20000)
+                expect(page.get_by_role("searchbox", name="Buscar en este sitio")).to_be_visible()
+                expect(page.get_by_role("button", name="Cambiar a modo oscuro")).to_be_visible()
                 browser.close()
-            print("Real browser: responsive layout, dark default, theme persistence, search, live reload and error recovery passed.")
+            print("Real browser: responsive layout, metric, details, clipboard, keyboard search, Spanish UI, theme persistence, live reload and error recovery passed.")
         finally:
             process.terminate()
             process.communicate(timeout=10)
