@@ -4,7 +4,7 @@ Write Python. Publish the web.
 
 ScriptoBello is an experimental Python-native website and documentation generator. Write direct publication macros and prose, or write content as comments in an executable Python file. Mix in Python code and render its results on a website.
 
-**Status:** private release candidate (0.1.0rc1). The public release and open-source license will be decided later. Not published on PyPI.
+**Status:** private stable initial version (0.1.0), pending public release. The public release and open-source license will be decided later. Not published on PyPI.
 
 ## Development installation
 
@@ -366,6 +366,10 @@ python -c "from scriptobello.preview import _RELOAD_SCRIPT; print(_RELOAD_SCRIPT
 ```
 
 See [RELEASING.md](RELEASING.md) for the manual release gate.
+
+The verification pipeline builds and tests the project on Python 3.11–3.13,
+Linux, Windows and macOS, runs Chromium integration checks and validates the
+source distribution and wheel. It never publishes packages automatically.
 
 Optional real-browser integration check:
 

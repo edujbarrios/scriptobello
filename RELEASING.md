@@ -1,7 +1,8 @@
 # Release checklist
 
-ScriptoBello is private and is not published to PyPI. The current version is
-a release candidate, not a declaration of final stability.
+ScriptoBello is private and is not published to PyPI. The current version is 0.1.0, the stable initial version within the documented
+feature scope. The release candidate passed the compatibility, browser and
+packaging quality checks; publication is a separate, manual decision.
 
 ## Local verification
 
@@ -17,14 +18,14 @@ a release candidate, not a declaration of final stability.
 6. Review public APIs, docstrings, diagnostics, package metadata and changelog.
    Document known limitations explicitly.
 
-## Before releasing 0.1.0
+## Before publishing 0.1.0
 
 - Decide and add an open-source license with the repository owner's approval.
 - Confirm that the desired PyPI project name is available and that the owner
   controls the publication account.
 - Audit the repository for credentials, personal data and private content.
-- Complete the compatibility and browser verification above.
-- Set the final version in the project metadata and library version constant.
+- Confirm that the final version's compatibility and browser verification passes.
+- Verify that the final version in project metadata and the library version constant is 0.1.0.
 - Build both source distribution and wheel and validate their metadata, for
   example with `python -m build` and `python -m twine check dist/*` after
   installing these optional release tools.

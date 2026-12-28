@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0 (stable initial version; private)
+
+- Promote the release candidate after its full compatibility matrix, Chromium
+  smoke test, wheel installation and distribution metadata validation passed.
+- No functional changes from `0.1.0rc1`; the public release is still pending.
+
 ## 0.1.0rc1 (private release candidate)
 
 - Make all direct-document README examples Python-highlighted code fences.

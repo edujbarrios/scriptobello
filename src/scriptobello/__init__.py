@@ -10,7 +10,7 @@ from .render import render_site
 from .output import write_site
 from .source import read_document
 
-__version__ = "0.1.0rc1"
+__version__ = "0.1.0"
 
 
 def _build_document(document, output, namespace):
