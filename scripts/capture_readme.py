@@ -49,19 +49,19 @@ def capture():
                     device_scale_factor=1, color_scheme="light")
                 page = context.new_page()
 
-                def shot(url, heading, filename, height=780):
+                def shot(url, heading, filename, height=780, *, full_page=False):
                     page.set_viewport_size({"width": 1200, "height": height})
                     response = page.goto(base + url)
                     assert response and response.ok, url
                     expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
                     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                     page.evaluate("document.fonts.ready")
-                    page.screenshot(path=str(OUTPUT / filename), animations="disabled")
+                    page.screenshot(path=str(OUTPUT / filename), full_page=full_page, animations="disabled")
 
-                shot("/website/", "Make your ideas visible", "website-dark.png", 740)
+                shot("/website/", "Make your ideas visible", "website-dark.png", 740, full_page=True)
                 page.get_by_role("button", name="Switch to light mode").click()
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
-                page.screenshot(path=str(OUTPUT / "website-light.png"), animations="disabled")
+                page.screenshot(path=str(OUTPUT / "website-light.png"), full_page=True, animations="disabled")
 
                 # A new visitor gets dark mode and a responsive one-column layout.
                 mobile = browser.new_context(
@@ -74,9 +74,9 @@ def capture():
                 phone.screenshot(path=str(OUTPUT / "website-mobile.png"), full_page=True, animations="disabled")
                 mobile.close()
 
-                shot("/docs/reference/", "API reference", "api-reference.png", 1000)
+                shot("/docs/reference/", "API reference", "api-reference.png", 840)
                 expect(page.locator(".api-signature").first).to_be_visible()
-                shot("/report/", "A quarter of growth", "data-report.png", 820)
+                shot("/report/", "A quarter of growth", "data-report.png", 820, full_page=True)
                 expect(page.locator(".plot img")).to_be_visible()
                 assert page.locator(".plot img").evaluate("el => el.complete && el.naturalWidth > 0")
                 browser.close()

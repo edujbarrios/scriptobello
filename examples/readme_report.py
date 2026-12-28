@@ -11,8 +11,10 @@ months = ["January", "February", "March"]
 sales = [120, 185, 240]
 records = [{"Month": m, "Sales": s} for m, s in zip(months, sales)]
 
-fig, ax = plt.subplots(figsize=(7, 2.7), layout="constrained")
-ax.bar(months, sales, color="#D97706")
+fig, ax = plt.subplots(figsize=(4.5, 2.5), layout="constrained")
+bars = ax.bar(months, sales, color="#D97706")
+ax.bar_label(bars, padding=3)
+ax.set_ylim(0, 280)
 ax.set_ylabel("Sales")
 ax.spines[["top", "right"]].set_visible(False)
 @end
