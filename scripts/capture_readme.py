@@ -1,0 +1,91 @@
+"""Rebuild real README screenshots from the example documents.
+
+Optional developer dependencies: matplotlib and playwright (with Chromium).
+Run from anywhere with: python scripts/capture_readme.py
+"""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "docs" / "images"
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+def capture():
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        for name in ("website", "docs", "report"):
+            subprocess.run(
+                [sys.executable, "-m", "scriptobello",
+                 str(ROOT / "examples" / f"readme_{name}.py"),
+                 "--build", "--output", str(root / name)],
+                check=True, env={**os.environ, "MPLBACKEND": "Agg"},
+            )
+        server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), partial(QuietHandler, directory=directory))
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{server.server_port}"
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(
+                    executable_path=os.environ.get("CHROMIUM_PATH"))
+                context = browser.new_context(
+                    viewport={"width": 1200, "height": 780},
+                    device_scale_factor=1, color_scheme="light")
+                page = context.new_page()
+
+                def shot(url, heading, filename, height=780, *, full_page=False):
+                    page.set_viewport_size({"width": 1200, "height": height})
+                    response = page.goto(base + url)
+                    assert response and response.ok, url
+                    expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+                    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+                    page.evaluate("document.fonts.ready")
+                    page.screenshot(path=str(OUTPUT / filename), full_page=full_page, animations="disabled")
+
+                shot("/website/", "Make your ideas visible", "website-dark.png", 740, full_page=True)
+                page.get_by_role("button", name="Switch to light mode").click()
+                expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                page.screenshot(path=str(OUTPUT / "website-light.png"), full_page=True, animations="disabled")
+
+                # A new visitor gets dark mode and a responsive one-column layout.
+                mobile = browser.new_context(
+                    viewport={"width": 390, "height": 844}, device_scale_factor=1,
+                    is_mobile=True, has_touch=True, color_scheme="light")
+                phone = mobile.new_page()
+                phone.goto(base + "/website/")
+                expect(phone.locator("html")).to_have_attribute("data-theme", "dark")
+                assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                phone.screenshot(path=str(OUTPUT / "website-mobile.png"), full_page=True, animations="disabled")
+                mobile.close()
+
+                shot("/docs/reference/", "API reference", "api-reference.png", 840)
+                expect(page.locator(".api-signature").first).to_be_visible()
+                shot("/report/", "A quarter of growth", "data-report.png", 820, full_page=True)
+                expect(page.locator(".plot img")).to_be_visible()
+                assert page.locator(".plot img").evaluate("el => el.complete && el.naturalWidth > 0")
+                browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+    print(f"Captured five real browser screenshots in {OUTPUT}")
+
+
+if __name__ == "__main__":
+    capture()

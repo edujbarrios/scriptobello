@@ -1,5 +1,12 @@
 # Changelog
 
+## Documentation polish (unreleased)
+
+- Rewrite the README around the project's strengths and three runnable Python-document examples.
+- Include five real browser screenshots (desktop themes, mobile layout, API reference and data report).
+- Move the detailed usage material into the user guide and add screenshot regeneration to CI.
+- No runtime API or version changes.
+
 ## 0.1.0 (stable initial version; private)
 
 - Promote the release candidate after its full compatibility matrix, Chromium

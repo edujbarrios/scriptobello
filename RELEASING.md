@@ -20,6 +20,11 @@ packaging quality checks; publication is a separate, manual decision.
 
 ## Before publishing 0.1.0
 
+- Regenerate and review the README screenshots using
+  `python scripts/capture_readme.py` (requires Playwright, Chromium and
+  Matplotlib). The private GitHub README uses relative image paths; once the
+  repository is public, verify the PyPI description with public absolute
+  image and documentation URLs before uploading.
 - Decide and add an open-source license with the repository owner's approval.
 - Confirm that the desired PyPI project name is available and that the owner
   controls the publication account.

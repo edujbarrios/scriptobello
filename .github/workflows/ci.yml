@@ -41,6 +41,8 @@ jobs:
           python -m scriptobello examples/portfolio.py --check
           python -m scriptobello examples/landing.py --check
           python -m scriptobello examples/package_docs.py --check
+          python -m scriptobello examples/readme_website.py --check
+          python -m scriptobello examples/readme_docs.py --check
 
   browser-and-package:
     runs-on: ubuntu-latest
@@ -55,7 +57,7 @@ jobs:
       - name: Install development requirements
         run: |
           python -m pip install -e .
-          python -m pip install build twine playwright
+          python -m pip install build twine playwright matplotlib
           python -m playwright install --with-deps chromium
       - name: JavaScript smoke tests
         run: |
@@ -65,6 +67,12 @@ jobs:
           python -c "from scriptobello.preview import _RELOAD_SCRIPT; print(_RELOAD_SCRIPT.replace('__REVISION__', '1'))" | node tests/test_reload_runtime.cjs
       - name: Real browser integration
         run: python scripts/check_browser.py
+      - name: Render README examples and capture browser screenshots
+        run: python scripts/capture_readme.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: readme-screenshots
+          path: docs/images/*.png
       - name: Build and verify distributions without publishing
         run: |
           python scripts/check_release.py
