@@ -112,7 +112,7 @@ class Navigation:
         if parsed.scheme or parsed.netloc:
             return ""
         path = posixpath.normpath(posixpath.join(self.current.strip("/"), parsed.path))
-        if path in self.assets and path.endswith(".py"):
+        if path in self.assets and path.endswith((".py", ".csv", ".json")):
             return ' download'
         return ""
 

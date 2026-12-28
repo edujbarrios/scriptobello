@@ -1,5 +1,12 @@
 # Changelog
 
+## Structured guides and downloadable data (unreleased)
+
+- Organize documentation sidebar pages with group headings and optional previous/next links; hide the table of contents per page.
+- Publish explicit CSV and JSON downloads from Python variables, with portable links, spreadsheet formula protection, a 1 MiB limit and generated-file ownership safeguards.
+- Include exported data in ZIP bundles and validate it before writing output.
+- Add live downloadable chart data to the official documentation.
+
 ## Native charts and documentation navigation (unreleased)
 
 - Render bar, line, scatter and donut charts from Python records without optional plotting packages, using adaptive theme colors and expandable exact-value tables.

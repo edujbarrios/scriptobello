@@ -28,6 +28,8 @@ class Page:
     blocks: list[Block] = field(default_factory=list)
     navigation: bool = True
     description: str = ""
+    nav_group: str = ""
+    toc: bool = True
 
 
 @dataclass
@@ -48,10 +50,12 @@ class Document:
     runtime: str = "interactive"
     theme: str = "dark"
     navigation_style: str = "top"
+    pagination: bool = False
+    data_exports: dict[str, tuple[str, int]] = field(default_factory=dict)
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "navigation", "actions"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "navigation", "actions", "nav-group", "pagination", "toc", "download-data"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -80,6 +84,9 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
     runtime = "interactive"
     theme = "dark"
     navigation_style = "top"
+    pagination = False
+    data_exports = {}
+    export_names = set()
     stack: list[Block] = []
     pages: list[Page] = []
     current = implicit_home = Page("Home", "/")
@@ -126,8 +133,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if value or not stack:
                         raise ValueError("Unexpected @end")
                     closed = stack.pop()
-                    if closed.kind == "actions" and (not closed.children or any(child.kind != "button" for child in closed.children)):
-                        raise ValueError("@actions must contain only @button directives")
+                    if closed.kind == "actions" and (not closed.children or any(child.kind not in {"button", "download-data"} for child in closed.children)):
+                        raise ValueError("@actions must contain only @button or @download-data directives")
                     if closed.kind in {"tabs", "steps"}:
                         child_kind = "tab" if closed.kind == "tabs" else "step"
                         if not closed.children or any(child.kind != child_kind for child in closed.children):
@@ -157,7 +164,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation"} | _LEGAL) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc"} | _LEGAL) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -171,6 +178,32 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if value not in {"top", "sidebar"}:
                         raise ValueError("@navigation expects top or sidebar")
                     navigation_style = value
+                elif name in {"pagination", "toc"}:
+                    if value not in {"on", "off"}:
+                        raise ValueError(f"@{name} expects on or off")
+                    if name == "pagination":
+                        pagination = value == "on"
+                    else:
+                        current.toc = value == "on"
+                elif name == "nav-group":
+                    current.nav_group = value
+                elif name == "download-data":
+                    parts = [part.strip() for part in value.split("|", 2)]
+                    if len(parts) != 3 or not all(parts):
+                        raise ValueError("Download syntax: @download-data filename.csv|json | variable | Label")
+                    filename, variable, _ = parts
+                    stem = filename.rsplit(".", 1)[0]
+                    if (not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\.(csv|json)", filename)
+                            or re.fullmatch(r"(?i:con|prn|aux|nul|com[1-9]|lpt[1-9])", stem)
+                            or len(filename) > 120):
+                        raise ValueError("@download-data expects a simple, portable .csv or .json filename")
+                    if not variable.isidentifier():
+                        raise ValueError("@download-data expects a Python variable name")
+                    if filename.casefold() in export_names:
+                        raise ValueError(f"Duplicate data export filename: {filename}")
+                    export_names.add(filename.casefold())
+                    data_exports[filename] = (variable, line)
+                    add(Block("download-data", value, line))
                 elif name == "theme":
                     if value not in {"dark", "light"}:
                         raise ValueError("@theme expects dark or light")
@@ -228,8 +261,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
-                    if current.description and not current.blocks and not explicit_page:
-                        raise ValueError("Place @page-description after its @page directive")
+                    if (current.description or current.nav_group or not current.toc) and not current.blocks and not explicit_page:
+                        raise ValueError("Place page settings after their @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)
                     default = "/" if not pages else re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
@@ -256,7 +289,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
         implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source, logo, runtime, theme, navigation_style)
+    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source, logo, runtime, theme, navigation_style, pagination, data_exports)
 
 
 def parse(path: Path) -> Document:

@@ -1,5 +1,6 @@
 """Optional publication metadata and a portable XML sitemap."""
 from html import escape
+from .data import data_files
 import ipaddress
 import re
 from urllib.parse import urlsplit, urlunsplit
@@ -65,12 +66,13 @@ def publication_paths(document) -> set[str]:
     paths = {"sitemap.xml"} if document.base_url and document.robots != "noindex" else set()
     if document.download_source:
         paths.add(document.download_source)
+    paths.update(document.data_exports)
     return paths
 
 
-def publication_files(document) -> dict[str, str | bytes]:
+def publication_files(document, namespace=None) -> dict[str, str | bytes]:
     """Export the optional sitemap and explicitly opted-in document source."""
-    files = {}
+    files = data_files(document, namespace or {})
     if "sitemap.xml" in publication_paths(document):
         root = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for page in document.pages:

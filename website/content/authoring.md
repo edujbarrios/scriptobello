@@ -5,6 +5,9 @@ Metadata directives apply to the entire site.
 - `@title Project name` sets the site name; `@site` is an alias.
 - `@color #8B5CF6` derives contrasting palettes automatically from a single HEX value (#RGB or #RRGGBB). New visitors see dark mode first.
 - `@navigation sidebar` switches to a documentation-style sidebar; `@navigation top` is the default. On narrow screens the sidebar becomes a compact horizontally scrollable menu.
+- `@nav-group Guides` groups consecutive visible pages under a sidebar heading. Put it after each relevant `@page` directive.
+- `@pagination on` enables previous/next links at the bottom of visible pages (off by default). Hidden pages do not appear in the sequence.
+- `@toc off` hides the current page's table of contents; `@toc on` restores it. Heading anchors and search still work.
 - `@theme dark` (default) or `@theme light` sets the initial palette; interactive viewers can still switch themes.
 - `@runtime static` generates script-free pages with no browser-script controls. Native links, details, progress, all tab panels and language-aware code remain readable. Default `@runtime interactive` adds search, code copying, keyboard tabs and a theme toggle.
 - `@description Text` sets the fallback HTML description.
@@ -128,7 +131,7 @@ It creates portable HTML from Python documents.
 @callout tip | Use @end to close every nested layout.
 ```
 
-- `@button Label | URL` creates a primary link styled as a button; add `| secondary` for an outlined alternative. Group buttons horizontally with `@actions` and close with `@end`.
+- `@button Label | URL` creates a primary link styled as a button; add `| secondary` for an outlined alternative. Group buttons or data downloads horizontally with `@actions` and close with `@end`.
 - `@lead Text` creates introductory prose; `@badge success | Ready` adds a labeled status pill (neutral, info, success, warning, danger).
 - `@quote Text | Attribution` and `@definition Term | Definition` create semantic quote and definition blocks.
 - `@admonition tip | Optional title` opens an alert that can contain Markdown and other components. Close it with `@end`. Types: note, tip, info, warning, important, caution.

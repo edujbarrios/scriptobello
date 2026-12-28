@@ -12,6 +12,7 @@ from .autodoc import autodoc, autodoc_package
 from .markup import inline, markdown
 from .media import image, logo_source
 from .includes import markdown_include
+from .data import data_files
 from .seo import metadata, publication_paths
 from .navigation import Navigation, page_url, plain, safe_url, search_entries
 from .search import SEARCH_JS, search_data, search_html
@@ -130,6 +131,15 @@ h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
 .side-nav a{color:var(--muted);padding:.55rem .65rem;border-radius:.4rem;overflow-wrap:anywhere}
 .side-nav a[aria-current]{background:var(--hero);color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
 .side-nav a:hover{text-decoration:none;background:var(--hero);color:var(--ink)}
+.side-nav-group{display:flex;flex-direction:column;gap:.2rem;border-top:1px solid var(--line);margin-top:.35rem;padding-top:.45rem}
+.side-nav-heading{font-size:.72rem;font-weight:650;letter-spacing:.045em;text-transform:uppercase;color:var(--muted);padding:.4rem .65rem}
+.page-pagination{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:1rem;margin:3rem 0 0;padding:1.5rem 0 0;border-top:1px solid var(--line)}
+.page-pagination a{display:flex;flex-direction:column;gap:.3rem;min-width:0;padding:1rem;border:1px solid var(--line);border-radius:.7rem;background:var(--surface);text-decoration:none;overflow-wrap:anywhere}
+.page-pagination a:hover{border-color:var(--accent);background:var(--hero)}
+.page-pagination a span{font-size:.78rem;color:var(--muted)}
+.page-pagination a[rel=next]{grid-column:2;text-align:right}
+.data-download{margin:.25rem .4rem .25rem 0;max-width:100%;overflow-wrap:anywhere}
+.download-format{font-size:.7rem;font-weight:700;color:var(--muted);margin-left:.5rem}
 .chart{margin:1.5rem 0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:.85rem;overflow:hidden}
 .chart-title{font-size:1.1rem;font-weight:700;color:var(--ink);padding:.85rem 1rem 0}
 .chart-viewport{overflow-x:auto;padding:.45rem .7rem}.chart svg{display:block;width:100%;height:auto;min-width:400px;max-width:48rem;margin:auto}
@@ -138,9 +148,9 @@ h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
 .chart-data{border-top:1px solid var(--line);padding:.6rem 1rem;font-size:.9rem}.chart-data summary{cursor:pointer;color:var(--accent);font-weight:600}.chart-data table{margin:.5rem 0}
 .chart-legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.4rem 1rem .9rem;list-style:none;margin:0;color:var(--muted);font-size:.85rem}.chart-legend li{display:flex;align-items:center;gap:.4rem}.chart-swatch{display:inline-block;width:.8rem;height:.8rem;border-radius:.25rem;flex:none}
 @media(max-width:1200px){.has-sidebar .columns,.has-sidebar .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:1000px){.layout.has-sidebar,.layout.has-sidebar.has-toc{grid-template-columns:minmax(0,1fr);gap:1.5rem}.side-nav{position:static;max-height:none;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:.25rem;padding:.4rem}.side-nav a{white-space:nowrap;flex:none}.layout.has-sidebar .toc{grid-row:auto;position:static}.layout.has-sidebar main{grid-row:2}}
+@media(max-width:1000px){.side-nav-group{display:contents}.side-nav-heading{display:none}.layout.has-sidebar,.layout.has-sidebar.has-toc{grid-template-columns:minmax(0,1fr);gap:1.5rem}.side-nav{position:static;max-height:none;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:.25rem;padding:.4rem}.side-nav a{white-space:nowrap;flex:none}.layout.has-sidebar .toc{grid-row:auto;position:static}.layout.has-sidebar main{grid-row:2}}
 @media(max-width:560px){.has-sidebar .columns,.has-sidebar .gallery{grid-template-columns:minmax(0,1fr)}.actions .button{min-height:44px}}
-@media print{.layout.has-sidebar,.layout.has-sidebar.has-toc{display:block}.side-nav{display:none!important}.chart{break-inside:avoid}.chart svg{min-width:0}}
+@media print{.layout.has-sidebar,.layout.has-sidebar.has-toc{display:block}.side-nav,.page-pagination{display:none!important}.chart{break-inside:avoid}.chart svg{min-width:0}}
 """
 
 THEME_INIT = """
@@ -338,6 +348,10 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 heading = inline(title.strip(), nav) if title.strip() else escape(nav.tr(kind.title()))
                 body = "".join(render_block(child) for child in block.children)
                 return f'<aside class="callout admonition" data-kind="{kind}"><strong>{heading}</strong><div class="admonition-body">{body}</div></aside>'
+            if block.kind == "download-data":
+                filename, _, label = [part.strip() for part in block.value.split("|", 2)]
+                href = escape(nav.url("/" + filename), quote=True)
+                return f'<a class="button button-secondary data-download" href="{href}" download>{escape(label)} <span class="download-format">{escape(filename.rsplit(".", 1)[1].upper())}</span></a>'
             if block.kind == "chart":
                 parts = [part.strip() for part in block.value.split("|", 4)]
                 if len(parts) != 5 or not all(parts):
@@ -487,12 +501,23 @@ def legal_footer(doc: Document, nav: Navigation) -> str:
 def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     page, nav = item.page, item.nav
     links = []
-    for target in doc.pages:
-        if not target.navigation:
-            continue
+    groups = []
+    visible = [target for target in doc.pages if target.navigation]
+    for target in visible:
         current = ' aria-current="page"' if target.path == page.path else ""
-        links.append(f'<a href="{escape(page_url(page.path, target.path), quote=True)}"{current}>{escape(target.title)}</a>')
-    toc = nav.toc()
+        link = f'<a href="{escape(page_url(page.path, target.path), quote=True)}"{current}>{escape(target.title)}</a>'
+        links.append(link)
+        if not groups or groups[-1][0] != target.nav_group:
+            groups.append((target.nav_group, []))
+        groups[-1][1].append(link)
+    grouped_links = []
+    for label, group_links in groups:
+        body = "".join(group_links)
+        if label:
+            heading = escape(label, quote=True)
+            body = f'<div class="side-nav-group" role="group" aria-label="{heading}"><div class="side-nav-heading" aria-hidden="true">{heading}</div>{body}</div>'
+        grouped_links.append(body)
+    toc = nav.toc() if page.toc else ""
     layout = "layout has-toc" if toc else "layout"
     sidebar = doc.navigation_style == "sidebar"
     if sidebar:
@@ -516,18 +541,31 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     runtime_attr = ' data-runtime="static"' if not interactive else ""
     top_links = "" if sidebar else f'<div class="nav-links">{"".join(links)}</div>'
     side_links = (f'<nav class="side-nav" aria-label="{tr("Main navigation")}">'
-                  f'{"".join(links)}</nav>') if sidebar else ""
+                  f'{"".join(grouped_links)}</nav>') if sidebar else ""
+    pagination = ""
+    if doc.pagination and page.navigation:
+        index = visible.index(page)
+        neighbors = []
+        for offset, label, relation in ((-1, "Previous", "prev"), (1, "Next", "next")):
+            if 0 <= index + offset < len(visible):
+                target = visible[index + offset]
+                href = escape(page_url(page.path, target.path), quote=True)
+                neighbors.append(f'<a href="{href}" rel="{relation}"><span>{tr(label)}</span><strong>{escape(target.title)}</strong></a>')
+        if neighbors:
+            pagination = f'<nav class="page-pagination" aria-label="{tr("Page navigation")}">{"".join(neighbors)}</nav>'
     header_label = tr("Site header" if sidebar else "Main navigation")
     return f"""<!doctype html>
 <html lang="{escape(doc.language, quote=True)}" data-theme="{doc.theme}" data-theme-key="{escape(doc.title, quote=True)}"{runtime_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}{favicon}{head_script}<style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{header_label}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a>{top_links}{nav_tools}</nav></header>
-<div class="{layout}">{side_links}<main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{footer}</footer>
+<div class="{layout}">{side_links}<main id="main-content" tabindex="-1">{item.content}{pagination}</main>{toc}</div><footer>{footer}</footer>
 {runtime_scripts}</body></html>"""
 
 
-def render_site(doc: Document, namespace: Mapping) -> list[tuple[str, str]]:
+def render_site(doc: Document, namespace: Mapping, *, validate_data: bool = True) -> list[tuple[str, str]]:
     """Render each page once, then add a shared cross-page search index."""
+    if validate_data:
+        data_files(doc, namespace)
     rendered = [render_content(doc, page, namespace) for page in doc.pages]
     entries = [entry for item in rendered for entry in search_entries(item.page.path, item.page.title, item.content)] if doc.runtime == "interactive" else []
     return [(item.page.path.strip("/"), render_page(doc, item, entries)) for item in rendered]
