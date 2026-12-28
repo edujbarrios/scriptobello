@@ -183,7 +183,7 @@ class RenderedPage:
 
 
 def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPage:
-    nav = Navigation(page.path, {item.path for item in doc.pages}, language=doc.language, assets=publication_paths(doc))
+    nav = Navigation(page.path, {item.path for item in doc.pages}, language=doc.language, assets=publication_paths(doc), interactive=doc.runtime == "interactive")
 
     def lookup(name, *, dotted=False):
         names = name.split(".") if dotted else [name]
@@ -207,7 +207,7 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 return markdown(markdown_include(block.value, doc.source), nav)
             if block.kind == "code-file":
                 source, language, filename = code_file(block.value, doc.source)
-                return code_block(highlight_code(source, language), language, doc.language, filename)
+                return code_block(highlight_code(source, language), language, doc.language, filename, interactive=nav.interactive)
             if block.kind == "progress":
                 parts = [part.strip() for part in block.value.split("|", 2)]
                 if len(parts) != 3 or not all(parts):
@@ -247,8 +247,9 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                     controls.append(f'<button type="button" id="{button_id}" aria-controls="{panel_id}">{label}</button>')
                     panels.append(f'<section class="tab-panel" id="{panel_id}"><h3 class="tab-title">{label}</h3>{content}</section>')
                 name = escape(block.value, quote=True)
-                return (f'<div class="tabs"><div class="tab-list" aria-label="{name}" hidden>'
-                        + "".join(controls) + '</div>' + "".join(panels) + '</div>')
+                tab_list = (f'<div class="tab-list" aria-label="{name}" hidden>'
+                            + "".join(controls) + "</div>") if nav.interactive else ""
+                return '<div class="tabs">' + tab_list + "".join(panels) + "</div>"
             if block.kind == "steps":
                 items = []
                 for child in block.children:
@@ -361,18 +362,25 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     tr = lambda message: escape(nav.tr(message), quote=True)
     if doc.legal or doc.footer_links:
         footer = f'<div class="footer-structured">{legal_footer(doc, nav)}<div>{footer}</div></div>'
+    interactive = nav.interactive
+    nav_tools = f"""<div class="nav-tools">{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div>""" if interactive else ""
+    runtime_scripts = f"""<script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script><script id="tabs-runtime">{TABS_JS}</script>""" if interactive else ""
+    head_script = f"<script>{THEME_INIT}</script>" if interactive else "" 
+    if not interactive:
+        head_script = '''<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'">'''
+    runtime_attr = ' data-runtime="static"' if not interactive else ""
     return f"""<!doctype html>
-<html lang="{escape(doc.language, quote=True)}" data-theme="dark" data-theme-key="{escape(doc.title, quote=True)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}{favicon}<script>{THEME_INIT}</script><style>{theme_css(doc.color)}{CSS}</style></head>
-<body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a><div class="nav-links">{''.join(links)}</div><div class="nav-tools">{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div></nav></header>
+<html lang="{escape(doc.language, quote=True)}" data-theme="{doc.theme}" data-theme-key="{escape(doc.title, quote=True)}"{runtime_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}{favicon}{head_script}<style>{theme_css(doc.color)}{CSS}</style></head>
+<body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{tr("Main navigation")}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a><div class="nav-links">{''.join(links)}</div>{nav_tools}</nav></header>
 <div class="{layout}"><main id="main-content" tabindex="-1">{item.content}</main>{toc}</div><footer>{footer}</footer>
-<script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script><script id="tabs-runtime">{TABS_JS}</script></body></html>"""
+{runtime_scripts}</body></html>"""
 
 
 def render_site(doc: Document, namespace: Mapping) -> list[tuple[str, str]]:
     """Render each page once, then add a shared cross-page search index."""
     rendered = [render_content(doc, page, namespace) for page in doc.pages]
-    entries = [entry for item in rendered for entry in search_entries(item.page.path, item.page.title, item.content)]
+    entries = [entry for item in rendered for entry in search_entries(item.page.path, item.page.title, item.content)] if doc.runtime == "interactive" else []
     return [(item.page.path.strip("/"), render_page(doc, item, entries)) for item in rendered]
 
 

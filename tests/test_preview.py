@@ -67,6 +67,33 @@ class PreviewTests(unittest.TestCase):
                 process.terminate()
                 process.communicate(timeout=10)
 
+    def test_script_free_preview_rebuilds_on_manual_refresh(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "site.py"
+            source.write_text("@runtime static\n@theme light\n@hero First version\n")
+            process = subprocess.Popen(
+                [sys.executable, "-m", "scriptobello", str(source), "--port", "0"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            try:
+                match = re.search(r"http://127\.0\.0\.1:(\d+)", process.stdout.readline())
+                self.assertIsNotNone(match)
+                base = match[0] + "/"
+                html = read(base)
+                self.assertIn("First version", html)
+                self.assertIn('data-runtime="static"', html)
+                self.assertNotIn("<script", html)
+                source.write_text("@runtime static\n@theme light\n@hero Second version\n")
+                html = read(base)
+                self.assertIn("Second version", html)
+                self.assertNotIn("<script", html)
+                source.write_text("@runtime static\n@python\ninvalid !!!\n@end\n")
+                self.assertIn("Second version", read(base))
+                source.write_text("@hero Interactive again\n")
+                self.assertIn("scriptobello-live-reload", read(base))
+            finally:
+                process.terminate()
+                process.communicate(timeout=10)
+
     def test_snapshot_mode_has_no_reload_script(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "site.py"

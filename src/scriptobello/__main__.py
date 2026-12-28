@@ -19,6 +19,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--init", action="store_true", help="Create a starter .py document without overwriting files")
     mode.add_argument("--check-source", action="store_true", help="Check source structure and Python syntax without execution")
+    mode.add_argument("--archive", metavar="SITE.zip", help="Export a validated ZIP archive")
     mode.add_argument("--build", action="store_true", help="Generate static HTML")
     mode.add_argument("--check", action="store_true", help="Validate the document without writing output")
     mode.add_argument("--check-links", action="store_true", help="Validate generated local links and anchors without writing output")
@@ -34,7 +35,7 @@ def main():
         parser.error("--strict requires --build")
     if (args.template is not None or args.color is not None) and not args.init:
         parser.error("--template and --color require --init")
-    if args.no_reload and (args.init or args.check_source or args.check or args.check_links or args.build):
+    if args.no_reload and (args.init or args.check_source or args.check or args.check_links or args.build or args.archive):
         parser.error("--no-reload is only for preview mode")
     if args.init:
         try:
@@ -53,7 +54,7 @@ def main():
             parser.exit(1, f"ScriptoBello: {exc}\n")
         print(f"Checked source for {len(document.pages)} page(s); Python was not executed.")
         return
-    if not args.build and not args.check and not args.check_links and not args.no_reload:
+    if not args.archive and not args.build and not args.check and not args.check_links and not args.no_reload:
         preview(source, source_format=args.format, host=args.host, port=args.port)
         return
     document, program = read_document(source, args.format)
@@ -71,6 +72,8 @@ def main():
         else:
             namespace = runpy.run_path(str(source), run_name="__scriptobello__")
         rest = ["--output", args.output, "--host", args.host, "--port", str(args.port)]
+        if args.archive:
+            rest.extend(["--archive", args.archive])
         if args.build:
             rest.append("--build")
         if args.strict:

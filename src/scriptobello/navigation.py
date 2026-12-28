@@ -78,6 +78,7 @@ class Navigation:
     used: set[str] = field(default_factory=lambda: set(_RESERVED_IDS))
     language: str = "en"
     assets: set[str] = field(default_factory=set)
+    interactive: bool = True
 
     def tr(self, message: str) -> str:
         return translate(self.language, message)

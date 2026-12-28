@@ -11,9 +11,10 @@ scriptobello web.py --check-source
 scriptobello web.py --check
 scriptobello web.py --check-links
 scriptobello web.py --build --strict --output public
+scriptobello web.py --archive site.zip
 ```
 
-The CLI starts a local development preview by default. It watches source and nearby supported local files, runs a fresh interpreter on rebuild, and keeps the last successful output if a rebuild fails. Edit the source and save again to recover. Use `--host` and `--port` to configure the development server and `--no-reload` to disable live rebuilding.
+The CLI starts a local development preview by default. It watches source and nearby supported local files, runs a fresh interpreter on rebuild, and keeps the last successful output if a rebuild fails. Edit the source and save again to recover. In script-free mode, refresh the browser manually to rebuild. Use `--host` and `--port` to configure the development server and `--no-reload` to disable live rebuilding.
 
 The preview server is for local development, not public production hosting. Execute only trusted documents.
 
@@ -30,7 +31,9 @@ scriptobello web.py --check-links
 scriptobello web.py --build --strict --output public
 ```
 
-Deploy the generated directory to any static web host. Each page contains the styles, scripts, search index and embedded local assets required for viewing; a Python server is not required in production. External images and links still depend on their providers.
+Deploy the generated directory to any static web host. Each page contains its styles and embedded local assets; interactive mode also includes browser scripts and a search index. Add `@runtime static` to omit every script. A Python server is not required in production. External images and links still depend on their providers.
+
+Use `--archive site.zip` to create a portable ZIP of rendered pages and opt-in assets. Links are always validated before export; existing archives are never overwritten. Identical rendered inputs produce identical archive bytes. From Python, use `scriptobello.export_zip(source, output, namespace=values)` to export without executing document code.
 
 For Vercel, use the Other framework preset, point the build command at your ScriptoBello source, and set the output directory to your generated folder. See the [official Vercel build guide](https://vercel.com/docs/builds/configure-a-build).
 
@@ -38,7 +41,7 @@ The maintained official documentation project is in [website/](https://github.co
 
 ## Project limitations and support
 
-ScriptoBello is for static publishing. Its Markdown subset is deliberately limited and plots are static images. Built-in interface labels currently support English and Spanish. The generated API reference documents supported public objects and directly declared class members.
+ScriptoBello is for static publishing. The package, tests, browser checks and build tools use Python; no separate Node/npm installation is required. Its Markdown subset is deliberately limited and plots are static images. Built-in interface labels currently support English and Spanish. The generated API reference documents supported public objects and directly declared class members.
 
 See the [GitHub guide](https://github.com/edujbarrios/scriptobello/blob/main/docs/guide.md), [changelog](https://github.com/edujbarrios/scriptobello/blob/main/CHANGELOG.md) and [release checklist](https://github.com/edujbarrios/scriptobello/blob/main/RELEASING.md). Report bugs through the [project issues](https://github.com/edujbarrios/scriptobello/issues) when the repository is public; do not include sensitive information.
 

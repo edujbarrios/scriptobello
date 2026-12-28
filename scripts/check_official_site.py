@@ -10,6 +10,7 @@ import sys
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
+from browser_checks import assert_embedded_image, assert_no_horizontal_overflow
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBSITE = ROOT / "website"
@@ -39,9 +40,9 @@ def main():
             assert response and response.ok
             expect(page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-            assert page.locator("html").evaluate("el => getComputedStyle(el).getPropertyValue('--seed').trim()") == "#40E0D0"
+            assert "--seed:#40E0D0;" in page.locator("style").text_content()
             expect(page.locator(".brand-logo")).to_be_visible()
-            assert page.locator(".brand-logo").evaluate("el => el.complete && el.naturalWidth > 0")
+            assert_embedded_image(page.locator(".brand-logo"))
             expect(page.locator('link[rel="icon"]')).to_have_attribute("href", re.compile("^data:image/png;base64,"))
             expect(page.get_by_role("link", name="Download this document")).to_have_attribute("download", "")
             source = page.request.get(base + "scriptobello_web.py")
@@ -88,7 +89,7 @@ def main():
             response = mobile.goto(base)
             assert response and response.ok
             expect(mobile.locator("html")).to_have_attribute("data-theme", "dark")
-            assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            assert_no_horizontal_overflow(mobile)
             mobile.screenshot(path=str(CAPTURES / "official-home-mobile.png"), full_page=True, animations="disabled")
             browser.close()
     finally:

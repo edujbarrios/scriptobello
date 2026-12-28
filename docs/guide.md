@@ -85,6 +85,8 @@ visitor's explicit choice is stored locally in the browser, per site title
 and origin; it persists across pages and visits when browser storage is
 available. No server, third-party scripts or separate theme files are required.
 
+Use `@theme light` to set the initial light palette. To generate no browser scripts, add `@runtime static`; details, links, progress and visible tab sections remain available without JavaScript. Interactive mode is the default, with search, copy controls, tabs and a theme switch. A static preview rebuilds on manual refresh.
+
 ## Alternative: native Python comments
 
 ```python
@@ -363,6 +365,8 @@ Try `pip install matplotlib` and
 Use `scriptobello.init_document("web.py")` to create a starter without overwriting existing files, `scriptobello.render_pages("web.py", namespace=values)` to return a mapping of output paths to HTML, or `scriptobello.validate("web.py", namespace=values)` to check internal links without writing anything. An empty validation issue list means the checks passed; invalid source or rendering raises an exception. These functions do not execute Python document code. Provide variables required by the document through the namespace, and use `build` for static output including publication assets.
 
 To match your Python charts to the site, use `scriptobello.generate_palette("#40E0D0", dark=True)`: a dictionary of the renderer's semantic HEX colors. The [live API reference](https://scriptobello.vercel.app/api/) documents every public function.
+
+You can export a validated, reproducible deployment ZIP with `scriptobello.export_zip("web.py", "site.zip", namespace=values)` or `scriptobello web.py --archive site.zip`. Archives never overwrite files and include only generated pages and opted-in publication assets.
 
 ## Tests
 

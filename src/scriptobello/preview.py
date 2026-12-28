@@ -84,6 +84,7 @@ class PreviewState:
         self.previous: Path | None = None
         self.revision = 0
         self.error = ""
+        self.static_runtime = False
         self.snapshot = None
         self.lock = Lock()
 
@@ -106,8 +107,12 @@ class PreviewState:
                 raise RuntimeError("Source build failed")
             revision = self.revision + 1
             snippet = _RELOAD_SCRIPT.replace("__REVISION__", str(revision))
+            static_runtime = False
             for path in output.rglob("index.html"):
                 html = path.read_text(encoding="utf-8")
+                if 'data-runtime="static"' in html.split("><head>", 1)[0]:
+                    static_runtime = True
+                    continue
                 head, ending, tail = html.rpartition("</body>")
                 if not ending:
                     raise RuntimeError(f"Missing body in generated page {path.name}")
@@ -131,6 +136,7 @@ class PreviewState:
         self.previous = self.directory
         self.directory = output
         self.revision = revision
+        self.static_runtime = static_runtime
         self.error = ""
         if old is not None and old.name == "site" and old.parent.parent == self.root:
             shutil.rmtree(old.parent, ignore_errors=True)
@@ -175,6 +181,9 @@ def preview(source: Path, *, source_format="auto", host="127.0.0.1", port=8000):
                     self.end_headers()
                     self.wfile.write(data)
                 else:
+                    if state.static_runtime:
+                        state.refresh()
+                        self.directory = str(state.directory)
                     super().do_GET()
 
             def end_headers(self):

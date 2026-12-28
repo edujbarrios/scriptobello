@@ -6,18 +6,20 @@ from .i18n import translate
 from .highlight import language_label
 
 
-def code_block(source_html: str, language: str, locale: str, filename: str = "") -> str:
+def code_block(source_html: str, language: str, locale: str, filename: str = "", *, interactive: bool = True) -> str:
     tr = lambda message: escape(translate(locale, message), quote=True)
     attr = f' class="language-{escape(language, quote=True)}"' if language else ""
     file_label = f' <span class="code-filename">{escape(filename)}</span>' if filename else ""
+    button = (
+        f'<button type="button" class="copy-code" data-copied="{tr("Copied!")}" '
+        f'data-manual="{tr("Code selected. Use your keyboard to copy.")}" hidden>'
+        f'{tr("Copy code")}</button>'
+    ) if interactive else ""
+    status = '<span class="sr-only copy-status" role="status"></span>' if interactive else ""
     return (
         '<div class="code-block"><div class="code-toolbar">'
         f'<div class="code-title"><span class="code-language">{tr(language_label(language))}</span>{file_label}</div>'
-        f'<button type="button" class="copy-code" data-copied="{tr("Copied!")}" '
-        f'data-manual="{tr("Code selected. Use your keyboard to copy.")}" hidden>'
-        f'{tr("Copy code")}</button></div>'
-        f'<pre><code{attr}>{source_html}</code></pre>'
-        '<span class="sr-only copy-status" role="status"></span></div>'
+        f'{button}</div><pre><code{attr}>{source_html}</code></pre>{status}</div>'
     )
 
 
