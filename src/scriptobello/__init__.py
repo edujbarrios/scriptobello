@@ -21,7 +21,8 @@ __version__ = "0.1.0"
 
 def _build_document(document, output, namespace, *, strict=False):
     # Render everything before touching output files, so source errors leave it intact.
-    pages = render_site(document, namespace or {})
+    assets = publication_files(document, namespace)
+    pages = render_site(document, namespace or {}, validate_data=False)
     if strict:
         issues = audit_site(pages, assets=publication_paths(document))
         if issues:
@@ -29,7 +30,7 @@ def _build_document(document, output, namespace, *, strict=False):
     if (document.download_source and document.source is not None
             and (Path(output).resolve() / document.download_source).resolve() == document.source.resolve()):
         raise ValueError("Source download output must not overwrite the original document")
-    return write_site(output, pages, assets=publication_files(document))
+    return write_site(output, pages, assets=assets)
 
 
 def build(source: str | Path, output: str | Path = "_site", *, namespace=None,
@@ -83,12 +84,13 @@ def _export_document(document, output, namespace):
         raise ValueError("Archive output must have a .zip extension")
     if target.exists() or target.is_symlink():
         raise FileExistsError(f"Refusing to overwrite {target}")
-    pages = render_site(document, namespace or {})
+    assets = publication_files(document, namespace)
+    pages = render_site(document, namespace or {}, validate_data=False)
     issues = audit_site(pages, assets=publication_paths(document))
     if issues:
         raise ValueError("Link validation failed:\n" + "\n".join(issues))
     files = {f"{route}/index.html" if route else "index.html": html for route, html in pages}
-    files.update(publication_files(document))
+    files.update(assets)
     buffer = BytesIO()
     with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as archive:
         for name, content in sorted(files.items()):

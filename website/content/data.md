@@ -60,6 +60,12 @@ ax.plot([1, 2, 3], [2, 4, 8])
 
 A compatible figure is embedded as a static PNG, with the description used as a caption and alternative text. No plot library is required by the visitor.
 
+## Downloadable data
+
+Use `@download-data filename.csv | variable | Label` or the same directive with a `.json` filename. A download button appears on the page and the file is written into the static site (and included in ZIP exports). CSV accepts a nonempty list or tuple of dictionaries with matching string columns and scalar values. Formula-like text and headers are prefixed with an apostrophe to protect spreadsheet users. JSON accepts JSON-serializable values with finite numbers and preserves Unicode. Each file is limited to 1 MiB (UTF-8); filenames must be portable and unique within the site.
+
+Downloads are public, opt-in build artifacts. Do not export credentials, private records, or personal data unintentionally. Validate your document with `--check-links` before publishing. See the [live download example](#download-the-example-data) below.
+
 ## Automatic documentation
 
 ```python

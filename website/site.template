@@ -12,6 +12,7 @@ if scriptobello.__version__ != expected_version:
 @color #40E0D0
 @logo scriptobello
 @navigation sidebar
+@pagination on
 @description Official ScriptoBello documentation: create websites, documentation and reproducible reports from Python.
 @language en
 @robots noindex
@@ -63,10 +64,12 @@ Create data charts, tables, metrics and executable reports from Python.
 @button Deployment guide | /publishing/ | secondary
 
 @page Get started | /start/
+@nav-group Guides
 @hero Start building
 @include content/start.md
 
 @page Authoring | /authoring/
+@nav-group Guides
 @hero Authoring and components
 @include content/authoring.md
 
@@ -107,6 +110,7 @@ Export and deploy the static files.
 @end
 
 @page Data and documentation | /data/
+@nav-group Reference
 @hero Data, charts and automated documentation
 @include content/data.md
 
@@ -206,12 +210,27 @@ points = [
 
 @chart scatter | chart_points | Hours | Score | Study hours and score
 
+@section Download the example data
+
+Make a report reproducible by publishing the source records alongside its charts. These two files are generated from the same Python list as the bar chart.
+
+```python
+@download-data sales.csv | sales | Download sales
+@download-data sales.json | sales | Download sales
+```
+
+@actions
+@download-data sales.csv | chart_sales | Download sales
+@download-data sales.json | chart_sales | Download sales
+@end
+
 @admonition tip | Make it your own
 Replace the example records with your own Python data. Change the site color or switch the theme to see the chart palette update. Expand Chart data to see the exact values behind each figure.
 @end
 @button Complete report source | https://github.com/edujbarrios/scriptobello/blob/main/examples/readme_charts.py | secondary
 
 @page API reference | /api/
+@nav-group Reference
 @hero Public Python API
 
 These entries are generated directly from the installed ScriptoBello package, not copied from another documentation tool.
@@ -225,18 +244,23 @@ The command-line workflow executes trusted document code. The programmatic API r
 @button CLI and deployment | /publishing/
 
 @page Publishing | /publishing/
+@nav-group Project
 @hero Preview, validate and deploy
 @include content/publishing.md
 
 @page Release notes | /releases/
+@nav-group Project
 @hero Release history
 @include CHANGELOG.md
 
 @page Copyright | /copyright/ | hidden
+@toc off
 @include content/copyright.md
 
 @page Terms of use | /terms/ | hidden
+@toc off
 @include content/terms.md
 
 @page Privacy and storage | /privacy/ | hidden
+@toc off
 @include content/privacy.md

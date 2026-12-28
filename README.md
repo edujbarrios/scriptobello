@@ -135,8 +135,8 @@ The demo module is included in [examples/](examples/). Your own package can be i
 ## What you get
 
 - One primary Python document: Markdown, macros, executable cells, layouts and API documentation.
-- Automatic light and dark palettes from one HEX color, responsive pages, sidebar or top navigation.
-- Native bar, line, scatter and donut charts, tables, metrics, and optional Matplotlib figures.
+- Automatic light and dark palettes from one HEX color, responsive pages, sidebar groups, and optional previous/next links.
+- Native charts, tables, metrics, optional Matplotlib figures, and [CSV/JSON downloads](https://scriptobello.vercel.app/data/#download-the-example-data).
 - Live preview, link validation, static HTML and reproducible ZIP export. No mandatory runtime dependencies or Node/npm setup.
 
 ## Publish
