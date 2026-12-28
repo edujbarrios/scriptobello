@@ -107,8 +107,10 @@ def main():
             data = page.request.get(base + "sales.json")
             assert data.ok and data.json()[0] == {"Month": "Jan", "Sales": 18}
             page.locator(".chart-data summary").first.click()
-            expect(page.get_by_role("cell", name="18", exact=True)).to_be_visible()
+            expect(page.locator('figure[data-kind="bar"]').get_by_role("cell", name="18", exact=True)).to_be_visible()
             page.screenshot(path=str(CAPTURES / "official-chart-gallery.png"), animations="disabled")
+            page.goto(base + "data/#compare-multiple-series")
+            page.screenshot(path=str(CAPTURES / "official-series.png"), animations="disabled")
             fallback = browser.new_context(java_script_enabled=False)
             fallback_page = fallback.new_page()
             fallback_page.goto(base + "authoring/#live-component-gallery")
