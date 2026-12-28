@@ -66,7 +66,8 @@ Use the Other framework preset with a catch-all rewrite to the Python function. 
     "api/index.py": {"includeFiles": "web.py"}
   },
   "rewrites": [
-    {"source": "/:path*", "destination": "/api/index"}
+    {"source": "/", "destination": "/api/index"},
+    {"source": "/(.*)", "destination": "/api/index"}
   ],
   "outputDirectory": "public"
 }
