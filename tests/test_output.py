@@ -4,8 +4,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import scriptobello
+from scriptobello.output import _atomic_write
 
 
 class OutputTests(unittest.TestCase):
@@ -23,6 +25,32 @@ class OutputTests(unittest.TestCase):
             self.assertFalse((output / "old" / "index.html").exists())
             self.assertEqual(unrelated.read_text(), "keep")
             self.assertTrue((output / ".scriptobello-manifest.json").exists())
+
+    def test_rebuild_writes_only_changed_pages_and_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "site.py"
+            output = root / "public"
+            original = ("@runtime static\n@page Home | /\n@hero Home\n"
+                        "@page Guide | /guide/\n@section Guide\nOriginal guide.\n"
+                        "@download-data data.json | records | Download\n")
+            source.write_text(original, encoding="utf-8")
+            namespace = {"records": [{"count": 42}]}
+            scriptobello.build(source, output, namespace=namespace)
+            paths = [output / name for name in ("index.html", "guide/index.html",
+                                                 "data.json", ".scriptobello-manifest.json")]
+            before = {path: path.stat().st_mtime_ns for path in paths}
+            with patch("scriptobello.output._atomic_write", wraps=_atomic_write) as write:
+                scriptobello.build(source, output, namespace=namespace)
+                write.assert_not_called()
+            self.assertEqual({path: path.stat().st_mtime_ns for path in paths}, before)
+            source.write_text(original.replace("Original guide.", "Updated guide."), encoding="utf-8")
+            with patch("scriptobello.output._atomic_write", wraps=_atomic_write) as write:
+                scriptobello.build(source, output, namespace=namespace)
+                self.assertEqual({call.args[0] for call in write.call_args_list}, {paths[1].resolve(), paths[3].resolve()})
+            self.assertIn("Updated guide.", paths[1].read_text(encoding="utf-8"))
+            self.assertEqual(paths[0].stat().st_mtime_ns, before[paths[0]])
+            self.assertEqual(paths[2].stat().st_mtime_ns, before[paths[2]])
 
     def test_unrelated_and_modified_files_are_preserved(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -23,7 +23,7 @@ The preview and built-in WSGI server are for local development. Execute only tru
 
 Unknown macros report the source line and suggest a similar macro when available. The `--check-source` option checks document structure, compiles Python syntax without running it and validates local Markdown includes. It does not import user modules or validate runtime values and links. The `--check` option executes and renders the document without writing generated pages. `--check-links` additionally audits generated local pages and fragment anchors, and exits nonzero when issues exist; it does not fetch external websites.
 
-A strict static build renders once, checks links and only writes output after that audit succeeds. The static builder records generated-page hashes in an output manifest. It refuses to overwrite unrelated or manually edited output and removes obsolete files only if unchanged from the previous build. Choose a new output directory if necessary.
+A strict static build renders once, checks links and only writes output after that audit succeeds. The static builder records generated-page hashes in an output manifest. It refuses to overwrite unrelated or manually edited output and removes obsolete files only if unchanged from the previous build. Rebuilding leaves byte-identical pages, downloads and the manifest untouched, preserving their modification times. Choose a new output directory if necessary.
 
 ## Serve directly from Python
 
