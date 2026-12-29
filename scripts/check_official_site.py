@@ -259,7 +259,7 @@ def main():
             data = page.request.get(base + "sales.json")
             assert data.ok and data.json()[0] == {"Month": "Jan", "Sales": 18}
             page.locator(".chart-data summary").first.click()
-            expect(page.locator('figure[data-kind="bar"]').get_by_role("cell", name="18", exact=True)).to_be_visible()
+            expect(page.locator('figure[data-kind="bar"]').first.get_by_role("cell", name="18", exact=True)).to_be_visible()
             page.screenshot(path=str(CAPTURES / "official-chart-gallery.png"), animations="disabled")
             page.goto(base + "data/#compare-multiple-series")
             page.screenshot(path=str(CAPTURES / "official-series.png"), animations="disabled")
@@ -304,7 +304,7 @@ def main():
             expect(fallback_page.locator(".code-diff .diff-add")).to_contain_text("+2")
             expect(fallback_page.locator(".property-list")).to_be_visible()
             fallback_page.goto(base + "data/#one-file-quickstart")
-            expect(fallback_page.get_by_role("img", name="Quarterly sales")).to_be_visible()
+            expect(fallback_page.get_by_role("img", name="Quarterly sales", exact=True)).to_be_visible()
             expect(fallback_page.get_by_role("img", name="Share of quarterly sales")).to_be_visible()
             expect(fallback_page.get_by_role("img", name="Sales vs target")).to_be_visible()
             expect(fallback_page.locator(".metric-value").filter(has_text="78")).to_be_visible()
