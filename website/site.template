@@ -13,6 +13,8 @@ if scriptobello.__version__ != expected_version:
 @logo scriptobello
 @navigation sidebar
 @pagination on
+@text-align justify
+@back-to-top on
 @description Official ScriptoBello documentation: Python-native web publishing for humans and AI agents.
 @language en
 @robots noindex
@@ -689,6 +691,7 @@ quick_best = max(row["Sales"] for row in quick_sales)
 @chart bar | quick_sales | Month | Sales | Quarterly sales
 
 @page API reference | /api/
+@page-text-align start
 @nav-group Reference
 @hero-style minimal
 @heading-links on

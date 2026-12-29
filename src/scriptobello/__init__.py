@@ -190,6 +190,8 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
         "runtime": document.runtime,
         "navigation": document.navigation_style,
         "pagination": document.pagination,
+        "text_align": document.text_align,
+        "back_to_top": document.back_to_top,
         "pages": [
             {
                 "title": page.title,
@@ -201,6 +203,7 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
                 "toc_depth": page.toc_depth,
                 "searchable": page.searchable and document.runtime == "interactive",
                 "width": page.width,
+                "text_align": page.text_align or document.text_align,
                 "hero_style": page.hero_style,
                 "heading_links": page.heading_links,
                 "updated": page.updated,

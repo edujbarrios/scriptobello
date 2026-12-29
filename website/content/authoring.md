@@ -6,9 +6,11 @@ Metadata directives apply to the entire site.
 
 - `@title Project name` sets the site name; `@site` is an alias.
 - `@color #8B5CF6` derives contrasting palettes automatically from a single HEX value (#RGB or #RRGGBB). New visitors see dark mode first.
-- `@navigation sidebar` switches to a documentation-style sidebar; `@navigation top` is the default. On narrow screens the sidebar becomes a compact horizontally scrollable menu.
+- `@navigation sidebar` switches to a documentation-style sidebar; `@navigation top` is the default. On narrow screens the sidebar becomes a compact expandable page menu.
 - `@nav-group Guides` groups consecutive visible pages under a sidebar heading. Put it after each relevant `@page` directive.
 - `@pagination on` enables previous/next links at the bottom of visible pages (off by default). Hidden pages do not appear in the sequence.
+- `@text-align justify` justifies long-form prose on sufficiently wide content areas. The default `@text-align start` keeps the conventional reading alignment. Use `@page-text-align start` or `@page-text-align justify` after a page directive to override the site setting. Short measures on mobile retain start alignment; headings, cards, code, tables, lists, and navigation are not justified.
+- `@back-to-top on` adds an accessible link back to the main content at the end of each page. Use `@back-to-top off` (default) to omit it. It works without scripts.
 - `@width wide` allows a wider main content area for dashboards, chart galleries and tables. Put it after the relevant `@page` directive; `@width normal` is the default.
 - `@toc off` hides the current page's table of contents; `@toc on` restores it. Heading anchors and search still work.
 - `@search off` excludes the current page from the internal search index; `@search on` restores inclusion. Place it after the relevant page directive. The page remains published and accessible, including through its links; this is not privacy or authentication.
