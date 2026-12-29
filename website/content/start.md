@@ -1,8 +1,14 @@
-## Installation
+## 1. Install ScriptoBello
 
-ScriptoBello requires Python 3.11 or later. The standard installation has no mandatory third-party runtime dependencies. The release-status notice on the [home page](/) explains current availability.
+ScriptoBello requires Python 3.11 or later. Install it from PyPI:
 
-Install ScriptoBello from PyPI:
+```bash
+pip install scriptobello
+```
+
+The standard package has no mandatory third-party runtime dependencies. [Check current availability](/).
+
+### Optional: create a virtual environment
 
 ```bash
 python -m venv .venv
@@ -13,41 +19,46 @@ pip install scriptobello
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
-Optional extras: `scriptobello[plots]` adds Matplotlib, and `scriptobello[dev]` adds the browser, packaging and release tools. Install extras with `pip install "scriptobello[plots]"` or `pip install "scriptobello[dev]"`.
+Optional extras: install `scriptobello[plots]` for Matplotlib or `scriptobello[dev]` for development tools.
+
+## 2. Create your first document
+
+Save this as **hello.py**:
+
+```python
+import scriptobello
+
+@title My first site
+@color #40E0D0
+@hero Hello, Python!
+
+Welcome to my website.
+```
+
+The .py file contains your website. Direct macros are interpreted by ScriptoBello, not CPython.
+
+## 3. Run your website
+
+From the same directory, run:
+
+```bash
+python -m scriptobello hello.py
+```
+
+Open the local address printed in the terminal. The preview rebuilds in memory as you save changes; no generated HTML files are needed.
+
+[Explore components](/authoring/) · [Deployment guide](/publishing/)
 
 ## Start with a template
+
+Prefer a ready-made document? Generate one:
 
 ```bash
 scriptobello web.py --init --template website --color "#8B5CF6"
 scriptobello web.py
 ```
 
-Choose docs for a package documentation starter or report for a data-driven example. Add --format python for a valid native Python file. The command creates a single .py file and refuses to overwrite anything already there.
-
-## Your first website
-
-Save this as **web.py**:
-
-```python
-import scriptobello
-
-@title Hello, web
-@color #8B5CF6
-@hero My first website
-
-Write normal text with **bold** and links.
-@button Explore | https://example.com/
-```
-
-Run it with ScriptoBello, not the ordinary Python interpreter:
-
-```bash
-scriptobello web.py
-# equivalent
-python -m scriptobello web.py
-```
-
-Open the local address displayed in the terminal. The preview rebuilds in memory as you save changes; it does not create HTML files. Use `python -m scriptobello web.py --serve` to serve directly in memory without an output directory, `--build --output public` for optional static HTML, and `--check-links` to validate local links before publishing.
+Choose the `docs` or `report` template for documentation or data. Add `--format python` for a native Python file. Existing files are never overwritten.
 
 ## Two authoring modes
 
