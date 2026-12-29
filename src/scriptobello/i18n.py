@@ -24,6 +24,8 @@ _ES = {
     "Area chart": "Gráfico de área",
     "Horizontal bar chart": "Gráfico de barras horizontales",
     "Grouped bar chart": "Gráfico de barras agrupadas",
+    "Stacked bar chart": "Gráfico de barras apiladas",
+    "100% stacked bar chart": "Gráfico de barras apiladas al 100 %",
     "Multi-series line chart": "Gráfico de líneas de varias series",
     "Bar chart": "Gráfico de barras",
     "Line chart": "Gráfico de líneas",

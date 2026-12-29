@@ -11,6 +11,7 @@ Metadata directives apply to the entire site.
 - `@pagination on` enables previous/next links at the bottom of visible pages (off by default). Hidden pages do not appear in the sequence.
 - `@width wide` allows a wider main content area for dashboards, chart galleries and tables. Put it after the relevant `@page` directive; `@width normal` is the default.
 - `@toc off` hides the current page's table of contents; `@toc on` restores it. Heading anchors and search still work.
+- `@search off` excludes the current page from the internal search index; `@search on` restores inclusion. Place it after the relevant page directive. The page remains published and accessible, including through its links; this is not privacy or authentication.
 - `@theme dark` (default) or `@theme light` sets the initial palette; interactive viewers can still switch themes.
 - `@runtime static` generates script-free pages with no browser-script controls. Native links, details, progress, all tab panels and language-aware code remain readable. Default `@runtime interactive` adds search, code copying, keyboard tabs and a theme toggle.
 - `@description Text` sets the fallback HTML description.
@@ -19,7 +20,7 @@ Metadata directives apply to the entire site.
 - `@robots noindex` requests that crawlers not index a draft and omits the sitemap. It is not access control.
 - `@language es` sets the document language and, for English or Spanish, localizes the built-in controls. Other tags fall back to English labels; author text remains unchanged.
 - `@page Label | /route/` creates a page. The first page must be /. Paths are portable, ASCII routes and unique ignoring case; Windows-reserved names are rejected.
-- `@page Label | /route/ | hidden` keeps a page out of the primary menu while still building it, indexing it for search, and allowing links. It is not an access control.
+- `@page Label | /route/ | hidden` keeps a page out of the primary menu while still building it, indexing it for search by default, and allowing links. It is not an access control.
 - `@hero Heading | Optional subtitle` creates a primary heading with an optional introduction; `@section Heading` creates a section heading.
 
 Known internal links are rewritten to relative index.html paths for portable static hosting. Heading anchors and a table of contents are generated automatically.
@@ -181,7 +182,7 @@ The live gallery below demonstrates tabs, steps and a progress indicator. For a 
 
 ## Accessible controls
 
-All pages have a skip-to-content link and responsive layouts. Interactive mode adds theme switching and local search. Open search with Ctrl/Cmd+K; use arrow keys and Enter to navigate results. Search covers page titles, headings and the first 1,500 characters of text within each section.
+All pages have a skip-to-content link and responsive layouts. Interactive mode adds theme switching and local search. Open search with Ctrl/Cmd+K; use arrow keys and Enter to navigate results. Search covers included page titles, headings and the first 1,500 characters of text within each section. If every page opts out, the search control is omitted automatically. The theme toggle remains available.
 
 See [data components and automated API documentation](/data/) for `@python`, `@metric`, `@table`, `@plot`, `@autodoc` and `@autodoc-package`.
 

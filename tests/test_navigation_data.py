@@ -122,7 +122,7 @@ class NavigationDataTests(unittest.TestCase):
                       "@download-data x.py | data | Export",
                       "@download-data x.csv | data.value | Export",
                       "@download-data x.csv | data | Download\n@download-data X.csv | data | Repeat",
-                      "@pagination yes", "@toc false"):
+                      "@pagination yes", "@toc false", "@search yes", "@card Demo\n@search off\n@end"):
             with self.subTest(macro=macro):
                 self.write(macro + "\n")
                 with self.assertRaises(ValueError):

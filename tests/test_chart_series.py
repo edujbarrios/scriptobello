@@ -7,7 +7,7 @@ import json
 import csv
 
 import scriptobello
-from scriptobello.charts import _scale, _tick
+from scriptobello.charts import _scale, _tick, _stack_segments
 
 
 class ChartSeriesTests(unittest.TestCase):
@@ -48,6 +48,55 @@ class ChartSeriesTests(unittest.TestCase):
         self.assertEqual(html.count('<th scope="col">A &lt;b&gt;</th>'), 2)
         self.assertEqual(html.count('<td>Jan</td><td>5</td><td>-2</td>'), 2)
         self.assertNotIn("<b>", html)
+
+    def test_signed_stacked_intervals_and_domain(self):
+        rows = [("Jan", (5., -2., 4., -3.), ("5", "-2", "4", "-3"))]
+        segments, domain = _stack_segments(rows, False)
+        self.assertEqual(segments[0], [(0, 5), (0, -2), (5, 9), (-2, -5)])
+        self.assertEqual(min(domain), -5)
+        self.assertEqual(max(domain), 9)
+        data = [{"Month": "Jan", "A <b>": 5, "B": -2, "C": 4, "D": -3}]
+        html = self.render("@runtime static\n@language es\n@chart-series stacked | rows | Month | A <b>, B, C, D | Mix", data)
+        self.assertIn('data-kind="series-stacked"', html)
+        self.assertEqual(html.count('<rect class="chart-stack-bar"'), 4)
+        self.assertIn("Gráfico de barras apiladas", html)
+        self.assertIn("<td>Jan</td><td>5</td><td>-2</td><td>4</td><td>-3</td>", html)
+        self.assertNotIn("<b>", html)
+        self.assertNotIn("<script>", html)
+
+    def test_percentage_stacks_normalize_to_100_and_keep_exact_data(self):
+        rows = [("A", (1., 2., 0.), ("1", "2", "0")), ("B", (5., 5., 5.), ("5", "5", "5"))]
+        intervals, _ = _stack_segments(rows, True)
+        for segments in intervals:
+            self.assertEqual(segments[0][0], 0)
+            self.assertEqual(segments[-1][1], 100)
+            self.assertTrue(all(left[1] == right[0] for left, right in zip(segments, segments[1:])))
+        data = [{"Month": "Jan", "A": 1, "B": 2}, {"Month": "Feb", "A": 3, "B": 7}]
+        html = self.render("@chart-series stacked-percent | rows | Month | A, B | Share", data)
+        self.assertIn('data-kind="series-stacked-percent"', html)
+        self.assertEqual(html.count('<rect class="chart-stack-bar"'), 4)
+        self.assertIn(">100%</text>", html)
+        self.assertIn(">25%</text>", html)
+        self.assertIn("Jan · A: 1 (33.3%)", html)
+        self.assertIn("Feb · B: 7 (70.0%)", html)
+        self.assertIn("<td>Jan</td><td>1</td><td>2</td>", html)
+        self.assertNotIn('="nan', html)
+        self.assertNotIn('="inf', html)
+
+    def test_stacked_values_and_category_limit(self):
+        for rows in ([{"X": "A", "A": -1, "B": 2}],
+                     [{"X": "A", "A": 0, "B": 0}],
+                     [{"X": "A", "A": 1, "B": 2}] * 21):
+            with self.subTest(rows=len(rows)), self.assertRaises(ValueError):
+                self.render("@chart-series stacked-percent | rows | X | A, B | Share", rows)
+        for rows in ([{"X": "A", "A": -1e100, "B": 1e100}],
+                     [{"X": "A", "A": 5e-324, "B": 1e-323}],
+                     [{"X": "A", "A": 0, "B": 0}]):
+            with self.subTest(rows=rows):
+                html = self.render("@chart-series stacked | rows | X | A, B | Total", rows)
+                self.assertNotIn('="nan', html)
+                self.assertNotIn('="inf', html)
+                self.assertEqual(html.count('<rect class="chart-stack-bar"'), 2)
 
     def test_multi_series_validation(self):
         good = [{"X": "A", "A": 1, "B": 2}]

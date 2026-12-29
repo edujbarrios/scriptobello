@@ -39,6 +39,7 @@ Path({str(marker)!r}).touch()
 @page Guide | /docs/ | hidden
 @nav-group Guides
 @toc off
+@search off
 @download-data report.json | unavailable | Download
 """, encoding="utf-8")
         info = scriptobello.inspect_document(self.source)
@@ -50,6 +51,8 @@ Path({str(marker)!r}).touch()
         self.assertEqual(info["pages"][1]["output"], "docs/index.html")
         self.assertFalse(info["pages"][1]["visible_in_navigation"])
         self.assertFalse(info["pages"][1]["toc"])
+        self.assertTrue(info["pages"][0]["searchable"])
+        self.assertFalse(info["pages"][1]["searchable"])
         self.assertEqual(info["publication_assets"], ["report.json", "source.py"])
         result = subprocess.run([sys.executable, "-m", "scriptobello", str(self.source), "--inspect"],
                                 capture_output=True, text=True, check=True)
