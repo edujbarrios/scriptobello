@@ -2,6 +2,11 @@
 
 _ES = {
     "Home": "Inicio",
+    "Page not found": "Página no encontrada",
+    "Method not allowed": "Método no permitido",
+    "This page does not exist. Return to the homepage.": "Esta página no existe. Vuelve al inicio.",
+    "This site only supports reading pages.": "Este sitio solo permite consultar páginas.",
+    "Back to home": "Volver al inicio",
     "Code changes": "Cambios en el código",
     "Added lines": "Líneas añadidas",
     "Removed lines": "Líneas eliminadas",

@@ -53,7 +53,7 @@ scriptobello web.py
 python -m scriptobello web.py
 ```
 
-Open the local address displayed in the terminal. The preview rebuilds as you save changes. Use `python -m scriptobello web.py --serve` to serve directly in memory without an output directory, `--build --output public` for optional static HTML, and `--check-links` to validate local links before publishing.
+Open the local address displayed in the terminal. The preview rebuilds in memory as you save changes; it does not create HTML files. Use `python -m scriptobello web.py --serve` to serve directly in memory without an output directory, `--build --output public` for optional static HTML, and `--check-links` to validate local links before publishing.
 
 ## Two authoring modes
 

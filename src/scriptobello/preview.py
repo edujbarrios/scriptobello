@@ -1,14 +1,17 @@
 """Development preview with isolated rebuilds and a browser reload endpoint."""
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from base64 import b64decode
 import json
 import os
 from pathlib import Path
-import shutil
+from socketserver import ThreadingMixIn
 import subprocess
 import sys
 import tempfile
 from threading import Lock
-from urllib.parse import urlsplit
+from uuid import uuid4
+from wsgiref.simple_server import WSGIServer, WSGIRequestHandler, make_server
+
+from .server import _application_from_snapshot
 
 _RELOAD_PATH = "/__scriptobello_reload__"
 _IGNORED = {"__pycache__", "build", "dist", "_site", "node_modules", "venv"}
@@ -74,133 +77,108 @@ def watch_snapshot(source: Path) -> dict[str, tuple[int, int]]:
 
 
 class PreviewState:
-    """Keep the last successful build and serialize refreshes."""
+    """Keep the last successful in-memory WSGI app and serialize refreshes."""
 
-    def __init__(self, source: Path, source_format: str, root: Path):
+    def __init__(self, source: Path, source_format: str):
         self.source = source.resolve()
         self.source_format = source_format
-        self.root = root.resolve()
-        self.directory: Path | None = None
-        self.previous: Path | None = None
+        self.app = None
         self.revision = 0
         self.error = ""
-        self.static_runtime = False
         self.snapshot = None
         self.lock = Lock()
 
     def _rebuild(self, snapshot):
         self.snapshot = snapshot
-        staging = Path(tempfile.mkdtemp(prefix="build-", dir=self.root))
-        output = staging / "site"
-        # Run trusted source in a fresh interpreter, without reusing stale
-        # bytecode from edited local imports. No module cache spans generations.
-        command = [sys.executable, "-B", "-X", f"pycache_prefix={staging / 'bytecode'}",
-                   "-m", "scriptobello", str(self.source), "--format", self.source_format,
-                   "--build", "--output", str(output)]
+        # A fresh interpreter and unused cache prefix prevent stale bytecode
+        # for same-length edits. -B ensures no bytecode or HTML is written.
+        cache = Path(tempfile.gettempdir()) / f"scriptobello-unused-{uuid4().hex}"
+        command = [sys.executable, "-B", "-X", f"pycache_prefix={cache}",
+                   "-m", "scriptobello._preview_worker", str(self.source), self.source_format]
         try:
-            result = subprocess.run(command, capture_output=True, text=True, timeout=90)
+            result = subprocess.run(command, capture_output=True, timeout=90)
+            if result.stderr:
+                print(result.stderr.decode("utf-8", errors="replace").rstrip(), file=sys.stderr, flush=True)
             if result.returncode:
-                if result.stderr:
-                    print(result.stderr.rstrip(), file=sys.stderr, flush=True)
-                else:
-                    print(f"Preview build exited with status {result.returncode}", file=sys.stderr, flush=True)
-                raise RuntimeError("Source build failed")
+                raise RuntimeError(f"Source build failed (exit {result.returncode})")
+            payload = json.loads(result.stdout)
+            payload["assets"] = {name: b64decode(value, validate=True)
+                                 for name, value in payload["assets"].items()}
             revision = self.revision + 1
-            snippet = _RELOAD_SCRIPT.replace("__REVISION__", str(revision))
-            static_runtime = False
-            for path in output.rglob("index.html"):
-                html = path.read_text(encoding="utf-8")
-                if 'data-runtime="static"' in html.split("><head>", 1)[0]:
-                    static_runtime = True
-                    continue
-                head, ending, tail = html.rpartition("</body>")
-                if not ending:
-                    raise RuntimeError(f"Missing body in generated page {path.name}")
-                path.write_text(head + f'<script id="scriptobello-live-reload">{snippet}</script>' + ending + tail,
-                                encoding="utf-8")
-            if not (output / "index.html").is_file():
-                raise RuntimeError("Preview build did not produce an index page")
-        except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+            if payload["runtime"] != "static":
+                snippet = _RELOAD_SCRIPT.replace("__REVISION__", str(revision))
+                pages = []
+                for route, html in payload["pages"]:
+                    head, ending, tail = html.rpartition("</body>")
+                    if not ending:
+                        raise RuntimeError("Missing body in generated page")
+                    pages.append((route, head + f'<script id="scriptobello-live-reload">{snippet}</script>' + ending + tail))
+                payload["pages"] = pages
+            app = _application_from_snapshot(payload)
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
             self.error = "Preview build failed. Fix the source and save again; see the terminal for details."
             print(f"ScriptoBello: {exc}", file=sys.stderr, flush=True)
-            shutil.rmtree(staging, ignore_errors=True)
             return
-        if result.stdout.strip():
-            # Exclude the CLI's last output-directory line; retain source print output.
-            lines = result.stdout.rstrip().splitlines()
-            if lines and Path(lines[-1]) == output:
-                lines.pop()
-            if lines:
-                print("\n".join(lines), flush=True)
-        old = self.previous
-        self.previous = self.directory
-        self.directory = output
+        self.app = app
         self.revision = revision
-        self.static_runtime = static_runtime
         self.error = ""
-        if old is not None and old.name == "site" and old.parent.parent == self.root:
-            shutil.rmtree(old.parent, ignore_errors=True)
 
     def refresh(self):
         with self.lock:
             current = watch_snapshot(self.source)
             if current != self.snapshot:
                 self._rebuild(current)
-            return {"revision": self.revision, "error": self.error}
+            return self.app, {"revision": self.revision, "error": self.error}
+
+
+def _response(start_response, status, content_type, data, method):
+    start_response(status, [("Content-Type", content_type), ("Content-Length", str(len(data))),
+                            ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
+                            ("X-ScriptoBello-Runtime", "python")])
+    return [] if method == "HEAD" else [data]
 
 
 def preview(source: Path, *, source_format="auto", host="127.0.0.1", port=8000):
-    """Start a development server that rebuilds on browser polling."""
-    # The hidden prefix also keeps a fallback temp directory out of the watcher.
-    with tempfile.TemporaryDirectory(prefix=".scriptobello-preview-") as directory:
-        state = PreviewState(source, source_format, Path(directory))
-        state.refresh()
-        if state.directory is None:
-            # Even an initially broken document should recover on the next save.
-            placeholder = Path(directory) / "placeholder"
-            placeholder.mkdir()
-            script = _RELOAD_SCRIPT.replace("__REVISION__", "0")
-            (placeholder / "index.html").write_text(
-                '<!doctype html><meta charset="utf-8"><title>ScriptoBello preview</title>'
-                '<body style="background:#161820;color:#f5f5f5;font:18px system-ui;padding:2rem">'
-                '<h1>Preview build failed</h1><p>Fix the source and save to retry.</p>'
-                f'<script id="scriptobello-live-reload">{script}</script></body>',
-                encoding="utf-8")
-            state.directory = placeholder
-        class Handler(SimpleHTTPRequestHandler):
-            def __init__(self, *args, **kwargs):
-                super().__init__(*args, directory=str(state.directory), **kwargs)
+    """Start an in-memory development server that rebuilds on browser polling."""
+    state = PreviewState(source, source_format)
+    state.refresh()
+    script = _RELOAD_SCRIPT.replace("__REVISION__", "0")
+    placeholder = (
+        '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>ScriptoBello preview</title>'
+        '<body style="background:#161820;color:#f5f5f5;font:18px system-ui;padding:2rem">'
+        '<h1>Preview build failed</h1><p>Fix the source and save to retry.</p>'
+        f'<script id="scriptobello-live-reload">{script}</script></body>').encode("utf-8")
 
-            def do_GET(self):
-                if urlsplit(self.path).path == _RELOAD_PATH:
-                    status = state.refresh()
-                    data = json.dumps(status).encode("utf-8")
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/json; charset=utf-8")
-                    self.send_header("Content-Length", str(len(data)))
-                    self.end_headers()
-                    self.wfile.write(data)
-                else:
-                    if state.static_runtime:
-                        state.refresh()
-                        self.directory = str(state.directory)
-                    super().do_GET()
+    def application(environ, start_response):
+        method = environ.get("REQUEST_METHOD", "GET").upper()
+        path = environ.get("PATH_INFO", "/")
+        if method not in {"GET", "HEAD"}:
+            # Do not let unsupported methods trigger code execution.
+            start_response("405 Method Not Allowed", [("Allow", "GET, HEAD"),
+                           ("Content-Type", "text/plain; charset=utf-8"), ("Content-Length", "0")])
+            return []
+        app, status = state.refresh()
+        if path == _RELOAD_PATH:
+            return _response(start_response, "200 OK", "application/json; charset=utf-8",
+                             json.dumps(status).encode("utf-8"), method)
+        if app is None:
+            return _response(start_response, "200 OK", "text/html; charset=utf-8", placeholder, method)
+        return app(environ, start_response)
 
-            def end_headers(self):
-                self.send_header("Cache-Control", "no-store")
-                super().end_headers()
+    class PreviewServer(ThreadingMixIn, WSGIServer):
+        daemon_threads = True
 
-            def log_message(self, format, *args):
-                if urlsplit(self.path).path != _RELOAD_PATH:
-                    super().log_message(format, *args)
+    class Handler(WSGIRequestHandler):
+        def log_message(self, format, *args):
+            if self.path.split("?", 1)[0] != _RELOAD_PATH:
+                super().log_message(format, *args)
 
-        class PreviewServer(ThreadingHTTPServer):
-            daemon_threads = False
-        with PreviewServer((host, port), Handler) as server:
-            print(f"ScriptoBello: http://{host}:{server.server_port}", flush=True)
-            if host not in {"127.0.0.1", "localhost", "::1"}:
-                print("Development preview is not intended for public production use.", file=sys.stderr, flush=True)
-            try:
-                server.serve_forever()
-            except KeyboardInterrupt:
-                pass
+    with make_server(host, port, application, server_class=PreviewServer, handler_class=Handler) as server:
+        print(f"ScriptoBello: http://{host}:{server.server_port}", flush=True)
+        if host not in {"127.0.0.1", "localhost", "::1"}:
+            print("Development preview is not intended for public production use.", file=sys.stderr, flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

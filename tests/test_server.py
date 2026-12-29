@@ -16,11 +16,12 @@ import scriptobello
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def request(app, path="/", method="GET", query=""):
+def request(app, path="/", method="GET", query="", **extra):
     environ = {}
     setup_testing_defaults(environ)
     environ.update(PATH_INFO=path, REQUEST_METHOD=method, QUERY_STRING=query,
                    **{"wsgi.input": BytesIO()})
+    environ.update(extra)
     result = {}
     iterable = validator(app)(environ, lambda status, headers: result.update(
         status=int(status.split()[0]), headers=dict(headers)))
@@ -152,6 +153,54 @@ count = 7
         finally:
             process.terminate()
             process.communicate(timeout=10)
+
+    def test_themed_localized_errors_and_mounted_redirect(self):
+        self.write("@title <Example>\n@language es\n@theme light\n@color #40E0D0\n@page Home | /\n@hero Home\n@page Docs | /docs/\n# Guide")
+        app = scriptobello.create_app(self.source)
+        error = request(app, "/<script>alert(1)</script>", SCRIPT_NAME="/sub folder")
+        self.assertEqual(error["status"], 404)
+        html = error["body"].decode("utf-8")
+        for value in ("Página no encontrada", "Volver al inicio", "&lt;Example&gt;",
+                      'data-theme="light"', "--seed:#40E0D0;", 'href="/sub%20folder/"'):
+            self.assertIn(value, html)
+        self.assertNotIn("<script>", html)
+        self.assertEqual(error["headers"]["X-Robots-Tag"], "noindex, nofollow")
+        self.assertEqual(request(app, "/docs", SCRIPT_NAME="/sub folder")["headers"]["Location"], "/sub%20folder/docs/")
+        self.assertEqual(request(app, "/docs", SCRIPT_NAME="//evil.example")["headers"]["Location"], "/docs/")
+        self.assertIn("Método no permitido", request(app, method="POST")["body"].decode("utf-8"))
+        self.assertEqual(request(app, "/missing/", method="HEAD")["body"], b"")
+
+    def test_opt_in_private_cache_and_conditional_requests(self):
+        self.write("@download-source document.py\n@hero Home")
+        default = request(scriptobello.create_app(self.source))
+        self.assertEqual(default["headers"]["Cache-Control"], "no-store")
+        self.assertNotIn("ETag", default["headers"])
+        app = scriptobello.create_app(self.source, cache=True)
+        first = request(app)
+        etag = first["headers"]["ETag"]
+        self.assertRegex(etag, r'^"[0-9a-f]{64}"$')
+        self.assertEqual(first["headers"]["Cache-Control"], "private, no-cache")
+        self.assertEqual(request(app, "/index.html")["headers"]["ETag"], etag)
+        for tag in (etag, "W/" + etag, '"old", W/' + etag, "*"):
+            for method in ("GET", "HEAD"):
+                with self.subTest(tag=tag, method=method):
+                    result = request(app, method=method, HTTP_IF_NONE_MATCH=tag)
+                    self.assertEqual(result["status"], 304)
+                    self.assertEqual(result["body"], b"")
+                    self.assertEqual(result["headers"]["ETag"], etag)
+                    self.assertNotIn("Content-Length", result["headers"])
+        self.assertEqual(request(app, HTTP_IF_NONE_MATCH='"different"')["status"], 200)
+        self.assertEqual(request(app, "/missing", HTTP_IF_NONE_MATCH="*")["status"], 404)
+        self.assertEqual(request(app, method="POST", HTTP_IF_NONE_MATCH="*")["status"], 405)
+        cached_download = request(app, "/document.py", HTTP_IF_NONE_MATCH="*")
+        self.assertEqual(cached_download["status"], 304)
+        self.assertEqual(cached_download["headers"]["X-Robots-Tag"], "noindex, nofollow")
+        self.write("@hero Updated")
+        updated = request(scriptobello.create_app(self.source, cache=True), HTTP_IF_NONE_MATCH=etag)
+        self.assertEqual(updated["status"], 200)
+        self.assertNotEqual(updated["headers"]["ETag"], etag)
+        with self.assertRaises(ValueError):
+            scriptobello.create_app(self.source, cache="public")
 
     def test_official_application_and_vercel_config(self):
         from website.runtime import create_official_app
