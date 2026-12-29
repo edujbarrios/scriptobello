@@ -16,7 +16,7 @@ from .seo import publication_files, publication_paths
 from .server import create_app, _application, serve_app
 from .agents import diagnose_document, get_schema
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 
 def _build_document(document, output, namespace, *, strict=False):
