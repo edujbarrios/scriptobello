@@ -1,0 +1,70 @@
+name: Announce ScriptoBello 0.1.0 on GitHub
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/announce-v0-1-0.yml']
+permissions:
+  contents: write
+jobs:
+  announce:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm the public PyPI release
+        run: |
+          python - <<'PY'
+          import json, urllib.request
+          with urllib.request.urlopen("https://pypi.org/pypi/scriptobello/0.1.0/json", timeout=30) as response:
+              release = json.load(response)
+          assert release["info"]["version"] == "0.1.0"
+          assert release["info"]["license_expression"] == "MIT AND CC-BY-4.0"
+          assert {"bdist_wheel", "sdist"} <= {f["packagetype"] for f in release["urls"]}
+          PY
+      - name: Create the public GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view v0.1.0 --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release view v0.1.0 --repo "$GH_REPO" --json url,tagName,isDraft,isPrerelease
+            exit 0
+          fi
+          cat > /tmp/release-notes.md <<'NOTES'
+          **One Python file. One command. A website.**
+
+          Introducing ScriptoBello, Python-native web publishing for humans and AI agents. Build websites, documentation, and interactive data reports from a single `.py` file using Python, Markdown, and simple publishing macros. No frontend framework or mandatory third-party runtime dependencies.
+
+          ## What's included
+
+          - Responsive multi-page websites, documentation navigation, search, and automatically derived light/dark themes.
+          - Native macros for components, headings, publication dates, code highlighting, footnotes, charts, cards, metrics, and tables.
+          - Executable Python blocks, native Python comment mode, and API documentation from real signatures and docstrings.
+          - Python-native local previews and WSGI hosting that serve pages directly from memory, plus optional static export.
+          - A machine-readable macro catalog and safe source diagnostics for AI-assisted authoring.
+
+          ## Install
+
+          Requires Python 3.11 or later.
+
+          ```bash
+          pip install scriptobello
+          ```
+
+          Write a `web.py` document and run `python -m scriptobello web.py`.
+
+          ## Resources
+
+          - [Documentation and live examples](https://scriptobello.vercel.app/)
+          - [PyPI package](https://pypi.org/project/scriptobello/0.1.0/)
+          - [AI agent guide](https://scriptobello.vercel.app/agents/)
+          - [Changelog](https://github.com/edujbarrios/scriptobello/blob/v0.1.0/CHANGELOG.md)
+
+          ## Licenses and contributions
+
+          Source code is MIT-licensed; original official documentation is CC BY 4.0. ScriptoBello is an early public beta, actively evolving with frequent functionality, UI, performance, and bug-fix updates. Contributions and reproducible bug reports are welcome!
+
+          Thank you for trying ScriptoBello.
+          NOTES
+          gh release create v0.1.0 --repo "$GH_REPO" --target f6d9f726297076c8aaaecd6c527250fbdfd50c56 --title "ScriptoBello 0.1.0 — Initial public release" --notes-file /tmp/release-notes.md --latest
+          gh release view v0.1.0 --repo "$GH_REPO" --json url,tagName,isDraft,isPrerelease
