@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import tempfile
 import venv
@@ -32,6 +33,11 @@ def main():
                         "assert scriptobello.__version__ == m.version('scriptobello'); "
                         "print('Installed version:', scriptobello.__version__)"],
                        check=True, cwd=work)
+        starter = work / "starter.py"
+        subprocess.run([command, str(starter), "--init", "--template", "report"], check=True, cwd=work)
+        subprocess.run([command, str(starter), "--check-source"], check=True, cwd=work)
+        subprocess.run([command, str(starter), "--build", "--strict", "--output", str(work / "starter")],
+                       check=True, cwd=work)
         output = work / "site"
         subprocess.run([command, str(root / "examples" / "portfolio.py"),
                         "--build", "--output", str(output)], check=True, cwd=work)
@@ -55,6 +61,15 @@ def main():
         html = (dashboard / "index.html").read_text(encoding="utf-8")
         for marker in ('lang="es"', 'class="metric-value">75%', '<details class="details">', 'Copiar código'):
             assert marker in html, marker
+        # The documentation entry point must work with ONLY the installed wheel and copied file.
+        doc = work / "scriptobello_web.py"
+        shutil.copyfile(root / "website/scriptobello_web.py", doc)
+        docs_output = work / "documentation"
+        subprocess.run([command, str(doc), "--check-links"], check=True, cwd=work)
+        subprocess.run([command, str(doc), "--build", "--output", str(docs_output)], check=True, cwd=work)
+        assert len(list(docs_output.rglob("index.html"))) == 10
+        assert 'class="brand-logo"' in (docs_output / "index.html").read_text(encoding="utf-8")
+        assert 'class="footer-copyright"' in (docs_output / "terms/index.html").read_text(encoding="utf-8")
         print(f"Wheel {wheel.name}: clean installation, entry point, link audit and static export passed. No upload.")
 
 

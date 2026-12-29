@@ -6,12 +6,13 @@ build-backend = "setuptools.build_meta"
 name = "scriptobello"
 version = "0.1.0"
 description = "Write Python. Publish the web."
+authors = [{name = "Eduardo Barrios"}]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
 keywords = ["documentation", "static-site", "publishing", "python"]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -25,6 +26,7 @@ plots = ["matplotlib>=3.7"]
 dev = ["matplotlib>=3.7", "playwright", "build", "twine"]
 
 [project.urls]
+Documentation = "https://scriptobello.vercel.app"
 Repository = "https://github.com/edujbarrios/scriptobello"
 Issues = "https://github.com/edujbarrios/scriptobello/issues"
 
@@ -33,3 +35,6 @@ scriptobello = "scriptobello.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+scriptobello = ["assets/*.png"]

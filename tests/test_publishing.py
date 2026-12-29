@@ -51,7 +51,9 @@ Unique keyword and </script> literal.
 @button Home | /
 """)
             output = scriptobello.build(source, Path(directory) / "public")
-            home = _Document((output / "index.html").read_text())
+            home_html = (output / "index.html").read_text()
+            self.assertIn('<details class="toc-disclosure" open><summary>On this page</summary>', home_html)
+            home = _Document(home_html)
             guide = _Document((output / "docs" / "intro" / "index.html").read_text())
             self.assertIn("cafe", home.ids)
             self.assertIn("cafe-2", home.ids)
@@ -61,6 +63,53 @@ Unique keyword and </script> literal.
             self.assertIn("docs/intro/index.html#start", [r["url"] for r in json.loads(home.search)])
             self.assertIn("Unique keyword and </script> literal.", home.search.replace("\\u003c", "<"))
             self.assertNotIn("</script>", home.search)
+
+    def test_search_opt_out_is_per_page_not_access_control(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "site.py"
+            source.write_text("""@title Example
+@page Home | /
+@hero Welcome
+@button Terms | /terms/
+@page Terms | /terms/ | hidden
+@search off
+@hero Distinct legal text
+@page Notes | /notes/ | hidden
+@hero Searchable notes
+@page Guide | /guide/
+@hero Find me
+""", encoding="utf-8")
+            pages = scriptobello.render_pages(source)
+            for path, html in pages.items():
+                with self.subTest(path=path):
+                    index = _Document(html).search
+                    records = json.loads(index)
+                    self.assertFalse(any("terms/" in row["url"] or row["title"] == "Distinct legal text" for row in records))
+                    self.assertTrue(any(row["title"] == "Searchable notes" for row in records))
+                    self.assertTrue(any(row["title"] == "Find me" for row in records))
+            self.assertIn("Distinct legal text", pages["terms/index.html"])
+            self.assertEqual(scriptobello.validate(source), [])
+
+    def test_no_search_controls_when_all_pages_opt_out(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "site.py"
+            source.write_text("@search off\n@hero Home", encoding="utf-8")
+            html = scriptobello.render_pages(source)["index.html"]
+            self.assertNotIn('id="site-search-input"', html)
+            self.assertNotIn('id="site-search-data"', html)
+            self.assertNotIn('id="site-search-runtime"', html)
+            self.assertIn('id="theme-toggle"', html)
+            self.assertFalse(scriptobello.inspect_document(source)["pages"][0]["searchable"])
+
+    def test_directive_typo_uses_line_number_and_suggestion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "site.py"
+            source.write_text("@title Example\n@secton Typo", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r":2: invalid directive @secton; did you mean @section"):
+                scriptobello.inspect_document(source)
+            source.write_text("@title Example\n@xyzzy Unknown", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r":2: invalid directive @xyzzy"):
+                scriptobello.inspect_document(source)
 
     def test_rich_autodoc_without_descriptor_execution(self):
         class Widget:
@@ -106,7 +155,7 @@ Unique keyword and </script> literal.
 """)
             output = scriptobello.build(source, Path(directory) / "public", namespace={"fig": Figure()})
             html = (output / "index.html").read_text()
-            for value in ("<li>First</li>", "<em>Emphasis</em>", "<blockquote>Quote</blockquote>",
+            for value in ("<li>First</li>", "<em>Emphasis</em>", "<blockquote><p>Quote</p></blockquote>",
                           'class="callout"', 'data:image/png;base64,', 'alt="A chart"'):
                 self.assertIn(value, html)
             self.assertNotIn('href="javascript:', html)

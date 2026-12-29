@@ -1,0 +1,195 @@
+Section headings appear in a collapsible **On this page** navigation panel when the page table of contents is enabled. It works with keyboard controls and without browser scripts.
+
+## Site settings and navigation
+
+Metadata directives apply to the entire site.
+
+- `@title Project name` sets the site name; `@site` is an alias.
+- `@color #8B5CF6` derives contrasting palettes automatically from a single HEX value (#RGB or #RRGGBB). New visitors see dark mode first.
+- `@navigation sidebar` switches to a documentation-style sidebar; `@navigation top` is the default. On narrow screens the sidebar becomes a compact horizontally scrollable menu.
+- `@nav-group Guides` groups consecutive visible pages under a sidebar heading. Put it after each relevant `@page` directive.
+- `@pagination on` enables previous/next links at the bottom of visible pages (off by default). Hidden pages do not appear in the sequence.
+- `@width wide` allows a wider main content area for dashboards, chart galleries and tables. Put it after the relevant `@page` directive; `@width normal` is the default.
+- `@toc off` hides the current page's table of contents; `@toc on` restores it. Heading anchors and search still work.
+- `@search off` excludes the current page from the internal search index; `@search on` restores inclusion. Place it after the relevant page directive. The page remains published and accessible, including through its links; this is not privacy or authentication.
+- `@theme dark` (default) or `@theme light` sets the initial palette; interactive viewers can still switch themes.
+- `@runtime static` generates script-free pages with no browser-script controls. Native links, details, progress, all tab panels and language-aware code remain readable. Default `@runtime interactive` adds search, code copying, keyboard tabs and a theme toggle.
+- `@description Text` sets the fallback HTML description.
+- `@page-description Text` overrides the description of the current page; put it after the page directive.
+- `@base-url https://example.com/docs/` enables canonical URLs, social metadata and a sitemap for a known deployment address.
+- `@robots noindex` requests that crawlers not index a draft and omits the sitemap. It is not access control.
+- `@language es` sets the document language and, for English or Spanish, localizes the built-in controls. Other tags fall back to English labels; author text remains unchanged.
+- `@page Label | /route/` creates a page. The first page must be /. Paths are portable, ASCII routes and unique ignoring case; Windows-reserved names are rejected.
+- `@page Label | /route/ | hidden` keeps a page out of the primary menu while still building it, indexing it for search by default, and allowing links. It is not an access control.
+- `@hero Heading | Optional subtitle` creates a primary heading with an optional introduction; `@section Heading` creates a section heading.
+
+Known internal links are rewritten to relative index.html paths for portable static hosting. Heading anchors and a table of contents are generated automatically.
+
+## Responsive UI compositions
+
+- `@grid compact|balanced|spacious` creates an automatically wrapping grid (balanced by default). Each direct child block is a cell; close with `@end`.
+- `@split equal|left|right` arranges exactly two `@pane Title` blocks. The default is equal; left or right gives that pane 60% of the available width after the gap. Titles are optional. Close each pane and the split with `@end`; on narrower screens panels stack.
+- `@link-card Title | URL | Description` creates a full-card link with plain-text title and optional description. Internal links and explicitly exported downloads are rewritten portably.
+- `@profile Name | Role | Image` opens a profile with optional role and image path or HTTP(S) URL. The portrait uses initials when omitted. Add any body components and close with `@end`.
+- `@timeline Title` contains one or more `@event Date | Title` blocks, each closed by `@end`; close the timeline too. Dates are text and events retain author order.
+- `@faq Title` contains `@question Question` blocks with answers and matching `@end`. Add `| open` to an individual question for an initially expanded answer. The native disclosure is keyboard accessible and needs no scripts.
+
+See the [live responsive UI component gallery](#responsive-ui-components).
+
+## Technical documentation
+
+- `@properties Heading` contains one or more `@property Name | Value` lines. Both fields support inline Markdown; the optional heading becomes a section anchor. Close the list with `@end`.
+- `@diff before | after | Title` compares two Python string variables and renders a unified diff with context, addition/removal counts, and final-newline changes. The title is optional; the component reads no files and executes neither string. Each input is limited to 500 lines and 128,000 characters, and CRLF/CR line endings are normalized.
+- `@file-tree paths | Caption` renders a nested tree from a Python list of relative path strings. End a directory path with `/`. Paths are display-only: no file is read. Folders sort before files; up to 150 paths and eight levels are accepted.
+- `@endpoint GET | /v1/projects/{id} | Summary` opens an HTTP reference entry. Add explanatory Markdown, tables, code or other components, then close with `@end`. The heading gets a linkable anchor. This is documentation, not a live API request.
+- `@shortcut Ctrl+K | Search` displays a keyboard shortcut with semantic key labels. Use plus signs to separate up to five keys.
+
+See the [live technical component gallery](#technical-documentation-components) and [split layouts, properties and code diffs](#split-layouts-properties-and-code-diffs).
+
+## Footer and legal links
+
+```python
+import scriptobello
+
+@title My project
+@footer Made with ScriptoBello
+@copyright 2026 | Your name
+@terms /terms/
+@privacy /privacy/
+
+@hero Welcome
+
+@page Terms | /terms/ | hidden
+# Terms of use
+Your own reviewed terms.
+
+@page Privacy | /privacy/ | hidden
+# Privacy notice
+Your own reviewed privacy information.
+```
+
+The footer is shared by every page. Add optional rights and license labels with `@rights` and `@license`. Use `@terms`, `@privacy`, `@cookies`, `@legal` and `@contact` for standard legal links with English or Spanish labels. Contact accepts an email address or URL. Use the repeatable `@footer-link` directive for custom links, including a copyright page or source repository. Use `@footer` for custom text. Copyright text and footer links are opt-in: ScriptoBello never assigns an owner or legal terms to your site. The copyright string is plain text; the footer supports the Markdown inline subset. Use your actual rights holder and reviewed documents.
+
+## Markdown and code
+
+Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced code gets language-specific syntax highlighting, a language label and a copy button (or manual selection if clipboard access is unavailable). Python uses the standard-library tokenizer; other supported languages use lexical highlighting generated in Python, not an external frontend library. Unknown languages remain plain, escaped text. This is a limited Markdown subset, not full CommonMark.
+
+### Supported languages
+
+Python (`py`), JavaScript (`js`, `jsx`), TypeScript (`ts`, `tsx`), shell (`bash`, `sh`, `shell`), JSON, HTML/XML/SVG, CSS, SQL, YAML (`yml`), TOML and R are supported. Add the language immediately after the opening fence. Here are several examples as rendered by ScriptoBello:
+
+```python
+from statistics import mean
+
+scores = [80, 91, 94]
+print(mean(scores))
+```
+
+```javascript
+const project = { name: "ScriptoBello", stable: false };
+console.log(project.name);
+```
+
+```json
+{"theme": "dark", "color": "#40E0D0", "version": 1}
+```
+
+```bash
+scriptobello web.py --build --strict --output public
+```
+
+```sql
+SELECT name, version
+FROM packages
+WHERE language = 'Python';
+```
+
+Syntax colors derive from the same HEX seed as the interface; switch the theme to see the accessible light palette. Code examples are inert, and copying returns the original snippet without markup.
+
+### Rich Markdown and code labels
+
+Indent adjacent list items to build nested lists (up to eight levels). Use a blockquote starting with `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` or `> [!CAUTION]` for GitHub-style alerts. Consecutive quote lines form paragraphs. Add `| filename.py` after the language of a fenced code block to label it.
+
+In direct document mode, use `@code python | example.py` and `@end` for explicitly inert code, or `@exec cell-id | Optional title` and `@end` for trusted executable cells. See [the executable example](/data/#executable-python-cells) for the distinction. Native Python comment documents can use fenced code and result macros.
+
+### Downloadable source
+
+Use `@download-source document.py` to export the complete source document, then `@button Download source | /document.py` to link to it. This is opt-in. The output is an exact copy, including all code and comments: review and remove secrets or private information before publishing. Use an output directory separate from the input file. This documentation uses this feature to make its own [standalone source](/scriptobello_web.py) available.
+
+Use `@include content/guide.md` to organize a larger site into document-relative UTF-8 Markdown fragments. Includes are limited to 1 MiB and must remain within the document directory. They are rendered as Markdown only: Python blocks and macros inside a fragment are not executed. Links inside fragments use the same site-page link rules, not the fragment's filesystem directory.
+
+### Tables, checklists and strikethrough
+
+| Feature | Status | Count |
+| --- | :---: | ---: |
+| Starter templates | Ready | 3 |
+| Documentation pages | Ready | 10 |
+
+Use pipe-delimited rows with a colon at both ends of a separator for centered values, or a trailing colon for right alignment. Escape a pipe with a backslash or put it inside inline code. All rows must have the same number of cells.
+
+- [x] Create the document
+- [x] Validate the source
+- [ ] Review the publication
+
+Use Markdown task markers for read-only checklists, and `~~old text~~` for strikethrough: ~~old text~~. Status labels are localized in English and Spanish. The checkboxes are not interactive.
+
+## Layouts and reusable components
+
+```python
+import scriptobello
+
+@title Layout example
+
+@columns 2
+@card Start here
+Read the documentation.
+@button View docs | https://example.com/
+@end
+
+@card More
+@details What is ScriptoBello?
+It creates portable HTML from Python documents.
+@end
+@end
+@end
+
+@callout tip | Use @end to close every nested layout.
+```
+
+- `@button Label | URL` creates a primary link styled as a button; add `| secondary` for an outlined alternative. Group buttons or data downloads horizontally with `@actions` and close with `@end`.
+- `@lead Text` creates introductory prose; `@badge success | Ready` adds a labeled status pill (neutral, info, success, warning, danger).
+- `@quote Text | Attribution` and `@definition Term | Definition` create semantic quote and definition blocks.
+- `@admonition tip | Optional title` opens an alert that can contain Markdown and other components. Close it with `@end`. Types: note, tip, info, warning, important, caution.
+- `@callout note | Text` highlights a note, tip, info or warning.
+- `@columns 2` (2, 3 or 4) and `@end` create responsive content groups.
+- `@card Title` and `@end` create a card; the title is optional.
+- `@details Title` and `@end` create an accessible expandable section.
+- `@gallery 3` and `@end` create a responsive image gallery (2–4 columns).
+- `@image path.png | Alt text | Optional caption` embeds media. Local PNG, JPEG, GIF, WebP and AVIF files up to 10 MiB must stay inside the document directory. Explicit HTTP(S) image URLs also work, but require a network connection.
+- `@end` closes the current layout or Python block.
+
+## Additional components
+
+Use these macros to add structured content, keeping authoring entirely in Python documents.
+
+- `@logo scriptobello` uses the bundled project logo in the site navigation and as the favicon. For your own brand, give a local image path (or explicit HTTP(S) image URL). The site title remains accessible; the logo is decorative.
+- `@tabs Label` contains one or more `@tab Title` blocks, each closed by `@end`; close the parent with another `@end`. Tabs support arrow keys, Home and End, and deep links to a heading open the appropriate panel. All panels remain readable if JavaScript is unavailable.
+- `@steps Label` contains `@step Title` blocks and presents a numbered, semantic ordered list.
+- `@progress value | maximum | Label` renders a native accessible progress indicator. Use finite numbers or names of Python variables; values must be between zero and the positive maximum.
+- `@code-file examples/demo.py | python | 2:8` shows lines 2–8 from a document-relative source file without executing it. Both the language and inclusive range are optional; leave the language field empty to infer it, e.g. `@code-file demo.py | | 2:8`. Supported text/code files must be UTF-8, no larger than 256 KiB, and inside the document directory. Review their contents before publishing; the chosen lines are displayed publicly.
+
+The live gallery below demonstrates tabs, steps and a progress indicator. For a standalone example, see [components.py](https://github.com/edujbarrios/scriptobello/blob/main/examples/components.py).
+
+## Accessible controls
+
+All pages have a skip-to-content link and responsive layouts. Interactive mode adds theme switching and local search. Open search with Ctrl/Cmd+K; use arrow keys and Enter to navigate results. Search covers included page titles, headings and the first 1,500 characters of text within each section. If every page opts out, the search control is omitted automatically. The theme toggle remains available.
+
+See [data components and automated API documentation](/data/) for `@python`, `@metric`, `@table`, `@plot`, `@autodoc` and `@autodoc-package`.
+
+## Troubleshooting
+
+- If a layout reports an unclosed block, close each card, column group, details section or gallery with its own end directive.
+- If a variable cannot be found, define it in a Python block or a leading import before building. Check spelling and remember that data components accept variable names, not arbitrary Python expressions.
+- If a local file cannot be found, resolve it from the document directory. Includes must be regular local Markdown files; media paths must also remain inside the document directory.
+- If a code sample contains a fenced block, use four or more backticks for its outer fence. A shorter inner fence remains literal.
+- If the link audit finds an invalid path or anchor, use an existing page route or generated heading anchor and run the audit again.

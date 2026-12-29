@@ -17,13 +17,16 @@ def page_url(current: str, target: str) -> str:
     return posixpath.relpath(end, start=start)
 
 
-def safe_url(url: str, *, current: str = "/", routes: set[str] | None = None) -> str:
+def safe_url(url: str, *, current: str = "/", routes: set[str] | None = None, assets: set[str] | None = None) -> str:
     url = url.strip()
     if not url or any(ord(char) < 32 for char in url) or "\\" in url:
         raise ValueError("Invalid URL")
     parsed = urlsplit(url)
     if parsed.scheme not in {"", "http", "https", "mailto"} or url.startswith("//"):
         raise ValueError("Unsupported URL")
+    if assets and not parsed.scheme and parsed.path.startswith("/") and parsed.path.lstrip("/") in assets:
+        relative = posixpath.relpath(parsed.path.lstrip("/"), start=current.strip("/") or ".")
+        return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
     if routes is not None and not parsed.scheme and parsed.path.startswith("/"):
         canonical = "/" + parsed.path.strip("/") + "/" if parsed.path.strip("/") else "/"
         if canonical in routes:
@@ -64,7 +67,7 @@ class Heading:
 _RESERVED_IDS = {"main-content", "theme-toggle", "site-search", "site-search-input",
                  "site-search-results", "site-search-status", "site-search-list",
                  "site-search-data", "site-search-runtime", "code-copy-runtime",
-                 "scriptobello-live-reload"}
+                 "scriptobello-live-reload", "tabs-runtime"}
 
 
 @dataclass
@@ -74,6 +77,8 @@ class Navigation:
     headings: list[Heading] = field(default_factory=list)
     used: set[str] = field(default_factory=lambda: set(_RESERVED_IDS))
     language: str = "en"
+    assets: set[str] = field(default_factory=set)
+    interactive: bool = True
 
     def tr(self, message: str) -> str:
         return translate(self.language, message)
@@ -90,8 +95,29 @@ class Navigation:
         body = escape(label) if rendered is None else rendered
         return f'<h{level} id="{escape(anchor, quote=True)}">{body}</h{level}>'
 
+    def unique_id(self, prefix: str) -> str:
+        """Reserve a stable HTML ID without creating a table of contents entry."""
+        base = slug(prefix)
+        value = base
+        number = 2
+        while value in self.used:
+            value = f"{base}-{number}"
+            number += 1
+        self.used.add(value)
+        return value
+
+    def download_attribute(self, url: str) -> str:
+        """Make opted-in source links actual downloads on static hosts."""
+        parsed = urlsplit(url)
+        if parsed.scheme or parsed.netloc:
+            return ""
+        path = posixpath.normpath(posixpath.join(self.current.strip("/"), parsed.path))
+        if path in self.assets and path.endswith((".py", ".csv", ".json")):
+            return ' download'
+        return ""
+
     def url(self, url: str) -> str:
-        return safe_url(url, current=self.current, routes=self.routes)
+        return safe_url(url, current=self.current, routes=self.routes, assets=self.assets)
 
     def toc(self) -> str:
         entries = [item for item in self.headings if 2 <= item.level <= 4]
@@ -101,7 +127,8 @@ class Navigation:
         items = "".join(f'<li class="toc-level-{entry.level - base}"><a href="#{escape(entry.anchor)}">'
                         f'{escape(entry.label)}</a></li>' for entry in entries)
         label = escape(self.tr("On this page"), quote=True)
-        return f'<aside class="toc" aria-label="{label}"><h2>{label}</h2><ul>{items}</ul></aside>'
+        return (f'<aside class="toc" aria-label="{label}"><details class="toc-disclosure" open>'
+                f'<summary>{label}</summary><ul>{items}</ul></details></aside>')
 
 
 class _Sections(HTMLParser):

@@ -17,7 +17,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_text_and_accent_contrast(self):
         for seed in ("#000000", "#FFFFFF", "#00FF00", "#FF0000", "#0000FF",
-                     "#808080", "#8B5CF6", "#0D9488", "#FFC0CB"):
+                     "#808080", "#40E0D0", "#8B5CF6", "#0D9488", "#FFC0CB"):
             for dark in (True, False):
                 with self.subTest(seed=seed, dark=dark):
                     colors = palette(seed, dark=dark)
@@ -26,6 +26,8 @@ class ThemeTests(unittest.TestCase):
                         for surface in ("bg", "surface", "hero", "code"):
                             self.assertGreaterEqual(contrast(colors[text], colors[surface]), 4.5)
                     self.assertGreaterEqual(contrast(colors["accent"], colors["on-accent"]), 4.5)
+                    for style in ("string", "number", "property", "variable"):
+                        self.assertGreaterEqual(contrast(colors[f"syntax-{style}"], colors["code"]), 4.5)
 
     def test_native_and_dsl_color(self):
         with tempfile.TemporaryDirectory() as output:

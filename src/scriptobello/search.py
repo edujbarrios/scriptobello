@@ -106,6 +106,9 @@ SEARCH_JS = """
             input.select();
         }
     });
+    box.addEventListener("focusout", event => {
+        if (event.relatedTarget && !box.contains(event.relatedTarget)) close();
+    });
     document.addEventListener("click", event => {
         if (!box.contains(event.target)) close();
     });

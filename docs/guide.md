@@ -85,6 +85,8 @@ visitor's explicit choice is stored locally in the browser, per site title
 and origin; it persists across pages and visits when browser storage is
 available. No server, third-party scripts or separate theme files are required.
 
+Use `@theme light` to set the initial light palette. To generate no browser scripts, add `@runtime static`; details, links, progress and visible tab sections remain available without JavaScript. Interactive mode is the default, with search, copy controls, tabs and a theme switch. A static preview rebuilds on manual refresh.
+
 ## Alternative: native Python comments
 
 ```python
@@ -129,10 +131,10 @@ scriptobello web.py --build
 By default the CLI preview reloads automatically when the open browser polls
 and detects changes in the source document, nearby Python modules or common
 local data files. Each rebuild runs the trusted document in a fresh Python
-interpreter, so code and imported module changes take effect. A failed
+interpreter, so code and imported module changes take effect. The preview transports rendered pages and assets in memory; no HTML files or temporary site directory are generated. A failed
 rebuild keeps the last successful site visible and shows a notice; saving
 again retries. If the first build fails, the preview shows a recoverable error
-page. `--no-reload` serves only a snapshot, and `--build` never includes the
+page. `--no-reload` and `--serve` serve only a snapshot from memory, and `--build` never includes the
 development reload script.
 
 The watcher covers the document directory and its subdirectories and excludes
@@ -177,6 +179,10 @@ In native mode, only top-level Python comment lines become content. Place a Mark
 | `@description: Description` | Site description meta tag |
 | `@language: es` | HTML document language and localized built-in interface |
 | `@footer: Text` | Custom footer content |
+| `@copyright: 2026 | Your name` | Optional plain-text copyright notice |
+| `@footer-link: Terms \| /terms/` | Shared footer link (repeat for additional links) |
+| `@page: Terms \| /terms/ \| hidden` | Page outside primary navigation |
+| `@include: content/guide.md` | Render a local Markdown fragment |
 
 ### Layout and media
 
@@ -225,11 +231,21 @@ For a runnable layout example without external assets:
 scriptobello examples/landing.py
 ```
 
-Fenced Python code in rendered documents is syntax-highlighted by the
-standard-library tokenizer, with HTML escaping and a plain-text fallback
-for incomplete snippets. Fenced code blocks include a copy button when JavaScript is available. If clipboard access is blocked, the original code is selected for manual copying.
+Fenced code blocks highlight Python, JavaScript, TypeScript, Shell, JSON, HTML/XML, CSS, SQL, YAML, TOML and R (including common fence aliases such as `py`, `js`, `ts`, `sh` and `yml`). The Python tokenizer handles Python; other languages use lightweight lexical highlighting. Unsupported languages and incomplete Python snippets remain escaped text. Each code block displays its language and preserves the exact snippet text for clipboard copying. Colors are generated from the site seed with readable contrast in both modes. Raw code is never executed by the highlighter.
+
+To publish the document itself, opt in with `@download-source filename.py` and link to `/filename.py` (or use a button). The static export copies the original document bytes and rewrites links even on nested pages. No source is exported by default. Review the entire source for confidential information, credentials and private comments first: the complete document will become publicly downloadable. Use a separate output directory.
 
 The first page must use `/`. Page routes are case-insensitively unique and may not use Windows-reserved path names, so exports work across platforms. Module, table and metric names refer to variables in the document namespace; arbitrary expressions are not evaluated.
+
+### More publication components
+
+- `@logo scriptobello` embeds the bundled logo and favicon; specify a document-relative image or explicit HTTP(S) URL to use your own.
+- `@tabs Label` with `@tab Title` children creates keyboard-friendly tabs. Close each child and the parent with `@end`. Content remains visible without JavaScript, and deep links reveal their panels.
+- `@steps Label` with `@step Title` children creates a numbered list of instructions.
+- `@progress value | maximum | Label` uses Python numeric variables or literal numbers, with finite values from zero to a positive maximum.
+- `@code-file path.py | python | 2:8` includes selected source lines without executing them. Language and inclusive one-based range are optional. Only regular, document-relative, non-hidden UTF-8 files of supported code/text types up to 256 KiB are permitted. Review snippets for private data.
+
+Try `scriptobello examples/components.py` or visit the [live component gallery](https://scriptobello.vercel.app/authoring/#live-component-gallery).
 
 ### Metric cards and expandable sections
 
@@ -300,8 +316,10 @@ Try `scriptobello examples/package_docs.py --build`.
 
 Pages automatically receive stable section anchors and a table of contents.
 A compact client-side search index covers page titles, headings and the first
-1,500 characters of text within each section. All generated pages include the
-index, so searching needs no server or third-party service. Known internal
+1,500 characters of text within each section. Interactive pages include the
+index, so searching needs no server or third-party service. Apply `@search off`
+to a page to omit it from the index. If all pages opt out, search is omitted;
+this does not make any page private or change crawler metadata. Known internal
 page links are relative and target `index.html`, making the exported site
 portable to a subfolder, GitHub Pages or a local directory.
 
@@ -335,7 +353,7 @@ Try `pip install matplotlib` and
 - Self-contained static HTML per page; no runtime dependencies.
 - Direct DSL and backwards-compatible Python native mode.
 - Multipage navigation, heading anchors, automatic contents, local cross-page search.
-- Markdown subset, Python syntax highlighting, buttons, callouts, tables and optional Matplotlib charts.
+- Markdown subset, multilingual syntax highlighting, buttons, callouts, tables and optional Matplotlib charts.
 - Responsive cards, columns, galleries, metric cards, expandable sections, portable images and document metadata.
 - English/Spanish generated UI, keyboard search (Ctrl/Cmd+K, arrow keys and Enter), code copying, skip-to-content and offline link validation.
 - Automatic API references with signatures, docstrings, methods and properties.
@@ -344,21 +362,44 @@ Try `pip install matplotlib` and
 - Run only trusted source files: Python code executes normally.
 - Planned: full CommonMark, more docstring conventions, interactive plots, production deployment documentation and an open-source release.
 
+## Direct Python serving
+
+```bash
+python -m scriptobello web.py --serve
+```
+
+This local server prepares the trusted document once in memory and writes no HTML files. Use the default CLI preview if you need live reload. For a managed WSGI server or Vercel Python function:
+
+```python
+import scriptobello
+
+app = scriptobello.create_app("web.py", execute=True)
+```
+
+By default create_app does not execute Python code: supply namespace=values instead. The app validates internal links, serves GET and HEAD for declared pages and explicitly published downloads, and responds with 404 to unknown paths. Restart it to refresh the snapshot. It is not a request-driven Python execution environment. See the [Vercel deployment guide](https://scriptobello.vercel.app/publishing/#deploy-a-python-app-to-vercel). Static export remains optional.
+
+## Programmatic publishing
+
+Use `scriptobello.init_document("web.py")` to create a starter without overwriting existing files, `scriptobello.render_pages("web.py", namespace=values)` to return a mapping of output paths to HTML, or `scriptobello.validate("web.py", namespace=values)` to check internal links without writing anything. An empty validation issue list means the checks passed; invalid source or rendering raises an exception. These functions do not execute Python document code. Provide variables required by the document through the namespace, and use `build` for static output including publication assets.
+
+To match your Python charts to the site, use `scriptobello.generate_palette("#40E0D0", dark=True)`: a dictionary of the renderer's semantic HEX colors. The [live API reference](https://scriptobello.vercel.app/api/) documents every public function.
+
+You can export a validated, reproducible deployment ZIP with `scriptobello.export_zip("web.py", "site.zip", namespace=values)` or `scriptobello web.py --archive site.zip`. Archives never overwrite files and include only generated pages and opted-in publication assets.
+
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Optional JavaScript runtime smoke test (requires Node.js):
+Browser integration tests are written in Python with Playwright, including theme persistence, search, clipboard, accessibility and live-reload recovery. No Node.js tooling or JavaScript test files are needed.
 
 ```bash
-scriptobello examples/portfolio.py --build
-node tests/test_theme_runtime.cjs _site
-node tests/test_search_runtime.cjs _site
+python -m pip install -e ".[dev]"
+python -m playwright install chromium
+python scripts/check_browser.py
+python scripts/check_official_site.py
 ```
-
-These tests exercise the generated theme and search scripts with a simulated DOM and storage.
 
 ## Validate and rebuild safely
 
@@ -391,12 +432,6 @@ For offline testing with existing setuptools/wheel tooling, add
 a clean virtual environment, installs the wheel without dependencies, checks
 the installed version and CLI entry point, and renders the portfolio example.
 It does not publish to PyPI.
-
-Optional live-reload browser-runtime test with Node.js:
-
-```bash
-python -c "from scriptobello.preview import _RELOAD_SCRIPT; print(_RELOAD_SCRIPT.replace('__REVISION__', '1'))" | node tests/test_reload_runtime.cjs
-```
 
 See [RELEASING.md](../RELEASING.md) for the manual release gate.
 
@@ -433,10 +468,29 @@ These optional site-wide directives work in direct documents and native Python c
 
 The license is a plain-text label, not a license grant. Legal links accept safe URLs; define the corresponding internal pages with `@page` or use external URLs. Contact accepts an email address or URL. Labels follow the English or Spanish interface. No legal documents or cookie consent mechanisms are generated automatically. Use `--check-links` to validate internal destinations.
 
+## Footer, legal pages and modular content
 
-## SEO and social previews
+Set `@copyright 2026 | Your name` and one or more `@footer-link Label | /route/` directives at the top level. They are displayed in every page's footer. The copyright year and owner are plain text; footer labels and URLs are escaped. Add `| hidden` to an explicit page route to omit that page from main navigation. Hidden pages are still published, searchable by default and accessible by links, not private. Use `@search off` to omit a page from internal search. Define your own reviewed legal text; ScriptoBello does not assign legal terms or ownership automatically.
 
-Optional site-wide macros (also supported as native Python comments):
+Use `@include content/guide.md` to reuse UTF-8 Markdown fragments. Includes are limited to 1 MiB and must remain inside the document's directory. Their contents are Markdown only and cannot execute Python or macros. Links use the site page's route, not the fragment file's directory. Use an outer fence with four or more backticks to show fenced code in an example without activating its macros.
+
+## Official documentation
+
+The project's full standalone documentation source is [scriptobello_web.py](../website/scriptobello_web.py). Run `scriptobello website/scriptobello_web.py` from the checkout. The [maintenance guide](../website/README.md) explains synchronization, version validation and the gated Vercel deployment.
+
+## Starter documents and strict builds
+
+Create a single .py file with `scriptobello web.py --init --template website`. Choose `docs` or `report` for other starter layouts, `--color "#8B5CF6"` for the initial palette, or `--format python` to generate a native Python document. Existing files are never overwritten.
+
+Use `scriptobello web.py --check-source` to parse document structure, compile Python without executing it, and check local Markdown includes. It does not import user modules or validate Python values, runtime behavior, rendered links, or plots. Use `--check` and `--check-links` with trusted documents for execution-based checks. Use `--build --strict` to render and audit local links exactly once before writing any generated files. The Python API also accepts `build(source, strict=True)`.
+
+## Publication metadata
+
+Use `@base-url https://example.com/docs/` with the site's actual public deployment address to generate canonical URLs, Open Graph title/description metadata, and sitemap.xml. The URL must be an absolute HTTP(S) URL with an optional simple path prefix; credentials, queries and fragments are not accepted. The sitemap includes all generated pages, including pages hidden from navigation. Link to it using `/sitemap.xml` for a portable rewritten link. If no base URL is provided, no sitemap is generated. Add `@page-description Text` after a page directive to override the site's description for that page. Add `@robots noindex` for a draft site; this emits a noindex/nofollow meta tag and omits the sitemap. Noindex is a crawler request, not access control.
+
+### SEO and social previews
+
+Optional site-wide macros enable or customize Open Graph previews even without a base URL:
 
 ```python
 @seo-title Example project
@@ -444,4 +498,80 @@ Optional site-wide macros (also supported as native Python comments):
 @seo-image https://example.com/preview.png
 ```
 
-These generate Open Graph metadata on every page. The SEO description overrides the HTML meta description; the HTML page title remains unchanged. Images require an absolute HTTP(S) URL. No external service or dependency is required.
+The title changes only the social preview, not the browser title. The SEO description overrides both the normal and social descriptions on every page; omit it to keep individual page descriptions. The image must be an absolute HTTP(S) URL without credentials or whitespace. The library never fetches it. Canonical URLs, sitemap and robots settings continue to work independently.
+
+
+## Additional Markdown formatting
+
+Write a table with leading/trailing pipes and a separator row:
+
+```markdown
+| Feature | Status | Count |
+| --- | :---: | ---: |
+| Preview | Ready | 3 |
+| Docs | Draft | 10 |
+```
+
+A colon at each end centers cells; a trailing colon right-aligns them. Escape a pipe as \| or put it in inline code. All cells are escaped and use the inline Markdown subset. Rows must have the same number of columns. Use `- [x] Done` and `- [ ] Pending` for read-only checklists (localized status labels), and `~~old text~~` for strikethrough. These are static display elements, not interactive forms.
+
+## Executable reports and richer Markdown
+
+In direct mode, `@exec name | Optional title` opens a complete top-level Python cell; close it with `@end`. Its code and bounded, escaped stdout appear together. Cells run once in document order in the same namespace as ordinary Python blocks. Errors abort the build. Use only trusted source; the execution is not sandboxed. The non-executing programmatic API shows cell source and a "Not executed" notice. Use `@result variable | Optional label` for a literal result and `@markdown variable` for generated Markdown (no macros or Python inside that text are executed). Both work in native Python documents.
+
+Fenced examples and `@code python | example.py` blocks are inert. Add a filename to a fence with the same pipe syntax. Nested lists, GitHub-style blockquote alerts, `@admonition`, `@lead`, `@badge`, `@quote`, `@definition`, optional hero subtitles and secondary buttons are supported. See [the live gallery](https://scriptobello.vercel.app/authoring/) and [the executable report](../examples/executed_report.py).
+
+## Dependency-free charts and documentation navigation
+
+Use `@chart bar | records | Month | Sales | Monthly sales` to generate a native SVG chart, with a data table and adaptive theme colors. Other chart types are line (record order), scatter (numeric x and y), area (zero baseline), horizontal (horizontal bars), and donut (nonnegative values, positive total, up to five categories). All non-donut single-series types support up to 60 records; all data must be finite. Axes use rounded, distinct ticks.
+
+Compare shared-unit numeric columns using `@chart-series line | records | Month | Actual, Target | Trend` or `@chart-series bar | records | Month | Actual, Target | Comparison`. Specify two to five distinct values. Grouped and stacked bars support up to 20 categories; multi-series lines support up to 60. Legends and the expandable exact data table identify each series. Add `@chart-series stacked` for absolute composition (positive and negative values stack on either side of zero) or `@chart-series stacked-percent` for share of total. The latter requires nonnegative values and a positive sum for each category, uses a 0–100% axis, and preserves original values in the data table.
+
+For a captioned, reordered table use `@table records | Monthly report | Month, Target, Actual`; omit the last field for all columns. For more advanced visualizations, continue using the optional Matplotlib integration through `@plot`. See [the chart gallery](https://scriptobello.vercel.app/data/#chart-gallery).
+
+Use `@navigation sidebar` for documentation-style navigation or retain the default top menu. Set `@nav-group Guides` after each page in a consecutive sidebar group, and use `@pagination on` to generate previous/next links between visible pages. Disable a page's contents panel with `@toc off` after its page directive; headings and search remain available. Wrap related buttons or downloads in `@actions` and `@end`.
+
+### Downloadable Python data
+
+```python
+@download-data sales.csv | records | Spreadsheet
+@download-data sales.json | records | JSON data
+```
+
+These macros write explicitly opted-in data into the root of the static site and ZIP bundles, with portable relative download links. Pandas- or Polars-compatible dataframes are converted to records automatically. CSV accepts nonempty lists or tuples of dictionaries with matching string columns and scalar values; formula-like strings are neutralized for spreadsheet safety. JSON accepts JSON-serializable values with finite numbers. Both formats are UTF-8, capped at 1 MiB per file, and checked before any output is written. Only published data should be exported. See the [live chart downloads](https://scriptobello.vercel.app/data/#download-the-example-data).
+
+
+## Technical documentation components
+
+Use `@file-tree paths | Package structure` with a Python list of relative path strings; trailing slashes identify directories. It does not read the filesystem. Use `@endpoint GET | /v1/projects/{id} | Retrieve a project` followed by Markdown or nested components and `@end` for inert HTTP documentation. The heading has an automatically generated section anchor. Add `@shortcut Ctrl+K | Search` for keyboard controls. See the [live example](https://scriptobello.vercel.app/authoring/#technical-documentation-components).
+
+Use `@width wide` after a page directive to expand the main content area for dashboards and tables. The default `@width normal` preserves previous layouts. All these components work with `@runtime static`.
+
+
+## Side-by-side guides and code comparisons
+
+Use `@split equal` (default), `@split left` or `@split right` for exactly two `@pane` blocks. The named side gets 60% of the available width after the gap; panels stack on narrow viewports. Each pane can contain Markdown, code or other components. Titles are optional.
+
+`@properties Title` contains one or more `@property Name | Value` directives with inline Markdown. Close the list with `@end`. The output is a semantic definition list.
+
+```python
+@python
+before = "timeout = 10\n"
+after = "timeout = 30\nretries = 3\n"
+@end
+@diff before | after | Configuration update
+```
+
+`@diff` uses in-memory Python strings (not files), three lines of context, visible +/− markers and counts, and notes for missing final newlines. It limits each input to 500 lines and 128,000 characters and normalizes CRLF/CR to LF. For programmatic rendering, pass the values in the namespace rather than executing the source. These components work in both runtimes.
+
+See [the full example](../examples/technical_guide.py) and [live gallery](https://scriptobello.vercel.app/authoring/#split-layouts-properties-and-code-diffs).
+
+## Responsive UI compositions
+
+Use `@grid compact`, `@grid balanced` (default), or `@grid spacious` with direct child components to let cards wrap according to the available content width, not just the viewport.
+
+Use `@link-card Title | URL | Optional description` for a fully clickable navigational card. Use `@profile Name | Optional role | Optional image` and `@end` for a profile with a nested body; images use the ordinary image safety rules and initials are the default. Use `@timeline Title` with nested `@event Date | Title` blocks for ordered milestones. Use `@faq Title` with nested `@question Question | open` (the `open` field is optional), answer content and `@end` for native disclosures. Every container must be closed.
+
+See the [live UI gallery](https://scriptobello.vercel.app/authoring/#responsive-ui-components) or run `scriptobello examples/ui_components.py --check-links`. These components work in both runtimes without requiring browser scripts.
+
+
+Use `scriptobello web.py --inspect` or `scriptobello.inspect_document("web.py")` to inspect JSON-serializable structural metadata without executing the document. The report includes pages, planned publication assets and counts of parsed block kinds, not evaluated variable values or generated HTML.
