@@ -64,6 +64,13 @@ def main():
             page.get_by_role("button", name="Switch to light mode").focus()
             expect(page.locator("#site-search-results")).not_to_be_visible()
             search.fill("")
+            first_steps = page.get_by_role("heading", name="Your first page", exact=True)
+            expect(first_steps).to_be_visible()
+            steps = page.locator(".card").filter(has=page.get_by_role("heading", name=re.compile(r"^[123]\. (Install ScriptoBello|Create hello.py|Run your website)$")))
+            expect(steps).to_have_count(3)
+            expect(steps.nth(0)).to_contain_text("pip install scriptobello")
+            expect(steps.nth(1)).to_contain_text("import scriptobello")
+            expect(steps.nth(2)).to_contain_text("python -m scriptobello hello.py")
             cards = page.locator(".link-card")
             expect(cards).to_have_count(3)
             assert abs(cards.nth(0).bounding_box()["y"] - cards.nth(1).bounding_box()["y"]) < 2
