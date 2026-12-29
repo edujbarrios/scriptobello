@@ -8,6 +8,7 @@ import unicodedata
 from urllib.parse import urlsplit, urlunsplit
 
 from .i18n import translate
+from .references import Footnotes
 
 
 def page_url(current: str, target: str) -> str:
@@ -70,6 +71,23 @@ _RESERVED_IDS = {"main-content", "theme-toggle", "site-search", "site-search-inp
                  "scriptobello-live-reload", "tabs-runtime"}
 
 
+
+def validate_anchor(value: str) -> str:
+    """Check a deliberately chosen, portable fragment ID."""
+    if not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", value):
+        raise ValueError("Anchor must use 1–64 lowercase letters, digits, hyphens or underscores and start with a letter")
+    if value in _RESERVED_IDS:
+        raise ValueError(f"Anchor {value!r} is reserved for the site runtime")
+    return value
+
+
+def heading_id_parts(value: str) -> tuple[int, str, str, str]:
+    parts = [part.strip() for part in value.split("|", 3)]
+    if len(parts) < 3 or parts[0] not in {"2", "3", "4"} or not parts[2]:
+        raise ValueError("@heading-id expects 2, 3 or 4 | Anchor | Title | Optional description")
+    return int(parts[0]), validate_anchor(parts[1]), parts[2], parts[3] if len(parts) == 4 else ""
+
+
 @dataclass
 class Navigation:
     current: str
@@ -80,18 +98,30 @@ class Navigation:
     assets: set[str] = field(default_factory=set)
     interactive: bool = True
     heading_links: bool = False
+    explicit_ids: set[str] = field(default_factory=set)
+    notes: Footnotes | None = None
+
+    def __post_init__(self):
+        # Reserve author-chosen fragments before automatically generating any IDs.
+        self.explicit_ids = set(self.explicit_ids)
+        for anchor in self.explicit_ids:
+            validate_anchor(anchor)
+            if anchor in self.used:
+                raise ValueError(f"Duplicate anchor {anchor!r}")
+        self.used.update(self.explicit_ids)
+
+    def claim_anchor(self, anchor: str) -> str:
+        """Consume an author-reserved ID, while leaving it unavailable for auto IDs."""
+        if anchor not in self.explicit_ids:
+            raise ValueError(f"Duplicate or undeclared anchor {anchor!r}")
+        self.explicit_ids.remove(anchor)
+        return anchor
 
     def tr(self, message: str) -> str:
         return translate(self.language, message)
 
-    def heading(self, level: int, label: str, rendered: str | None = None) -> str:
-        root = slug(label)
-        anchor = root
-        number = 2
-        while anchor in self.used:
-            anchor = f"{root}-{number}"
-            number += 1
-        self.used.add(anchor)
+    def heading(self, level: int, label: str, rendered: str | None = None, *, anchor: str | None = None) -> str:
+        anchor = self.claim_anchor(anchor) if anchor is not None else self.unique_id(label)
         self.headings.append(Heading(anchor, label, level))
         body = escape(label) if rendered is None else rendered
         heading = f'<h{level} id="{escape(anchor, quote=True)}">{body}</h{level}>'
@@ -126,8 +156,8 @@ class Navigation:
     def url(self, url: str) -> str:
         return safe_url(url, current=self.current, routes=self.routes, assets=self.assets)
 
-    def toc(self) -> str:
-        entries = [item for item in self.headings if 2 <= item.level <= 4]
+    def toc(self, depth: int = 4) -> str:
+        entries = [item for item in self.headings if 2 <= item.level <= depth]
         if not entries:
             return ""
         base = min(entry.level for entry in entries)

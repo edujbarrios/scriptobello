@@ -197,11 +197,13 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
                 "visible_in_navigation": page.navigation,
                 "group": page.nav_group,
                 "toc": page.toc,
+                "toc_depth": page.toc_depth,
                 "searchable": page.searchable and document.runtime == "interactive",
                 "width": page.width,
                 "hero_style": page.hero_style,
                 "heading_links": page.heading_links,
                 "updated": page.updated,
+                "explicit_anchors": sorted(page.explicit_ids),
                 "components": dict(sorted(Counter(kinds(page.blocks)).items())),
             }
             for page in document.pages

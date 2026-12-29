@@ -1,5 +1,12 @@
 # Changelog
 
+## Permanent links and documentation references (unreleased)
+
+- Add `@heading-id` and `@anchor` for author-selected stable fragments, with page-local duplicate and reserved-ID validation and collision-free automatic anchors.
+- Add `@footnote` definitions and Markdown footnote references, first-reference numbering, localized accessible backlinks, and strict reporting of missing or unused definitions.
+- Add `@toc-depth 2|3|4` and report explicit anchors and table-of-contents depth in document inspection.
+- Update the live documentation, executable example, Python tests and browser checks. All features work without runtime scripts.
+
 ## Publication dates and breadcrumb navigation (unreleased)
 
 - Add `@updated`, `@published` and `@reviewed` for explicit, localized section dates with semantic time elements and optional custom labels.

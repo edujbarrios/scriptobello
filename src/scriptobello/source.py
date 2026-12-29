@@ -11,7 +11,8 @@ from .document_meta import crumb_parts, date_parts, iso_date, validate_crumbs
 from .seo import normalize_base_url, normalize_social_image
 from .theme import DEFAULT_COLOR, normalize_hex
 from .i18n import translate
-from .navigation import safe_url
+from .navigation import heading_id_parts, safe_url, validate_anchor
+from .references import footnote_parts
 
 
 @dataclass
@@ -37,6 +38,9 @@ class Page:
     hero_style: str = "panel"
     heading_links: bool = False
     updated: str | None = None
+    explicit_ids: set[str] = field(default_factory=set)
+    footnotes: dict[str, tuple[str, int]] = field(default_factory=dict)
+    toc_depth: int = 4
 
 
 @dataclass
@@ -64,7 +68,7 @@ class Document:
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
 _SEO = {"seo-title", "seo-description", "seo-image"}
-_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb"}
+_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -190,6 +194,20 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         raise ValueError("@crumb must be a direct child of @breadcrumbs")
                     crumb_parts(value)
                     add(Block(name, value, line))
+                elif name == "footnote":
+                    if stack:
+                        raise ValueError("@footnote must be a top-level page definition")
+                    key, body = footnote_parts(value)
+                    if key in current.footnotes:
+                        raise ValueError(f"Duplicate footnote {key!r}")
+                    current.footnotes[key] = (body, line)
+                    add(Block(name, value, line))
+                elif name in {"anchor", "heading-id"}:
+                    anchor = validate_anchor(value) if name == "anchor" else heading_id_parts(value)[1]
+                    if anchor in current.explicit_ids:
+                        raise ValueError(f"Duplicate explicit anchor {anchor!r}")
+                    current.explicit_ids.add(anchor)
+                    add(Block(name, value, line))
                 elif name in {"updated", "published", "reviewed"}:
                     date_parts(value)
                     add(Block(name, value, line))
@@ -215,7 +233,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "heading-links", "page-updated"} | _LEGAL | _SEO) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "heading-links", "page-updated", "toc-depth"} | _LEGAL | _SEO) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -240,6 +258,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         current.heading_links = value == "on"
                     else:
                         current.searchable = value == "on"
+                elif name == "toc-depth":
+                    if value not in {"2", "3", "4"}:
+                        raise ValueError("@toc-depth expects 2, 3 or 4")
+                    current.toc_depth = int(value)
                 elif name == "page-updated":
                     if current.updated is not None:
                         raise ValueError("Duplicate @page-updated")
@@ -341,7 +363,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
-                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.heading_links or current.updated is not None) and not current.blocks and not explicit_page:
+                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.heading_links or current.updated is not None or current.toc_depth != 4) and not current.blocks and not explicit_page:
                         raise ValueError("Place page settings after their @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)

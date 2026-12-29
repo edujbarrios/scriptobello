@@ -68,7 +68,7 @@ Open the local address printed in the terminal. ScriptoBello runs your Python, r
 ## What can you build?
 
 - **Websites:** responsive layouts, cards, buttons, images, flexible page headers, sections and automatic navigation.
-- **Documentation:** Markdown, syntax-highlighted code, built-in search, section dates, breadcrumbs and API references from Python docstrings.
+- **Documentation:** Markdown, syntax-highlighted code, built-in search, section dates, footnotes, permanent section links, breadcrumbs and API references from Python docstrings.
 - **Data reports:** execute Python, display metrics and tables, create native charts (including stacked and percentage charts) and export data.
 - **Themes:** choose one HEX color; get automatic palettes, dark mode by default and a light-mode toggle.
 

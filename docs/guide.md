@@ -618,3 +618,20 @@ The macros validate a strict YYYY-MM-DD calendar date and accept an optional pla
 Set `@page-updated` after the corresponding page directive or before an implicit one-page document's content. Its date appears inside the first top-level hero or near the start of the page if no hero exists. It is also reported as updated by document inspection and, when a sitemap is enabled, as that page's lastmod. Section dates remain independent; they are not used to infer page lastmod or HTTP cache headers.
 
 The optional breadcrumb block has at least two and at most eight children, all but the last with a safe URL. The final item has no URL and identifies the current page. Use at most one top-level trail per page. Dates and breadcrumbs work with native Python comments, WSGI, static mode and offline export. See the [live date example](https://scriptobello.vercel.app/authoring/#publication-dates-and-breadcrumbs).
+
+ 
+## Stable fragments and footnotes
+
+```python
+@heading-id 2 | install | Installation guide
+A footnote[^source] explains a detail.
+@footnote source | Read the [publishing guide](/publishing/).
+@anchor manual-location
+@toc-depth 3
+```
+
+Explicit anchors use 1–64 lowercase letters, digits, hyphens or underscores, starting with a lowercase letter. `@heading-id 2|3|4 | ID | Title | Optional description` creates an ordinary heading with a chosen permanent URL. `@anchor ID` marks a location without a heading. IDs are page-scoped, must not be reserved runtime IDs, and are reserved before automatic IDs are assigned. Document inspection lists explicit anchors without executing Python.
+
+`@footnote ID | Text` is a top-level page definition, with an alphanumeric ID allowing hyphens and underscores. Use `[^ID]` references in body paragraphs, lists, Markdown tables and blockquotes, including included and generated Markdown. Footnote text supports inline Markdown, and numbered notes and per-reference backlinks are generated at the end of the page. References use first-occurrence order; code, headings and nested inline styles remain literal. Rendering rejects missing, duplicate or unused definitions; definition syntax and duplicates are checked during source validation as well. A note belongs only to its own page.
+
+`@toc-depth 2|3|4` is a page setting; it limits the visible heading levels in the table of contents without changing heading IDs or the search index. The default is four. These features work in the interactive and script-free runtime. See the [live reference example](https://scriptobello.vercel.app/authoring/#references-and-permanent-links) or run `scriptobello examples/references.py --check-links`.

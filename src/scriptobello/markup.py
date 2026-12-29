@@ -6,11 +6,12 @@ from .fences import fence_length
 from .navigation import Navigation, plain, safe_url
 from .highlight import highlight_code
 from .controls import code_block
+from .references import NOTE_REFERENCE, NOTE_TOKEN
 
-_INLINE = re.compile(r"(`[^`\n]+`|\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*|~~[^~\n]+~~)")
+_INLINE = re.compile(r"(`[^`\n]+`|\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*|~~[^~\n]+~~|" + NOTE_TOKEN + r")")
 
 
-def inline(value: str, nav: Navigation | None = None) -> str:
+def inline(value: str, nav: Navigation | None = None, *, notes: bool = False) -> str:
     rendered = []
     for part in _INLINE.split(value):
         if part.startswith("`") and part.endswith("`") and len(part) > 2:
@@ -26,6 +27,8 @@ def inline(value: str, nav: Navigation | None = None) -> str:
                 rendered.append(f'<a href="{escape(url, quote=True)}"{download}>{escape(match[1])}</a>')
             except ValueError:
                 rendered.append(escape(part))
+        elif notes and nav is not None and nav.notes is not None and (match := re.fullmatch(NOTE_REFERENCE, part)):
+            rendered.append(nav.notes.reference(match[1], nav))
         elif part.startswith("*") and part.endswith("*") and len(part) > 2:
             rendered.append("<em>" + escape(part[1:-1]) + "</em>")
         else:
@@ -74,7 +77,7 @@ def _table_start(header: str, separator: str):
 def _markdown_table(labels, alignment, rows, nav):
     def cells(values, tag):
         scope = ' scope="col"' if tag == "th" else ""
-        return "".join(f'<{tag}{scope} class="align-{align}">{inline(value, nav)}</{tag}>'
+        return "".join(f'<{tag}{scope} class="align-{align}">{inline(value, nav, notes=True)}</{tag}>'
                        for value, align in zip(values, alignment))
 
     head = "<thead><tr>" + cells(labels, "th") + "</tr></thead>"
@@ -113,9 +116,9 @@ def _render_list(lines, start_index, nav, depth=0):
             status = "Completed" if checked else "Not completed"
             label = escape(nav.tr(status) if nav else status, quote=True)
             html.append(f'<li class="task-item"><span class="task-check" role="img" aria-label="{label}">'
-                        f'{"☑" if checked else "☐"}</span> {inline(task[2], nav)}')
+                        f'{"☑" if checked else "☐"}</span> {inline(task[2], nav, notes=True)}')
         else:
-            html.append("<li>" + inline(body, nav))
+            html.append("<li>" + inline(body, nav, notes=True))
         index += 1
         while index < len(lines) and (child := _list_match(lines[index])) and child[0] > indent:
             nested, index = _render_list(lines, index, nav, depth + 1)
@@ -142,7 +145,7 @@ def _quote(lines, index, nav):
     paragraphs = []
     for part in "\n".join(rows).split("\n\n"):
         if part.strip():
-            paragraphs.append("<p>" + inline(" ".join(part.splitlines()), nav) + "</p>")
+            paragraphs.append("<p>" + inline(" ".join(part.splitlines()), nav, notes=True) + "</p>")
     return opening + "".join(paragraphs) + ending, index
 
 
@@ -154,7 +157,7 @@ def markdown(value: str, nav: Navigation | None = None) -> str:
 
     def flush():
         if paragraph:
-            output.append("<p>" + inline(" ".join(paragraph), nav) + "</p>")
+            output.append("<p>" + inline(" ".join(paragraph), nav, notes=True) + "</p>")
             paragraph.clear()
 
     lines = value.splitlines()

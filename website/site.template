@@ -149,6 +149,28 @@ Place the date immediately after a section heading. Each section can have its ow
 
 The breadcrumb trail at the top of this page and its page-level date are live examples. The final breadcrumb identifies the current page; earlier items are navigable links.
 
+@heading-id 2 | references-and-permanent-links | References and permanent links | Preserve section URLs and add notes that readers can follow and return from.
+@updated 2026-12-29
+
+Stable identifiers survive a change of heading text. This section has the explicit ID references-and-permanent-links.
+
+A document may include a footnote[^portable]. The same footnote can be referenced again[^portable], and readers can return to either occurrence.
+
+@footnote portable | ScriptoBello generates native links and notes without requiring a network service or browser scripts. See the [publishing guide](/publishing/).
+
+@anchor reference-download
+@button Download this document | /scriptobello_web.py | secondary
+
+```python
+@heading-id 2 | setup | Installation and setup
+A footnote[^source] explains a detail.
+@footnote source | See the [publishing guide](/publishing/).
+@anchor another-place
+@toc-depth 3
+```
+
+The optional page setting `@toc-depth` controls how many heading levels appear in the table of contents; all actual headings remain available via direct links.
+
 @section Live component gallery
 
 @tabs Installation and validation
