@@ -236,7 +236,7 @@ def main():
             expect(page.locator(".execution-cell .code-language")).to_have_text("Python")
             expect(page.locator(".execution-cell .copy-code")).to_be_visible()
             page.goto(base + "data/#chart-gallery")
-            expect(page.locator("figure.chart")).to_have_count(11)
+            expect(page.locator("figure.chart")).to_have_count(13)
             expect(page.get_by_role("img", name="Monthly sales")).to_be_visible()
             expect(page.get_by_role("img", name="Sales trend")).to_be_visible()
             expect(page.get_by_role("img", name="Sales by month")).to_be_visible()

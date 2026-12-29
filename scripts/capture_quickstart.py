@@ -41,7 +41,7 @@ def capture():
                 grid = page.locator(".auto-grid .chart")
                 expect(grid).to_have_count(2)
                 assert abs(grid.nth(0).bounding_box()["y"] - grid.nth(1).bounding_box()["y"]) < 2
-                chart = page.get_by_role("img", name="Quarterly sales")
+                chart = page.get_by_role("img", name="Quarterly sales", exact=True)
                 expect(chart).to_be_visible()
                 expect(page.locator(".chart-bar")).to_have_count(3)
                 expect(page.locator("html")).to_have_attribute("data-theme", "dark")
