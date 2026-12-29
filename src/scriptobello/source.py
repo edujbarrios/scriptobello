@@ -7,7 +7,7 @@ import re
 import tokenize
 
 from .fences import fence_length
-from .seo import normalize_base_url
+from .seo import normalize_base_url, normalize_social_image
 from .theme import DEFAULT_COLOR, normalize_hex
 from .i18n import translate
 from .navigation import safe_url
@@ -55,10 +55,12 @@ class Document:
     navigation_style: str = "top"
     pagination: bool = False
     data_exports: dict[str, tuple[str, int]] = field(default_factory=dict)
+    seo: dict[str, str] = field(default_factory=dict)
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data"}
+_SEO = {"seo-title", "seo-description", "seo-image"}
+_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -89,6 +91,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
     navigation_style = "top"
     pagination = False
     data_exports = {}
+    seo = {}
     export_names = set()
     stack: list[Block] = []
     pages: list[Page] = []
@@ -192,7 +195,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width"} | _LEGAL) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width"} | _LEGAL | _SEO) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -269,6 +272,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     language = value
                 elif name == "footer":
                     footer = value
+                elif name in _SEO:
+                    if name in seo:
+                        raise ValueError(f"Duplicate @{name}")
+                    seo[name] = normalize_social_image(value) if name == "seo-image" else value
                 elif name in _LEGAL:
                     if name in legal:
                         raise ValueError(f"Duplicate @{name}")
@@ -323,7 +330,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
         implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source, logo, runtime, theme, navigation_style, pagination, data_exports)
+    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source, logo, runtime, theme, navigation_style, pagination, data_exports, seo)
 
 
 def parse(path: Path) -> Document:

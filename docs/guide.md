@@ -488,6 +488,19 @@ Use `scriptobello web.py --check-source` to parse document structure, compile Py
 
 Use `@base-url https://example.com/docs/` with the site's actual public deployment address to generate canonical URLs, Open Graph title/description metadata, and sitemap.xml. The URL must be an absolute HTTP(S) URL with an optional simple path prefix; credentials, queries and fragments are not accepted. The sitemap includes all generated pages, including pages hidden from navigation. Link to it using `/sitemap.xml` for a portable rewritten link. If no base URL is provided, no sitemap is generated. Add `@page-description Text` after a page directive to override the site's description for that page. Add `@robots noindex` for a draft site; this emits a noindex/nofollow meta tag and omits the sitemap. Noindex is a crawler request, not access control.
 
+### SEO and social previews
+
+Optional site-wide macros enable or customize Open Graph previews even without a base URL:
+
+```python
+@seo-title Example project
+@seo-description Documentation and examples
+@seo-image https://example.com/preview.png
+```
+
+The title changes only the social preview, not the browser title. The SEO description overrides both the normal and social descriptions on every page; omit it to keep individual page descriptions. The image must be an absolute HTTP(S) URL without credentials or whitespace. The library never fetches it. Canonical URLs, sitemap and robots settings continue to work independently.
+
+
 ## Additional Markdown formatting
 
 Write a table with leading/trailing pipes and a separator row:

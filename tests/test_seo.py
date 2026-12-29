@@ -1,0 +1,50 @@
+"""Social preview regression tests from PR #2, adapted to current metadata."""
+from pathlib import Path
+import tempfile
+import unittest
+
+import scriptobello
+
+
+class SEOTests(unittest.TestCase):
+    def render(self, source, **kwargs):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "site.py"
+            path.write_text(source, encoding="utf-8")
+            return scriptobello.render_pages(path, **kwargs)
+
+    def test_metadata(self):
+        pages = self.render('@title Site\n@seo-title A & B\n@seo-description A "quote"\n'
+                            '@seo-image https://example.com/image.png?a=1&b=2\n'
+                            '@page Home | /\nHello\n@page Guide | /guide/\n'
+                            '@page-description Local description\nGuide')
+        for html in pages.values():
+            self.assertIn('property="og:title" content="A &amp; B"', html)
+            self.assertIn('name="description" content="A &quot;quote&quot;"', html)
+            self.assertIn('property="og:image" content="https://example.com/image.png?a=1&amp;b=2"', html)
+        self.assertIn('<title>Guide · Site</title>', pages["guide/index.html"])
+
+    def test_canonical_and_page_description(self):
+        html = self.render('@base-url https://example.com/docs/\n@seo-image https://example.com/social.png\n'
+                           '@robots noindex\n@page Home | /\n@page-description Specific\nHello')["index.html"]
+        self.assertEqual(html.count('property="og:title"'), 1)
+        self.assertIn('href="https://example.com/docs/"', html)
+        self.assertIn('property="og:description" content="Specific"', html)
+        self.assertIn('name="robots" content="noindex, nofollow"', html)
+
+    def test_invalid_image_and_duplicate(self):
+        for directive in ("@seo-image javascript:alert(1)", "@seo-image /image.png",
+                          "@seo-image https://user@example.com/a", "@seo-image https://example.com:bad/a",
+                          "@seo-image https://example.com/a b",
+                          "@seo-title A\n@seo-title B", "@card A\n@seo-title B\n@end"):
+            with self.subTest(directive=directive), self.assertRaises(ValueError):
+                self.render(directive + "\nHello")
+
+    def test_opt_in_and_native_comments(self):
+        self.assertNotIn('property="og:title"', self.render("Hello")["index.html"])
+        html = self.render("# @seo-title Native\n# Hello\n", source_format="python")["index.html"]
+        self.assertIn('property="og:title" content="Native"', html)
+
+
+if __name__ == "__main__":
+    unittest.main()

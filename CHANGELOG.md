@@ -1,5 +1,9 @@
 # Changelog
 
+## Social preview metadata (unreleased)
+
+- Integrate the optional SEO and Open Graph directives with the existing canonical URLs, sitemap, robots and page description system. Validate absolute image URLs and escape metadata.
+
 ## Stacked charts and document search controls (unreleased)
 
 - Add dependency-free stacked and 100% stacked bar charts with signed baselines, normalized percentages, exact data tables and localized accessible descriptions.

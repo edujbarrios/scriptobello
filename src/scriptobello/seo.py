@@ -41,10 +41,23 @@ def canonical_url(base_url: str, route: str) -> str:
     return base_url + route.lstrip("/")
 
 
+def normalize_social_image(value: str) -> str:
+    """Validate an explicit absolute social preview image without fetching it."""
+    if any(char.isspace() or ord(char) < 32 or ord(char) == 127 for char in value) or "\\" in value:
+        raise ValueError("@seo-image requires an absolute HTTP(S) URL without whitespace")
+    try:
+        parts = urlsplit(value)
+        # Reuse the host/port validation from canonical addresses.
+        normalize_base_url(urlunsplit((parts.scheme, parts.netloc, "/", "", "")))
+    except ValueError as exc:
+        raise ValueError("@seo-image requires an absolute HTTP(S) URL without credentials") from exc
+    return value
+
+
 def metadata(document, page) -> str:
     """Build escaped page-specific metadata without remote requests."""
-    title = f"{page.title} · {document.title}"
-    description = page.description or document.description
+    title = document.seo.get("seo-title", f"{page.title} · {document.title}")
+    description = document.seo.get("seo-description", page.description or document.description)
     result = []
     if description:
         result.append(f'<meta name="description" content="{escape(description, quote=True)}">')
@@ -52,12 +65,17 @@ def metadata(document, page) -> str:
         result.append('<meta name="robots" content="noindex, nofollow">')
     if document.base_url:
         url = escape(canonical_url(document.base_url, page.path), quote=True)
-        result.extend((f'<link rel="canonical" href="{url}">',
-                       '<meta property="og:type" content="website">',
-                       f'<meta property="og:title" content="{escape(title, quote=True)}">',
-                       f'<meta property="og:url" content="{url}">'))
+        result.append(f'<link rel="canonical" href="{url}">')
+    if document.base_url or document.seo:
+        result.extend(('<meta property="og:type" content="website">',
+                       f'<meta property="og:title" content="{escape(title, quote=True)}">'))
+        if document.base_url:
+            result.append(f'<meta property="og:url" content="{url}">')
         if description:
             result.append(f'<meta property="og:description" content="{escape(description, quote=True)}">')
+        if "seo-image" in document.seo:
+            image = escape(document.seo["seo-image"], quote=True)
+            result.append(f'<meta property="og:image" content="{image}">')
     return "".join(result)
 
 

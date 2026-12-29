@@ -129,3 +129,14 @@ See the [GitHub guide](https://github.com/edujbarrios/scriptobello/blob/main/doc
 ## Search-engine metadata and sitemap
 
 Use the actual public URL with `@base-url https://example.com/docs/` and give each page a specific description with `@page-description`. This emits escaped canonical and Open Graph metadata plus sitemap.xml for all generated pages. Links to the sitemap are rewritten like page links. The normal static build preserves an author-owned sitemap and removes an obsolete generated sitemap only if unchanged. Use `@robots noindex` for the development preview; crawler instructions do not protect private content.
+
+
+### Social previews
+
+```python
+@seo-title Example project
+@seo-description Documentation and examples
+@seo-image https://example.com/preview.png
+```
+
+These optional site-wide macros enable Open Graph previews without requiring a base URL, or customize the existing metadata when one is present. The SEO title leaves the browser title unchanged. The SEO description overrides all page descriptions; omit it to retain page-specific summaries. Images must use absolute HTTP(S) URLs without credentials or whitespace. No image is fetched by ScriptoBello.
