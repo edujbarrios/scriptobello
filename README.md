@@ -40,7 +40,7 @@ total = sum(row["Sales"] for row in sales)
 best = max(row["Sales"] for row in sales)
 @end
 
-@section Overview | Python computes these values from the same data.
+@section Overview
 A simple report using **Markdown** and real Python data.
 
 @columns 2
@@ -48,7 +48,7 @@ A simple report using **Markdown** and real Python data.
 @metric best | Best month | March
 @end
 
-@section Monthly activity | Three months of sales, visualized directly from Python.
+@section Monthly activity
 @chart bar | sales | Month | Sales | Quarterly sales
 
 @footer Built with ScriptoBello
