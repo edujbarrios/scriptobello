@@ -240,6 +240,61 @@ main h1:target,main h2:target,main h3:target,main h4:target{color:var(--accent)}
 @container(max-width:420px){.chart[data-compact=true] svg{min-width:0}.chart[data-compact=true] svg text,.chart[data-compact=true] svg .chart-value{font-size:20px}}
 @media print{.chart-viewport{overflow:visible}.chart svg{min-width:0}.hero{background:var(--surface)}}
 
+
+/* Document typography and responsive navigation: use the same semantic palette in both themes. */
+header{background:color-mix(in srgb,var(--surface) 92%,var(--bg));box-shadow:none}
+header>nav{min-height:4.4rem;gap:.75rem 1.15rem;max-width:90rem}
+.brand{font-size:clamp(1.08rem,2vw,1.35rem);letter-spacing:-.04em;gap:.5rem}
+.brand:hover{text-decoration:none;color:var(--accent)}
+.nav-links a{border:1px solid transparent;line-height:1.4;padding:.5rem .72rem}
+nav .nav-links a[aria-current]{background:var(--hero);border-color:color-mix(in srgb,var(--accent) 32%,var(--line));color:var(--accent)}
+.nav-tools .site-search input{background:var(--bg);border-radius:.65rem;min-height:2.75rem}
+.theme-toggle{min-height:2.75rem;transition:background .15s ease,border-color .15s ease}
+.theme-toggle:hover{background:var(--hero)}
+.layout{max-width:82rem;margin-top:2.35rem}
+main{line-height:1.72}
+main>p{margin:.85rem 0 1.15rem}
+main h1,main h2,main h3,main h4{font-weight:730;line-height:1.22;letter-spacing:-.035em;text-wrap:pretty;overflow-wrap:anywhere;scroll-margin-top:1.5rem}
+main>h1{font-size:clamp(2rem,4.5vw,3rem);margin:0 0 1.1rem}
+.hero{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:1.15rem;padding:clamp(1.75rem,4.5vw,3.35rem);margin:0 0 2rem;background:linear-gradient(145deg,var(--hero),var(--surface) 78%);box-shadow:0 4px 20px #0000000a}
+.hero::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;border-radius:1.15rem 0 0 1.15rem;background:var(--accent)}
+.hero h1{max-width:24ch;font-size:clamp(2.05rem,4.15vw,3.35rem);line-height:1.09;letter-spacing:-.05em;font-weight:780}
+.hero-subtitle{max-width:60ch;margin:1rem 0 0;font-size:clamp(1.04rem,1.7vw,1.22rem);line-height:1.6}
+.hero[data-style=minimal]{background:transparent;border:0;border-bottom:1px solid var(--line);box-shadow:none;padding:0 0 1.7rem;border-radius:0}
+.hero[data-style=minimal]::before{display:none}
+.hero[data-style=minimal] h1{font-size:clamp(2rem,4vw,2.95rem);max-width:30ch}
+.hero[data-style=banner]{text-align:center;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 16%,var(--hero)),transparent 75%),var(--surface);padding:clamp(2.25rem,5vw,4.5rem) clamp(1.3rem,4vw,3.5rem)}
+.hero[data-style=banner]::before{inset:0 20% auto;width:auto;height:3px;border-radius:0 0 4px 4px}
+.hero[data-style=banner] h1,.hero[data-style=banner] .hero-subtitle{margin-inline:auto}
+main>h2,main>.heading-line[data-level="2"],main>.document-heading[data-level="2"]{font-size:clamp(1.5rem,2.5vw,1.95rem);margin:2.55rem 0 .95rem;padding-bottom:.65rem;border-bottom:1px solid var(--line)}
+main>h2:first-child,main>.heading-line:first-child,main>.document-heading:first-child{margin-top:0}
+main>h3,main>.heading-line[data-level="3"],main>.document-heading[data-level="3"]{font-size:clamp(1.22rem,2vw,1.49rem);margin:1.85rem 0 .65rem}
+main>h4,main>.heading-line[data-level="4"],main>.document-heading[data-level="4"]{font-size:1.09rem;margin:1.5rem 0 .55rem}
+.heading-line{display:flex;align-items:baseline;gap:.5rem;min-width:0;margin:1rem 0 .5rem}
+.heading-line>h2,.heading-line>h3,.heading-line>h4{margin:0;min-width:0;font-size:inherit}
+.heading-line[data-level="2"]{font-size:1.6rem}
+.heading-line[data-level="3"]{font-size:1.2rem}
+.heading-line[data-level="4"]{font-size:1.05rem}
+.heading-anchor{flex:none;display:inline-grid;place-items:center;min-width:1.8rem;min-height:1.8rem;padding:.1rem;border-radius:.35rem;font-size:1rem;line-height:1;color:var(--muted);text-decoration:none}
+.heading-anchor::before{content:"#"}
+.heading-anchor:hover,.heading-anchor:focus-visible{color:var(--accent);background:var(--hero);text-decoration:none}
+.document-heading[data-level="2"]{font-size:1.6rem}
+.document-heading[data-level="3"]{font-size:1.2rem}
+.document-heading[data-level="4"]{font-size:1.05rem}
+.document-heading>h2,.document-heading>h3,.document-heading>h4,.document-heading>.heading-line{font-size:inherit;margin:0}
+.document-heading>.heading-description{font-size:1rem;letter-spacing:normal;color:var(--muted);font-weight:400;line-height:1.6;margin:.5rem 0 0;max-width:72ch}
+.card>.heading-line:first-child,.api-entry>.heading-line:first-child,.step>.heading-line:first-child{margin-top:0}
+.heading-line:has(>h2:target),.heading-line:has(>h3:target),.heading-line:has(>h4:target){color:var(--accent)}
+.toc-disclosure li>a{line-height:1.4;padding:.4rem .5rem}
+.toc-disclosure li>a:hover,.toc-disclosure li>a:focus-visible{color:var(--accent)}
+.side-nav a{line-height:1.45}
+.card,.link-card,.metric{box-shadow:0 2px 10px #00000008}
+.card>p,.link-card-description{line-height:1.6}
+.button,.link-card,.side-nav a,.nav-links a{transition:background .15s ease,border-color .15s ease,color .15s ease}
+@media(max-width:600px){header>nav{min-height:0;gap:.65rem;padding:.8rem 1rem}.layout{margin-top:1rem}.hero{padding:1.5rem;margin-bottom:1.55rem}.hero[data-style=banner]{padding:2rem 1.15rem}.hero[data-style=minimal]{padding:0 0 1.2rem}.hero h1{font-size:clamp(1.9rem,8vw,2.55rem)}main>h2,main>.heading-line[data-level="2"],main>.document-heading[data-level="2"]{margin-top:2rem}main>.heading-line:first-child,main>.document-heading:first-child,main>h2:first-child{margin-top:0}.heading-anchor{min-width:2rem;min-height:2rem}}
+@media(prefers-reduced-motion:reduce){.button,.link-card,.theme-toggle,.side-nav a,.nav-links a{transition:none}}
+@media print{.heading-anchor,.hero::before{display:none!important}.hero{background:transparent;box-shadow:none}.hero[data-style=banner]{background:transparent}}
+
 """
 
 THEME_INIT = """
@@ -356,7 +411,7 @@ class RenderedPage:
 
 
 def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPage:
-    nav = Navigation(page.path, {item.path for item in doc.pages}, language=doc.language, assets=publication_paths(doc), interactive=doc.runtime == "interactive")
+    nav = Navigation(page.path, {item.path for item in doc.pages}, language=doc.language, assets=publication_paths(doc), interactive=doc.runtime == "interactive", heading_links=page.heading_links)
 
     def lookup(name, *, dotted=False):
         names = name.split(".") if dotted else [name]
@@ -562,7 +617,18 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 rendered = inline(title.strip(), nav)
                 heading = nav.heading(1 if block.kind == "hero" else 2, plain(rendered), rendered)
                 sub = f'<p class="hero-subtitle">{inline(subtitle.strip(), nav)}</p>' if subtitle.strip() else ""
-                return f'<section class="hero">{heading}{sub}</section>' if block.kind == "hero" else heading
+                hero_style = f' data-style="{page.hero_style}"' if page.hero_style != "panel" else ""
+                return f'<section class="hero"{hero_style}>{heading}{sub}</section>' if block.kind == "hero" else heading
+            if block.kind in {"heading", "subsection"}:
+                level, _, details = block.value.partition("|") if block.kind == "heading" else ("3", "", block.value)
+                title, _, description = details.partition("|")
+                level = int(level.strip())
+                styled = inline(title.strip(), nav)
+                heading = nav.heading(level, plain(styled), styled)
+                if not description.strip():
+                    return heading
+                return (f'<div class="document-heading" data-level="{level}">{heading}'
+                        f'<p class="heading-description">{inline(description.strip(), nav)}</p></div>')
             if block.kind == "table":
                 parts = [part.strip() for part in block.value.split("|")]
                 if not 1 <= len(parts) <= 3 or not parts[0]:

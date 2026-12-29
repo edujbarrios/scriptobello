@@ -28,6 +28,7 @@ if scriptobello.__version__ != expected_version:
 @page Home | /
 @toc off
 @width wide
+@hero-style banner
 @hero Write Python. Publish the web. | One Python document for your website, documentation or data report.
 
 Documentation for **ScriptoBello @@VERSION@@**.
@@ -90,13 +91,35 @@ scriptobello hello.py
 
 @page Get started | /start/
 @nav-group Guides
+@hero-style minimal
+@heading-links on
 @hero Start building
 @include content/start.md
 
 @page Authoring | /authoring/
 @nav-group Guides
+@hero-style minimal
+@heading-links on
 @hero Authoring and components
 @include content/authoring.md
+
+@heading 2 | Heading styles and section links | Give readers an editorial hierarchy and shareable section URLs.
+
+@subsection A readable subsection | This title uses a real level-three heading. Its link works with both interactive and static output.
+
+Choose a panel, minimal or centered banner for each page. Enable heading links to let readers navigate directly to an individual section.
+
+```python
+@page Guide | /
+@hero-style minimal
+@heading-links on
+@hero Getting started | Everything you need to publish.
+@heading 2 | Installation | Install from an editable checkout.
+@subsection First document | Save an example as web.py.
+@heading 4 | Troubleshooting
+```
+
+@link-card Try the centered banner | / | See the same typography and palette on the homepage.
 
 @section Live component gallery
 
@@ -326,6 +349,8 @@ Yes. Use the build command to generate portable HTML.
 @page Data and documentation | /data/
 @nav-group Reference
 @width wide
+@hero-style minimal
+@heading-links on
 @hero Data, charts and automated documentation
 @include content/data.md
 
@@ -575,6 +600,8 @@ quick_best = max(row["Sales"] for row in quick_sales)
 
 @page API reference | /api/
 @nav-group Reference
+@hero-style minimal
+@heading-links on
 @hero Public Python API
 
 These entries are generated directly from the installed ScriptoBello package, not copied from another documentation tool.
@@ -589,11 +616,15 @@ The command-line workflow executes trusted document code. The programmatic API r
 
 @page Publishing | /publishing/
 @nav-group Project
+@hero-style minimal
+@heading-links on
 @hero Preview, validate and deploy
 @include content/publishing.md
 
 @page Release notes | /releases/
 @nav-group Project
+@hero-style minimal
+@heading-links on
 @hero Release history
 @include CHANGELOG.md
 

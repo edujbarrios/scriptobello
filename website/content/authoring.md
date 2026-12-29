@@ -193,3 +193,25 @@ See [data components and automated API documentation](/data/) for `@python`, `@m
 - If a local file cannot be found, resolve it from the document directory. Includes must be regular local Markdown files; media paths must also remain inside the document directory.
 - If a code sample contains a fenced block, use four or more backticks for its outer fence. A shorter inner fence remains literal.
 - If the link audit finds an invalid path or anchor, use an existing page route or generated heading anchor and run the audit again.
+
+
+## Page headings and hero styles
+
+Use a page-level setting immediately after its page directive (or before content in a one-page document).
+
+```python
+@hero-style minimal
+@heading-links on
+@hero Getting started | Everything you need to publish.
+@heading 2 | Installation | Install the library from an editable checkout.
+@subsection First document | Save a single Python file.
+@heading 4 | Troubleshooting
+```
+
+- **panel** (default): theme-aware visual panel.
+- **minimal**: understated documentation title and fine divider.
+- **banner**: centered presentation with the same automatic palette.
+- `@heading 2|3|4 | Title | Optional description` and `@subsection Title | Optional description` use real headings with stable unique anchors. The latter is a shortcut for level 3.
+- `@heading-links on` adds keyboard-focusable links beside level 2–4 headings, including Markdown and generated reference headings. Turn it off with `@heading-links off` (the default).
+
+Descriptions accept inline Markdown and appear in the search index, while only the heading title appears in the table of contents. All four directives work in native Python comment mode and without runtime scripts.

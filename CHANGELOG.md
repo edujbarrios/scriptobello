@@ -1,5 +1,11 @@
 # Changelog
 
+## Heading design and presentation (unreleased)
+
+- Refine responsive navigation, page typography, hero spacing, focus states and surface styling across both color modes.
+- Add per-page `@hero-style panel|minimal|banner` and `@heading-links on|off`, plus `@heading` with levels 2–4 and optional descriptions, and `@subsection` as a level-three shortcut.
+- Preserve unique anchors, search text, native semantics and static output; update the official site, guide and visual regression checks.
+
 ## Social preview metadata (unreleased)
 
 - Integrate the optional SEO and Open Graph directives with the existing canonical URLs, sitemap, robots and page description system. Validate absolute image URLs and escape metadata.

@@ -199,6 +199,8 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
                 "toc": page.toc,
                 "searchable": page.searchable and document.runtime == "interactive",
                 "width": page.width,
+                "hero_style": page.hero_style,
+                "heading_links": page.heading_links,
                 "components": dict(sorted(Counter(kinds(page.blocks)).items())),
             }
             for page in document.pages

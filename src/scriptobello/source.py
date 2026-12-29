@@ -33,6 +33,8 @@ class Page:
     toc: bool = True
     width: str = "normal"
     searchable: bool = True
+    hero_style: str = "panel"
+    heading_links: bool = False
 
 
 @dataclass
@@ -60,7 +62,7 @@ class Document:
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
 _SEO = {"seo-title", "seo-description", "seo-image"}
-_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data"}
+_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "heading", "subsection", "heading-links"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -128,7 +130,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
             if not match:
                 raise ValueError(f"{path}:{line}: invalid directive {text!r}")
             name, value = match[1], match[2].strip()
-            if name in {"hero", "section"} and not value:
+            if name in {"hero", "section", "subsection"} and not value:
                 if i < len(lines) and lines[i][1].strip() and not lines[i][1].startswith("@"):
                     value = lines[i][1].strip()
                     i += 1
@@ -195,7 +197,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width"} | _LEGAL | _SEO) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "heading-links"} | _LEGAL | _SEO) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -209,15 +211,30 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if value not in {"top", "sidebar"}:
                         raise ValueError("@navigation expects top or sidebar")
                     navigation_style = value
-                elif name in {"pagination", "toc", "search"}:
+                elif name in {"pagination", "toc", "search", "heading-links"}:
                     if value not in {"on", "off"}:
                         raise ValueError(f"@{name} expects on or off")
                     if name == "pagination":
                         pagination = value == "on"
                     elif name == "toc":
                         current.toc = value == "on"
+                    elif name == "heading-links":
+                        current.heading_links = value == "on"
                     else:
                         current.searchable = value == "on"
+                elif name == "hero-style":
+                    if value not in {"panel", "minimal", "banner"}:
+                        raise ValueError("@hero-style expects panel, minimal or banner")
+                    current.hero_style = value
+                elif name in {"heading", "subsection"}:
+                    details = value
+                    if name == "heading":
+                        level, sep, details = value.partition("|")
+                        if not sep or level.strip() not in {"2", "3", "4"}:
+                            raise ValueError("@heading expects 2, 3 or 4 | Title | Optional description")
+                    if not details.partition("|")[0].strip():
+                        raise ValueError(f"@{name} requires a title")
+                    add(Block(name, value, line))
                 elif name == "width":
                     if value not in {"normal", "wide"}:
                         raise ValueError("@width expects normal or wide")
@@ -302,7 +319,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
-                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal") and not current.blocks and not explicit_page:
+                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.heading_links) and not current.blocks and not explicit_page:
                         raise ValueError("Place page settings after their @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)

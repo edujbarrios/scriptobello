@@ -575,3 +575,18 @@ See the [live UI gallery](https://scriptobello.vercel.app/authoring/#responsive-
 
 
 Use `scriptobello web.py --inspect` or `scriptobello.inspect_document("web.py")` to inspect JSON-serializable structural metadata without executing the document. The report includes pages, planned publication assets and counts of parsed block kinds, not evaluated variable values or generated HTML.
+
+
+## Page heading presentation
+
+```python
+@page Guide | /
+@hero-style minimal
+@heading-links on
+@hero Getting started | Everything you need to publish.
+@heading 2 | Installation | Install from an editable checkout.
+@subsection First document | Save a single Python file.
+@heading 4 | Troubleshooting
+```
+
+Use `@hero-style panel|minimal|banner` for standard, understated or centered headers. It applies to every hero on the current page; panel is the default. `@heading` accepts levels 2–4 with a title and optional inline Markdown description; `@subsection` is a shortcut for level 3. `@heading-links on|off` adds accessible fragment links beside level 2–4 headings when enabled, including headings written in Markdown. Both page settings belong after the relevant `@page` (or before the content of an implicit single page). Heading IDs, search excerpts and the table of contents remain portable, and the links do not require JavaScript.

@@ -79,6 +79,7 @@ class Navigation:
     language: str = "en"
     assets: set[str] = field(default_factory=set)
     interactive: bool = True
+    heading_links: bool = False
 
     def tr(self, message: str) -> str:
         return translate(self.language, message)
@@ -93,7 +94,13 @@ class Navigation:
         self.used.add(anchor)
         self.headings.append(Heading(anchor, label, level))
         body = escape(label) if rendered is None else rendered
-        return f'<h{level} id="{escape(anchor, quote=True)}">{body}</h{level}>'
+        heading = f'<h{level} id="{escape(anchor, quote=True)}">{body}</h{level}>'
+        if self.heading_links and 2 <= level <= 4:
+            label = escape(self.tr("Link to section: {title}").format(title=label), quote=True)
+            href = escape(anchor, quote=True)
+            return (f'<div class="heading-line" data-level="{level}">{heading}'
+                    f'<a class="heading-anchor" href="#{href}" aria-label="{label}"></a></div>')
+        return heading
 
     def unique_id(self, prefix: str) -> str:
         """Reserve a stable HTML ID without creating a table of contents entry."""

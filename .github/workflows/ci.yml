@@ -49,6 +49,7 @@ jobs:
           python -m scriptobello examples/readme_website.py --check-links
           python -m scriptobello examples/readme_quickstart.py --check-links
           python -m scriptobello examples/stacked_report.py --check-links
+          python -m scriptobello examples/heading_styles.py --check-links
           python -m scriptobello examples/readme_docs.py --check-links
           python -m scriptobello examples/readme_advanced.py --check-links
           python -m scriptobello examples/components.py --check-links

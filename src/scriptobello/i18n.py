@@ -36,6 +36,7 @@ _ES = {
     "Not completed": "Pendiente",
     "Skip to content": "Saltar al contenido",
     "On this page": "En esta página",
+    "Link to section: {title}": "Enlace a la sección: {title}",
     "Search this site": "Buscar en este sitio",
     "Search...": "Buscar...",
     "No results": "Sin resultados",
