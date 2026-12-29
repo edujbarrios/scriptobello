@@ -2,7 +2,10 @@ import scriptobello
 
 @title Studio report
 @color #40E0D0
-@hero A quarter in numbers | A tiny website powered by Python.
+@hero A quarter in numbers | A report for humans and AI agents.
+@hero-style banner
+@heading-links on
+@toc-depth 2
 
 @python
 sales = [
@@ -14,7 +17,7 @@ total = sum(row["Sales"] for row in sales)
 best = max(row["Sales"] for row in sales)
 @end
 
-@section Overview
+@section Overview | Python computes these values from the same data.
 A simple report using **Markdown** and real Python data.
 
 @columns 2
@@ -22,7 +25,7 @@ A simple report using **Markdown** and real Python data.
 @metric best | Best month | March
 @end
 
-@section Monthly activity
+@section Monthly activity | Three months of sales, visualized directly from Python.
 @chart bar | sales | Month | Sales | Quarterly sales
 
 @footer Built with ScriptoBello

@@ -1,5 +1,12 @@
 # Changelog
 
+## Human and agent authoring (unreleased)
+
+- Add a versioned JSON authoring catalog and safe source diagnostic reports through Python and the CLI.
+- Serve version-matched agent documentation, llms.txt and schema.json through the official Python application.
+- Refine heading hierarchy, metric cards, charts and responsive layouts. Refresh the one-file README example and keep only its referenced screenshots in Git.
+- Narrow the Vercel function bundle to runtime sources and required documentation.
+
 ## Permanent links and documentation references (unreleased)
 
 - Add `@heading-id` and `@anchor` for author-selected stable fragments, with page-local duplicate and reserved-ID validation and collision-free automatic anchors.

@@ -6,7 +6,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{src/scriptobello/**,website/**,pyproject.toml,CHANGELOG.md}"
+      "includeFiles": "{src/scriptobello/**,website/*.py,website/*.json,website/*.txt,website/site.template,website/content/*.md,pyproject.toml,CHANGELOG.md}"
     }
   },
   "rewrites": [

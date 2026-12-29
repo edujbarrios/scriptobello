@@ -1,14 +1,12 @@
-<p align="center">
-  <img src="src/scriptobello/assets/logo.png" width="88" alt="ScriptoBello logo">
-</p>
-
-# ScriptoBello
+# ScriptoBello <img src="src/scriptobello/assets/logo.png" align="right" width="110" alt="ScriptoBello logo">
 
 **One Python file. One command. A website.**
 
+For humans and AI agents.
+
 Create websites, documentation and data reports by combining Python, Markdown and simple publishing macros in a single `.py` file. No HTML templates, frontend framework or mandatory third-party runtime dependencies.
 
-[Documentation](https://scriptobello.vercel.app) · [Live example](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Changelog](CHANGELOG.md)
+[Documentation](https://scriptobello.vercel.app) · [For AI agents](https://scriptobello.vercel.app/agents/) · [Live example](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Changelog](CHANGELOG.md)
 
 > Development preview: not yet on PyPI. Requires Python 3.11+.
 
@@ -27,7 +25,10 @@ import scriptobello
 
 @title Studio report
 @color #40E0D0
-@hero A quarter in numbers | A tiny website powered by Python.
+@hero A quarter in numbers | A report for humans and AI agents.
+@hero-style banner
+@heading-links on
+@toc-depth 2
 
 @python
 sales = [
@@ -39,7 +40,7 @@ total = sum(row["Sales"] for row in sales)
 best = max(row["Sales"] for row in sales)
 @end
 
-@section Overview
+@section Overview | Python computes these values from the same data.
 A simple report using **Markdown** and real Python data.
 
 @columns 2
@@ -47,7 +48,7 @@ A simple report using **Markdown** and real Python data.
 @metric best | Best month | March
 @end
 
-@section Monthly activity
+@section Monthly activity | Three months of sales, visualized directly from Python.
 @chart bar | sales | Month | Sales | Quarterly sales
 
 @footer Built with ScriptoBello
@@ -73,6 +74,19 @@ Open the local address printed in the terminal. ScriptoBello runs your Python, r
 - **Themes:** choose one HEX color; get automatic palettes, dark mode by default and a light-mode toggle.
 
 See the [component gallery](https://scriptobello.vercel.app/authoring/) and [chart gallery](https://scriptobello.vercel.app/data/#chart-gallery).
+
+## For humans and AI agents
+
+Discover the available macros and inspect a document without executing it:
+
+```bash
+python -m scriptobello --schema
+python -m scriptobello web.py --diagnose
+```
+
+The JSON catalog exposes supported macro names, examples and public Python signatures. Source diagnostics return structured errors and metadata. Review generated documents before running execution-based checks.
+
+[Agent guide](https://scriptobello.vercel.app/agents/) · [llms.txt](https://scriptobello.vercel.app/llms.txt) · [JSON schema](https://scriptobello.vercel.app/schema.json)
 
 ## Publish
 

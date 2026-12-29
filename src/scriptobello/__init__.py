@@ -14,6 +14,7 @@ from .theme import palette
 from .audit import audit_site
 from .seo import publication_files, publication_paths
 from .server import create_app, _application, serve_app
+from .agents import diagnose_document, get_schema
 
 __version__ = "0.1.0"
 
@@ -309,4 +310,4 @@ def run():
     _dispatch(source, caller.f_globals, sys.argv[1:])
 
 
-__all__ = ["build", "create_app", "export_zip", "generate_palette", "init_document", "inspect_document", "render_pages", "run", "serve", "validate"]
+__all__ = ["build", "create_app", "diagnose_document", "get_schema", "export_zip", "generate_palette", "init_document", "inspect_document", "render_pages", "run", "serve", "validate"]

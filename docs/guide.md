@@ -635,3 +635,8 @@ Explicit anchors use 1–64 lowercase letters, digits, hyphens or underscores, s
 `@footnote ID | Text` is a top-level page definition, with an alphanumeric ID allowing hyphens and underscores. Use `[^ID]` references in body paragraphs, lists, Markdown tables and blockquotes, including included and generated Markdown. Footnote text supports inline Markdown, and numbered notes and per-reference backlinks are generated at the end of the page. References use first-occurrence order; code, headings and nested inline styles remain literal. Rendering rejects missing, duplicate or unused definitions; definition syntax and duplicates are checked during source validation as well. A note belongs only to its own page.
 
 `@toc-depth 2|3|4` is a page setting; it limits the visible heading levels in the table of contents without changing heading IDs or the search index. The default is four. These features work in the interactive and script-free runtime. See the [live reference example](https://scriptobello.vercel.app/authoring/#references-and-permanent-links) or run `scriptobello examples/references.py --check-links`.
+
+
+## Authoring for humans and AI agents
+
+Discover recognized macro names and public signatures with the versioned JSON catalog: `python -m scriptobello --schema` or `scriptobello.get_schema()`. Validate source alone with `python -m scriptobello web.py --diagnose` or `scriptobello.diagnose_document("web.py")`. The report contains a success flag, source-stage diagnostics with line numbers when available, and parsed metadata. It does not execute Python or write files. CLI render/link checks and serving execute trusted documents. The [agent guide](https://scriptobello.vercel.app/agents/) provides the recommended workflow.

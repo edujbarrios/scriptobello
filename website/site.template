@@ -13,7 +13,7 @@ if scriptobello.__version__ != expected_version:
 @logo scriptobello
 @navigation sidebar
 @pagination on
-@description Official ScriptoBello documentation: create websites, documentation and reproducible reports from Python.
+@description Official ScriptoBello documentation: Python-native web publishing for humans and AI agents.
 @language en
 @robots noindex
 @base-url https://scriptobello.vercel.app
@@ -29,7 +29,7 @@ if scriptobello.__version__ != expected_version:
 @toc off
 @width wide
 @hero-style banner
-@hero Write Python. Publish the web. | One Python document for your website, documentation or data report.
+@hero Write Python. Publish the web. | One Python file for websites, documentation and data reports. For humans and AI agents.
 
 Documentation for **ScriptoBello @@VERSION@@**.
 
@@ -37,6 +37,7 @@ Documentation for **ScriptoBello @@VERSION@@**.
 
 @actions
 @button Get started | /start/
+@button For humans and AI agents | /agents/ | secondary
 @button Download this document | /scriptobello_web.py | secondary
 @end
 
@@ -80,6 +81,7 @@ scriptobello hello.py
 - Dark-first themes with a single HEX color and an optional light mode.
 - No mandatory runtime dependencies, JavaScript framework or HTML templates.
 - Serve directly from Python, validate links or optionally export static files.
+- Discover supported macros and Python APIs as JSON; diagnose source without executing it.
 - Collapsible section navigation, keyboard-accessible charts and responsive layouts.
 
 @callout tip | This documentation site is generated from one standalone scriptobello_web.py file.
@@ -603,7 +605,10 @@ import scriptobello
 
 @title Studio report
 @color #40E0D0
-@hero A quarter in numbers | A tiny website powered by Python.
+@hero A quarter in numbers | A report for humans and AI agents.
+@hero-style banner
+@heading-links on
+@toc-depth 2
 
 @python
 sales = [
@@ -615,7 +620,7 @@ total = sum(row["Sales"] for row in sales)
 best = max(row["Sales"] for row in sales)
 @end
 
-@section Overview
+@section Overview | Python computes these values from the same data.
 A simple report using **Markdown** and real Python data.
 
 @columns 2
@@ -623,7 +628,7 @@ A simple report using **Markdown** and real Python data.
 @metric best | Best month | March
 @end
 
-@section Monthly activity
+@section Monthly activity | Three months of sales, visualized directly from Python.
 @chart bar | sales | Month | Sales | Quarterly sales
 
 @footer Built with ScriptoBello
@@ -660,9 +665,36 @@ These entries are generated directly from the installed ScriptoBello package, no
 
 @section Usage
 
-The command-line workflow executes trusted document code. The programmatic API renders with a supplied namespace rather than executing document code. Use build to export a static site, render_pages for in-memory HTML, inspect_document to inspect metadata without executing code, validate to audit without writing, init_document to create a template, and generate_palette to match chart colors to your website. The reference above is generated directly from these public functions.
+The command-line workflow executes trusted document code. The programmatic API renders with a supplied namespace rather than executing document code. Use get_schema to discover supported macros and public signatures, diagnose_document to receive structured source errors without executing Python, build to export a static site, render_pages for in-memory HTML, inspect_document to inspect metadata without executing code, validate to audit without writing, init_document to create a template, and generate_palette to match chart colors to your website. The reference above is generated directly from these public functions.
 
 @button CLI and deployment | /publishing/
+
+@page For AI agents | /agents/
+@nav-group Reference
+@hero-style minimal
+@heading-links on
+@hero For humans and AI agents | Discover, author, validate and deploy a Python website with a predictable workflow.
+
+@actions
+@button JSON authoring catalog | https://scriptobello.vercel.app/schema.json
+@button llms.txt | https://scriptobello.vercel.app/llms.txt | secondary
+@end
+
+@include content/agents.md
+
+@section An agent-friendly workflow
+
+@steps Build and verify
+@step Discover
+Read the versioned schema and choose supported macros. Start with an editable checkout and one Python file.
+@end
+@step Diagnose
+Use source-only diagnostics before execution. A successful result verifies source structure and syntax, not rendered values.
+@end
+@step Validate and serve
+After reviewing the document and its dependencies as trusted, audit local links and serve it from Python.
+@end
+@end
 
 @page Publishing | /publishing/
 @nav-group Project

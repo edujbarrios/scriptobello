@@ -325,6 +325,24 @@ nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;
 .footnote-back{display:inline-flex;align-items:center;justify-content:center;min-width:1.65rem;min-height:1.65rem;font-weight:650;font-size:.95rem;text-decoration:none}
 @media print{.footnote-backlinks{display:none}.footnotes{break-inside:avoid}}
 
+/* Shared editorial polish: strong reading hierarchy, cleaner data surfaces,
+   and visible keyboard targets in both palettes. */
+.hero:not([data-style=minimal]){background:radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 58%),linear-gradient(145deg,var(--hero),var(--surface) 80%)}
+.hero[data-style=banner]{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 18%,var(--hero)),transparent 75%),var(--surface)}
+main>h2,main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{font-size:clamp(1.48rem,2.4vw,1.9rem);letter-spacing:-.035em;margin-top:2.35rem}
+main>h2,main>.heading-line:has(>h2){padding-bottom:.5rem;border-bottom:1px solid var(--line)}
+.metric{padding:1.35rem 1.5rem;border-radius:.9rem;position:relative;background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--surface) 90%,var(--accent)))}
+.metric-value{font-size:clamp(1.9rem,4vw,2.8rem);line-height:1.05}
+.metric-label{font-size:.87rem;font-weight:650}
+.chart{border-radius:1rem}
+.chart-viewport{padding:.75rem .85rem 1rem}
+.toc-disclosure summary{letter-spacing:.015em}
+.link-card{border-radius:.95rem;background:linear-gradient(150deg,var(--surface),color-mix(in srgb,var(--surface) 94%,var(--accent)));transition:border-color .15s,background .15s}
+.link-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){main>h2,main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{margin-top:1.85rem}.metric{padding:1.1rem 1.15rem}.chart-viewport{padding:.55rem .5rem .75rem}}
+@media(prefers-reduced-motion:reduce){.link-card{transition:none}}
+
+
 """
 
 THEME_INIT = """

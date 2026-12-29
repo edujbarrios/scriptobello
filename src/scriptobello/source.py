@@ -1,5 +1,6 @@
 """Parse native Python comments or direct ScriptoBello documents."""
 import ast
+import io
 from dataclasses import dataclass, field
 from difflib import get_close_matches
 from pathlib import Path
@@ -398,6 +399,11 @@ def parse(path: Path) -> Document:
     """Parse only top-level comments in a valid Python source file."""
     lines = []
     with tokenize.open(path) as source:
+        text = source.read()
+    # Validate forced native format before tokenizing, so incomplete Python
+    # yields a useful SyntaxError rather than an uncaught TokenError.
+    ast.parse(text, filename=str(path))
+    with io.StringIO(text) as source:
         last_line = 0
         for token in tokenize.generate_tokens(source.readline):
             if token.type != tokenize.COMMENT or token.start[1] != 0:

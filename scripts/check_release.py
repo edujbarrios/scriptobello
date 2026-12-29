@@ -48,6 +48,8 @@ def main():
             assert 'scriptobello-live-reload' not in html
         subprocess.run([python, "-m", "scriptobello", "--help"], check=True, cwd=work)
         subprocess.run([command, "--version"], check=True, cwd=work)
+        subprocess.run([command, "--schema"], check=True, cwd=work, stdout=subprocess.DEVNULL)
+        subprocess.run([command, str(starter), "--diagnose"], check=True, cwd=work, stdout=subprocess.DEVNULL)
         subprocess.run([command, str(root / "examples" / "landing.py"), "--check"],
                        check=True, cwd=work)
         landing = work / "landing"
@@ -67,7 +69,7 @@ def main():
         docs_output = work / "documentation"
         subprocess.run([command, str(doc), "--check-links"], check=True, cwd=work)
         subprocess.run([command, str(doc), "--build", "--output", str(docs_output)], check=True, cwd=work)
-        assert len(list(docs_output.rglob("index.html"))) == 10
+        assert len(list(docs_output.rglob("index.html"))) == 11
         assert 'class="brand-logo"' in (docs_output / "index.html").read_text(encoding="utf-8")
         assert 'class="footer-copyright"' in (docs_output / "terms/index.html").read_text(encoding="utf-8")
         print(f"Wheel {wheel.name}: clean installation, entry point, link audit and static export passed. No upload.")

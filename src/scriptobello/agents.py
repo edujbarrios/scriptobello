@@ -1,0 +1,116 @@
+"""Discover the authoring surface and validate source without running document code."""
+from pathlib import Path
+import inspect
+import re
+
+from .source import _DIRECTIVES
+
+# An introductory, tested subset with copy-ready syntax. The parser supplies
+# the complete inventory, so newly added macros are never silently omitted.
+_QUICK_SYNTAX = {
+    "title": "@title My site",
+    "color": "@color #40E0D0",
+    "hero": "@hero Title | Subtitle",
+    "hero-style": "@hero-style minimal",
+    "page": "@page Guide | /guide/",
+    "section": "@section Overview",
+    "subsection": "@subsection Details",
+    "heading-id": "@heading-id 2 | setup | Installation",
+    "anchor": "@anchor download",
+    "heading-links": "@heading-links on",
+    "toc-depth": "@toc-depth 3",
+    "updated": "@updated 2026-12-29",
+    "button": "@button Get started | /guide/",
+    "footnote": "@footnote source | Note text",
+    "python": "@python\nvalues = [1, 2, 3]\n@end",
+    "code": "@code python\nprint('example')\n@end",
+    "metric": "@metric total | Total sales",
+    "chart": "@chart bar | sales | Month | Sales | Monthly sales",
+    "runtime": "@runtime static",
+    "theme": "@theme dark",
+    "end": "@end",
+}
+
+
+def get_schema() -> dict:
+    """Return a versioned, JSON-serializable discovery catalog for humans and AI agents.
+
+    Returns:
+        Package and catalog versions, accepted source formats, the complete
+        macro-name inventory, examples for common macros, public Python API
+        signatures, CLI workflows and the document execution boundary.
+
+    Notes:
+        No document is read or executed. Macro examples describe a subset of
+        the grammar; the source checker remains the authoritative validator.
+    """
+    import scriptobello
+
+    return {
+        "schema_version": 1,
+        "package": "scriptobello",
+        "package_version": scriptobello.__version__,
+        "source_formats": ["dsl", "python"],
+        "primary_extension": ".py",
+        "documentation": "https://scriptobello.vercel.app/agents/",
+        "macros": [
+            {"name": name, "directive": "@" + name,
+             **({"example": _QUICK_SYNTAX[name]} if name in _QUICK_SYNTAX else {}),
+             "formats": ["dsl"] if name in {"python", "exec", "code"} else ["dsl", "python"]}
+            for name in sorted(_DIRECTIVES | {"python"})
+        ],
+        "api": [
+            {"name": name, "signature": str(inspect.signature(getattr(scriptobello, name))),
+             "summary": (inspect.getdoc(getattr(scriptobello, name)) or "").split("\n", 1)[0]}
+            for name in sorted(scriptobello.__all__)
+        ],
+        "commands": {
+            "discover": "python -m scriptobello --schema",
+            "initialize": "python -m scriptobello web.py --init --template report",
+            "diagnose": "python -m scriptobello web.py --diagnose",
+            "inspect": "python -m scriptobello web.py --inspect",
+            "validate_trusted": "python -m scriptobello web.py --check-links",
+            "serve_trusted": "python -m scriptobello web.py --serve",
+        },
+        "execution": {
+            "schema": False, "diagnose": False, "inspect": False,
+            "check_source": False, "check_links_cli": True, "serve_cli": True,
+            "warning": "Only execute trusted documents. Source checks are not a sandbox and may read declared local files.",
+        },
+    }
+
+
+def diagnose_document(source: str | Path, *, source_format: str = "auto") -> dict:
+    """Check document source and return a machine-readable success or failure.
+
+    Args:
+        source: Local Python or ScriptoBello document.
+        source_format: Auto-detect, python or dsl.
+
+    Returns:
+        A JSON-serializable report with ok, phase, diagnostics, and metadata
+        when valid. Each diagnostic has a code, message and optional line.
+
+    Notes:
+        Does not execute Python or write files. Render-time data values,
+        generated links and runtime errors require separate validation.
+    """
+    from . import inspect_document
+
+    report = {"schema_version": 1, "ok": False, "phase": "source",
+              "executed": False, "diagnostics": [], "document": None}
+    try:
+        report["document"] = inspect_document(source, source_format=source_format)
+    except (OSError, ValueError, SyntaxError) as exc:
+        message = str(exc)
+        match = re.search(r":(\d+):\s", message)
+        line = exc.lineno if isinstance(exc, SyntaxError) else int(match[1]) if match else None
+        report["diagnostics"].append({
+            "code": "python_syntax" if isinstance(exc, SyntaxError) else
+                    "source_io" if isinstance(exc, OSError) else "invalid_source",
+            "message": message,
+            "line": line,
+        })
+    else:
+        report["ok"] = True
+    return report

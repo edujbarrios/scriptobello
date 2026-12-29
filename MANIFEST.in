@@ -1,4 +1,4 @@
-include README.md CHANGELOG.md RELEASING.md COPYRIGHT.md
+include README.md AGENTS.md CHANGELOG.md RELEASING.md COPYRIGHT.md
 recursive-include examples *.py
 recursive-include tests *.py
 recursive-include scripts *.py

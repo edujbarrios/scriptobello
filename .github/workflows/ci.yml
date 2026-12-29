@@ -39,6 +39,8 @@ jobs:
       - name: Official documentation freshness and link audit
         run: |
           python website/sync_docs.py --check
+          python -m scriptobello --schema
+          python -m scriptobello website/scriptobello_web.py --diagnose
           python -m scriptobello website/scriptobello_web.py --check-source
           python -m scriptobello website/scriptobello_web.py --check-links
       - name: Validate examples
@@ -118,7 +120,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: readme-screenshots
-          path: docs/images/*.png
+          path: website/screenshots/readme/*.png
       - name: Build and verify distributions without publishing
         run: |
           python scripts/check_release.py

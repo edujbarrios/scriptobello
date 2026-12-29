@@ -157,11 +157,11 @@ class OfficialDocumentationTests(unittest.TestCase):
             shutil.copyfile(WEBSITE / source.name, source)
             check = cli(source, "--check-links", cwd=root)
             self.assertEqual(check.returncode, 0, check.stderr)
-            self.assertIn("Validated 10 page(s)", check.stdout)
+            self.assertIn("Validated 11 page(s)", check.stdout)
             target = root / "public"
             build = cli(source, "--build", "--output", target, cwd=root)
             self.assertEqual(build.returncode, 0, build.stderr)
-            self.assertEqual(len(list(target.rglob("index.html"))), 10)
+            self.assertEqual(len(list(target.rglob("index.html"))), 11)
             for route in ("copyright", "terms", "privacy", "start", "authoring", "api", "releases"):
                 html = (target / route / "index.html").read_text(encoding="utf-8")
                 self.assertIn("© 2026 Eduardo Barrios", html)

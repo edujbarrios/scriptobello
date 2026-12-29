@@ -3,7 +3,6 @@ from wsgiref.simple_server import make_server, WSGIRequestHandler
 import os
 import json
 import re
-import shutil
 from pathlib import Path
 import sys
 from threading import Thread
@@ -77,6 +76,19 @@ def main():
             expect(page.locator(".api-signature").first).to_be_visible()
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
             page.screenshot(path=str(CAPTURES / "official-api.png"), animations="disabled")
+            page.goto(base + "agents/")
+            expect(page.get_by_role("heading", name="For humans and AI agents", exact=True)).to_be_visible()
+            expect(page.get_by_role("link", name="JSON authoring catalog")).to_be_visible()
+            catalog = page.request.get(base + "schema.json")
+            assert catalog.ok and catalog.headers["x-scriptobello-runtime"] == "python"
+            schema = catalog.json()
+            assert schema["schema_version"] == 1
+            assert any(row["name"] == "diagnose_document" for row in schema["api"])
+            llms = page.request.get(base + "llms.txt")
+            assert llms.ok and "For humans and AI agents".lower() in llms.text().lower()
+            assert page.request.head(base + "schema.json").body() == b""
+            assert page.request.post(base + "schema.json").status == 405
+            page.screenshot(path=str(CAPTURES / "official-agents.png"), animations="disabled")
             footer = page.get_by_role("navigation", name="Footer navigation")
             footer.get_by_role("link", name="Terms and conditions").click()
             expect(page.get_by_role("heading", name="Terms of use", exact=True)).to_be_visible()
@@ -312,7 +324,6 @@ def main():
         server.shutdown()
         server.server_close()
         thread.join()
-    shutil.copyfile(CAPTURES / "official-home-dark.png", ROOT / "docs/images/official-home-dark.png")
     print("Official documentation: desktop, mobile, themes, generated API and legal footer passed.")
 
 

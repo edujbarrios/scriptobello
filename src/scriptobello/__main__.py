@@ -5,7 +5,7 @@ from pathlib import Path
 import runpy
 import sys
 
-from . import __version__, _dispatch, inspect_document
+from . import __version__, _dispatch, inspect_document, diagnose_document, get_schema
 from .source import check_source, read_document
 from .starter import create_starter
 from .preview import preview
@@ -16,11 +16,13 @@ from .server import create_app, serve_app
 def main():
     parser = argparse.ArgumentParser(description="Publish a .py ScriptoBello document (direct macros or native Python)")
     parser.add_argument("--version", action="version", version=f"ScriptoBello {__version__}")
-    parser.add_argument("source", type=Path, help="Primary .py document; legacy .sbd files also work")
+    parser.add_argument("source", nargs="?", type=Path, help="Primary .py document; legacy .sbd files also work")
     parser.add_argument("--format", choices=("auto", "python", "dsl"), default="auto",
                         help="Auto-detect .py format, or force native Python or direct macros")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--init", action="store_true", help="Create a starter .py document without overwriting files")
+    mode.add_argument("--schema", action="store_true", help="Print the versioned authoring and API catalog as JSON (no source required)")
+    mode.add_argument("--diagnose", action="store_true", help="Return source-only diagnostics and metadata as JSON; no execution")
     mode.add_argument("--inspect", action="store_true", help="Report document metadata as JSON without executing Python")
     mode.add_argument("--check-source", action="store_true", help="Check source structure and Python syntax without execution")
     mode.add_argument("--archive", metavar="SITE.zip", help="Export a validated ZIP archive")
@@ -36,11 +38,18 @@ def main():
     parser.add_argument("--host", default="127.0.0.1", help="Preview bind address")
     parser.add_argument("--port", type=int, default=8000, help="Preview port")
     args = parser.parse_args()
+    if args.schema:
+        if args.source is not None or args.strict or args.template or args.color or args.no_reload:
+            parser.error("--schema does not accept a source or document options")
+        print(json.dumps(get_schema(), ensure_ascii=False, indent=2))
+        return
+    if args.source is None:
+        parser.error("a source document is required (or use --schema)")
     if args.strict and not args.build:
         parser.error("--strict requires --build")
     if (args.template is not None or args.color is not None) and not args.init:
         parser.error("--template and --color require --init")
-    if args.no_reload and (args.init or args.inspect or args.check_source or args.check or args.check_links or args.build or args.archive or args.serve):
+    if args.no_reload and (args.init or args.inspect or args.diagnose or args.check_source or args.check or args.check_links or args.build or args.archive or args.serve):
         parser.error("--no-reload is only for preview mode")
     if args.init:
         try:
@@ -52,6 +61,12 @@ def main():
         print(f"Created {path}\nPreview with: scriptobello {args.source}")
         return
     source = args.source.resolve()
+    if args.diagnose:
+        report = diagnose_document(source, source_format=args.format)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        if not report["ok"]:
+            sys.exit(1)
+        return
     if args.inspect:
         try:
             print(json.dumps(inspect_document(source, source_format=args.format), ensure_ascii=False, indent=2))

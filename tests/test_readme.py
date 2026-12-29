@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class ReadmeTests(unittest.TestCase):
     def test_examples_are_highlighted_python_and_match_sources(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn('align="right"', readme)
+        self.assertIn("For humans and AI agents", readme)
         blocks = [match[1] for match in re.findall(r"^(`{3,})python\n(.*?)\n\1$", readme, re.M | re.S)]
         example = ROOT / "examples/readme_quickstart.py"
         self.assertEqual(len(blocks), 1)

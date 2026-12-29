@@ -17,7 +17,7 @@ from browser_checks import assert_embedded_image, assert_no_horizontal_overflow
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "docs" / "images"
+OUTPUT = ROOT / "website" / "screenshots" / "readme"
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
