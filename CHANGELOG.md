@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improve built-in search with highlighted matching words, contextual excerpts for deep matches, clearer result rows, and faster repeated queries.
+
 - Enforce the 1 MiB UTF-8 data export budget incrementally for CSV and JSON, including headers and line endings.
 
 - Refine chart grids with aligned data disclosures, compact donut plots, responsive small multi-series lines, wrapping legends, and line-pattern swatches that do not rely on color alone.

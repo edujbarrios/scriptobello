@@ -41,9 +41,37 @@ SEARCH_JS = """
     const list = document.getElementById("site-search-list");
     const status = document.getElementById("site-search-status");
     const labels = box.dataset || {};
-    const entries = JSON.parse(document.getElementById("site-search-data").textContent);
+    const entries = JSON.parse(document.getElementById("site-search-data").textContent).map(entry => ({
+        entry, title: normalize(entry.title), page: normalize(entry.page), text: normalize(entry.terms)
+    }));
     function normalize(value) {
         return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    }
+    function appendMatches(element, value, words) {
+        // Use text nodes rather than HTML so author content stays inert.
+        for (const token of value.split(/(\\s+)/)) {
+            if (token && words.some(word => normalize(token).includes(word))) {
+                const mark = document.createElement("mark");
+                mark.textContent = token;
+                element.append(mark);
+            } else {
+                element.append(document.createTextNode(token));
+            }
+        }
+    }
+    function excerptFor(entry, words) {
+        if (words.some(word => normalize(entry.excerpt).includes(word))) return entry.excerpt;
+        // A hit may lie beyond the default 240-character excerpt.
+        for (const match of entry.terms.matchAll(/\\S+/g)) {
+            const token = normalize(match[0]);
+            const positions = words.map(word => token.indexOf(word)).filter(index => index >= 0);
+            if (!positions.length) continue;
+            const hit = match.index + Math.min(...positions);
+            const start = Math.max(0, hit - 80);
+            const end = Math.min(entry.terms.length, start + 240);
+            return (start ? "…" : "") + entry.terms.slice(start, end).trim() + (end < entry.terms.length ? "…" : "");
+        }
+        return entry.excerpt;
     }
     function close() {
         panel.hidden = true;
@@ -57,10 +85,7 @@ SEARCH_JS = """
             return;
         }
         const matches = [];
-        for (const entry of entries) {
-            const title = normalize(entry.title);
-            const page = normalize(entry.page);
-            const text = normalize(entry.terms);
+        for (const {entry, title, page, text} of entries) {
             if (!words.every(word => (title + " " + page + " " + text).includes(word))) continue;
             const score = words.reduce((n, word) => n + (title.includes(word) ? 5 : page.includes(word) ? 3 : 1), 0);
             matches.push({entry, score});
@@ -76,15 +101,25 @@ SEARCH_JS = """
             const title = document.createElement("strong");
             const meta = document.createElement("small");
             link.href = entry.url;
-            title.textContent = entry.title;
-            meta.textContent = entry.page + (entry.excerpt ? " · " + entry.excerpt : "");
+            appendMatches(title, entry.title, words);
+            appendMatches(meta, entry.page, words);
             link.append(title, meta);
+            const excerpt = excerptFor(entry, words);
+            if (excerpt) {
+                const snippet = document.createElement("span");
+                snippet.className = "search-excerpt";
+                appendMatches(snippet, excerpt, words);
+                link.append(snippet);
+            }
             item.append(link);
             list.append(item);
         }
         panel.hidden = false;
         input.setAttribute("aria-expanded", "true");
     }
+    list.addEventListener("click", event => {
+        if (event.target.closest("a")) close();
+    });
     input.addEventListener("input", update);
     input.addEventListener("focus", () => { if (panel.hidden) update(); });
     input.addEventListener("click", () => { if (panel.hidden) update(); });

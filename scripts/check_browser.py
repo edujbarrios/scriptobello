@@ -36,6 +36,8 @@ Second body.
 @page Docs | /docs/
 @section Unique documentation heading
 Searchable content.
+
+Extra context for a documentation section. Extra context for a documentation section. Extra context for a documentation section. Extra context for a documentation section. Extra context for a documentation section. Extra context for a documentation section. Extra context for a documentation section. Extra context for a documentation section. Café discovery appears late in this section.
 ```javascript
 const result = "Hello";
 ```
@@ -93,7 +95,12 @@ def main():
                 expect(page.get_by_text("No results", exact=True)).to_be_visible()
                 page.keyboard.press("Escape")
                 expect(search).to_have_attribute("aria-expanded", "false")
+                search.fill("cafe")
+                result = page.locator("#site-search-list a").first
+                expect(result.locator(".search-excerpt")).to_contain_text("Café discovery")
+                expect(result.locator("mark")).to_have_text("Café")
                 search.fill("UNIQUE DOCUMENTATION HEADING")
+                expect(page.locator("#site-search-list a").first.locator("strong mark")).to_have_count(3)
                 page.keyboard.press("Escape")
                 expect(search).to_have_attribute("aria-expanded", "false")
                 page.keyboard.press("Control+k")
