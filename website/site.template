@@ -79,10 +79,14 @@ scriptobello hello.py
 - Dark-first themes with a single HEX color and an optional light mode.
 - No mandatory runtime dependencies, JavaScript framework or HTML templates.
 - Serve directly from Python, validate links or optionally export static files.
+- Collapsible section navigation, keyboard-accessible charts and responsive layouts.
 
 @callout tip | This documentation site is generated from one standalone scriptobello_web.py file.
 
+@actions
+@button Try the README example | /data/#one-file-quickstart
 @button Deployment guide | /publishing/ | secondary
+@end
 
 @page Get started | /start/
 @nav-group Guides
@@ -487,6 +491,59 @@ Make a report reproducible by publishing the source records alongside its charts
 Replace the example records with your own Python data. Change the site color or switch the theme to see the chart palette update. Expand Chart data to see the exact values behind each figure.
 @end
 @button Complete report source | https://github.com/edujbarrios/scriptobello/blob/main/examples/readme_charts.py | secondary
+
+@section One-file quickstart
+The README example combines sections, computed metrics and a chart. Save the Python document below, then run scriptobello web.py.
+
+```python
+import scriptobello
+
+@title Studio report
+@color #40E0D0
+@hero A quarter in numbers | A tiny website powered by Python.
+
+@python
+sales = [
+    {"Month": "Jan", "Sales": 18},
+    {"Month": "Feb", "Sales": 26},
+    {"Month": "Mar", "Sales": 34},
+]
+total = sum(row["Sales"] for row in sales)
+best = max(row["Sales"] for row in sales)
+@end
+
+@section Overview
+A simple report using **Markdown** and real Python data.
+
+@columns 2
+@metric total | Total sales
+@metric best | Best month | March
+@end
+
+@section Monthly activity
+@chart bar | sales | Month | Sales | Quarterly sales
+
+@footer Built with ScriptoBello
+```
+
+@python
+quick_sales = [
+    {"Month": "Jan", "Sales": 18},
+    {"Month": "Feb", "Sales": 26},
+    {"Month": "Mar", "Sales": 34},
+]
+quick_total = sum(row["Sales"] for row in quick_sales)
+quick_best = max(row["Sales"] for row in quick_sales)
+@end
+
+### Overview
+@columns 2
+@metric quick_total | Total sales
+@metric quick_best | Best month | March
+@end
+
+### Monthly activity
+@chart bar | quick_sales | Month | Sales | Quarterly sales
 
 @page API reference | /api/
 @nav-group Reference

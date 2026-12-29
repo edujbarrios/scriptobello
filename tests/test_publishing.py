@@ -51,7 +51,9 @@ Unique keyword and </script> literal.
 @button Home | /
 """)
             output = scriptobello.build(source, Path(directory) / "public")
-            home = _Document((output / "index.html").read_text())
+            home_html = (output / "index.html").read_text()
+            self.assertIn('<details class="toc-disclosure" open><summary>On this page</summary>', home_html)
+            home = _Document(home_html)
             guide = _Document((output / "docs" / "intro" / "index.html").read_text())
             self.assertIn("cafe", home.ids)
             self.assertIn("cafe-2", home.ids)

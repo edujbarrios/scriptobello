@@ -1,3 +1,5 @@
+Section headings appear in a collapsible **On this page** navigation panel when the page table of contents is enabled. It works with keyboard controls and without browser scripts.
+
 ## Site settings and navigation
 
 Metadata directives apply to the entire site.
