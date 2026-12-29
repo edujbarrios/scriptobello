@@ -380,7 +380,11 @@ nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;
 .search-panel{max-width:calc(100vw - 2rem);overscroll-behavior:contain}
 .search-panel a{overflow-wrap:anywhere}
 .search-panel a strong{display:block;line-height:1.35}
-.search-panel small{line-height:1.45;margin-top:.25rem}
+.search-panel small{line-height:1.45;margin-top:.25rem;font-weight:650}
+.search-excerpt{display:block;color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:.25rem}
+.search-panel li+li{border-top:1px solid var(--line);margin-top:.2rem;padding-top:.2rem}
+.search-panel mark{background:var(--hero);color:var(--accent);font-weight:750;border-radius:.15em}
+.search-panel a:focus-visible{outline-offset:-2px}
 @media(max-width:1000px){
   .layout.has-sidebar>.side-nav{display:none}
   .mobile-nav{display:block;min-width:0;grid-row:1;border:1px solid var(--line);border-radius:.9rem;background:var(--surface)}
