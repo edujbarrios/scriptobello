@@ -523,6 +523,8 @@ Show a trend in the order of your records.
 
 ### Donut chart
 
+Donut charts fit narrow report columns without horizontal scrolling. Line-series legends match each series' stroke pattern.
+
 Show a part-to-whole relationship with a positive total.
 
 ```python

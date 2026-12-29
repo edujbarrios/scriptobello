@@ -259,7 +259,7 @@ def main():
             data = page.request.get(base + "sales.json")
             assert data.ok and data.json()[0] == {"Month": "Jan", "Sales": 18}
             page.locator(".chart-data summary").first.click()
-            expect(page.locator('figure[data-kind="bar"]').get_by_role("cell", name="18", exact=True)).to_be_visible()
+            expect(page.locator('figure[data-kind="bar"]').first.get_by_role("cell", name="18", exact=True)).to_be_visible()
             page.screenshot(path=str(CAPTURES / "official-chart-gallery.png"), animations="disabled")
             page.goto(base + "data/#compare-multiple-series")
             page.screenshot(path=str(CAPTURES / "official-series.png"), animations="disabled")
@@ -304,7 +304,7 @@ def main():
             expect(fallback_page.locator(".code-diff .diff-add")).to_contain_text("+2")
             expect(fallback_page.locator(".property-list")).to_be_visible()
             fallback_page.goto(base + "data/#one-file-quickstart")
-            expect(fallback_page.get_by_role("img", name="Quarterly sales")).to_be_visible()
+            expect(fallback_page.get_by_role("img", name="Quarterly sales", exact=True)).to_be_visible()
             expect(fallback_page.get_by_role("img", name="Share of quarterly sales")).to_be_visible()
             expect(fallback_page.get_by_role("img", name="Sales vs target")).to_be_visible()
             expect(fallback_page.locator(".metric-value").filter(has_text="78")).to_be_visible()
@@ -379,6 +379,13 @@ def main():
             assert_no_horizontal_overflow(mobile)
             mobile.goto(base + "data/#chart-gallery")
             expect(mobile.get_by_role("img", name="Monthly sales")).to_be_visible()
+            mobile.goto(base + "data/#one-file-quickstart")
+            for title in ("Share of quarterly sales", "Sales vs target"):
+                plot = mobile.get_by_role("img", name=title)
+                expect(plot).to_be_visible()
+                viewport = plot.locator("..")
+                pbox, vbox = plot.bounding_box(), viewport.bounding_box()
+                assert pbox and vbox and pbox["width"] <= vbox["width"] + 1
             assert_no_horizontal_overflow(mobile)
             response = mobile.goto(base + "missing-page/")
             assert response and response.status == 404

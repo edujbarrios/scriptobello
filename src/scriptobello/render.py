@@ -252,6 +252,17 @@ main h1:target,main h2:target,main h3:target,main h4:target{color:var(--accent)}
 @media print{.chart-viewport{overflow:visible}.chart svg{min-width:0}.hero{background:var(--surface)}}
 
 
+/* Keep chart grids aligned, legends readable, and small donut plots fully visible. */
+.auto-grid>.chart{display:flex;flex-direction:column}
+.auto-grid>.chart>.chart-viewport{flex:1 1 auto;align-content:center}
+.auto-grid>.chart>.chart-data{margin-top:auto}
+.chart-title{overflow-wrap:anywhere}
+.chart-legend li{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.chart-legend li>span:not(.chart-swatch){min-width:0}
+.chart[data-kind=donut] .chart-viewport svg{width:min(100%,18rem);max-width:100%;min-width:0}
+.chart .chart-legend .chart-line-swatch{width:1.75rem;height:.75rem;min-width:0;max-width:none;flex:none;margin:0}
+@media print{.chart-legend li{break-inside:avoid}}
+
 /* Prose alignment is opt-in. Keep short measures, code and UI labels readable. */
 main[data-text-align]{container-type:inline-size}
 main[data-text-align] > p:not(.lead,.date-note){text-align:start;text-wrap:pretty;max-inline-size:82ch}

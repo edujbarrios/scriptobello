@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refine chart grids with aligned data disclosures, compact donut plots, responsive small multi-series lines, wrapping legends, and line-pattern swatches that do not rely on color alone.
+
 - Showcase three charts from one Python dataset in the README quickstart; validate the example and capture previews using the pinned public package.
 
 - Fix repeated fragment links to hidden tabs and nested disclosures. Make horizontally scrollable code regions keyboard-focusable with localized accessible labels, plus improve toolbar wrapping on mobile.
