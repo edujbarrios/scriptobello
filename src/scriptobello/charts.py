@@ -218,14 +218,15 @@ def _donut(rows):
     return "".join(items), "0 0 720 294", '<ul class="chart-legend">' + "".join(legend) + "</ul>"
 
 
-def _figure(kind, title, label, columns, rows, shapes, view_box, legend, nav):
+def _figure(kind, title, label, columns, rows, shapes, view_box, legend, nav, *, compact=False):
     title_id = nav.unique_id("chart-" + title)
     headings = "".join(f'<th scope="col">{escape(column)}</th>' for column in columns)
     table_rows = "".join("<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>" for row in rows)
     table = (f'<details class="chart-data"><summary>{escape(nav.tr("Chart data"))}</summary>'
              f'<table><thead><tr>{headings}</tr></thead><tbody>{table_rows}</tbody></table></details>')
     description = escape(nav.tr(label) + ": " + " / ".join(columns))
-    return (f'<figure class="chart" data-kind="{kind}"><figcaption class="chart-title" id="{title_id}">{escape(title)}</figcaption>'
+    compact_attr = ' data-compact="true"' if compact else ''
+    return (f'<figure class="chart" data-kind="{kind}"{compact_attr}><figcaption class="chart-title" id="{title_id}">{escape(title)}</figcaption>'
             f'<div class="chart-viewport" role="region" aria-labelledby="{title_id}" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="{view_box}" role="img" aria-labelledby="{title_id}">'
             f'<desc>{description}</desc>{shapes}</svg></div>{legend}{table}</figure>')
 
@@ -241,8 +242,12 @@ def chart(kind, value, x, y, title, nav):
         shapes, view_box, legend = _horizontal(rows, x, y)
     else:
         shapes, view_box, legend = _cartesian(kind, rows, x, y)
+    # Small, short-label integer bar charts can scale to a narrow container
+    # without clipping. Dense charts retain their keyboard-scrollable viewport.
+    compact = (kind == "bar" and len(rows) <= 5 and len(x) <= 12 and len(y) <= 12
+               and all(len(row[0]) <= 6 and row[1].is_integer() and abs(row[1]) <= 500 for row in rows))
     return _figure(kind, title, _KINDS[kind], (x, y), [(r[0], r[3]) for r in rows],
-                   shapes, view_box, legend, nav)
+                   shapes, view_box, legend, nav, compact=compact)
 
 
 def series_chart(kind, value, x, series, title, nav):

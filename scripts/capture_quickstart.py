@@ -61,6 +61,9 @@ def capture():
                 assert_no_horizontal_overflow(mobile)
                 cards = mobile.locator(".metric")
                 assert cards.nth(1).bounding_box()["y"] > cards.first.bounding_box()["y"]
+                viewport = mobile.locator(".chart-viewport").bounding_box()
+                plot = mobile.locator(".chart-viewport svg").bounding_box()
+                assert plot["x"] >= viewport["x"] and plot["x"] + plot["width"] <= viewport["x"] + viewport["width"] + 1
                 mobile.screenshot(path=str(OUTPUT / "quickstart-mobile.png"), full_page=True, animations="disabled")
                 browser.close()
         finally:
