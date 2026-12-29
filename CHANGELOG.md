@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add site-wide and per-page prose alignment with `@text-align` and `@page-text-align`, responsive justification, readable line lengths, plus the script-free `@back-to-top` navigation helper.
+
 - Add `@checklist` and `@check` for responsive, accessible, localized read-only task lists with automatic completion counts, available in the agent catalog and script-free runtime.
 
 - Clarify the first-run experience: install, create one Python document, then run it. Simplify the README and synchronize the official quickstart.

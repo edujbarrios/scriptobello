@@ -43,6 +43,7 @@ class Page:
     explicit_ids: set[str] = field(default_factory=set)
     footnotes: dict[str, tuple[str, int]] = field(default_factory=dict)
     toc_depth: int = 4
+    text_align: str | None = None
 
 
 @dataclass
@@ -66,11 +67,13 @@ class Document:
     pagination: bool = False
     data_exports: dict[str, tuple[str, int]] = field(default_factory=dict)
     seo: dict[str, str] = field(default_factory=dict)
+    text_align: str = "start"
+    back_to_top: bool = False
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
 _SEO = {"seo-title", "seo-description", "seo-image"}
-_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check"}
+_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -100,6 +103,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
     theme = "dark"
     navigation_style = "top"
     pagination = False
+    text_align = "start"
+    back_to_top = False
     data_exports = {}
     seo = {}
     export_names = set()
@@ -240,7 +245,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "heading-links", "page-updated", "toc-depth"} | _LEGAL | _SEO) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "heading-links", "page-updated", "toc-depth", "text-align", "page-text-align", "back-to-top"} | _LEGAL | _SEO) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -265,6 +270,17 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         current.heading_links = value == "on"
                     else:
                         current.searchable = value == "on"
+                elif name in {"text-align", "page-text-align"}:
+                    if value not in {"start", "justify"}:
+                        raise ValueError(f"@{name} expects start or justify")
+                    if name == "text-align":
+                        text_align = value
+                    else:
+                        current.text_align = value
+                elif name == "back-to-top":
+                    if value not in {"on", "off"}:
+                        raise ValueError("@back-to-top expects on or off")
+                    back_to_top = value == "on"
                 elif name == "toc-depth":
                     if value not in {"2", "3", "4"}:
                         raise ValueError("@toc-depth expects 2, 3 or 4")
@@ -370,7 +386,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
-                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.heading_links or current.updated is not None or current.toc_depth != 4) and not current.blocks and not explicit_page:
+                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.heading_links or current.updated is not None or current.toc_depth != 4 or current.text_align is not None) and not current.blocks and not explicit_page:
                         raise ValueError("Place page settings after their @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)
@@ -398,7 +414,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
         implicit_home.title = translate(language, "Home")
     if pages[0].path != "/":
         raise ValueError("The first page must use the root route /")
-    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source, logo, runtime, theme, navigation_style, pagination, data_exports, seo)
+    return Document(title, pages, color, path.resolve(), description, language, footer, legal, footer_links, base_url, robots, download_source, logo, runtime, theme, navigation_style, pagination, data_exports, seo, text_align, back_to_top)
 
 
 def parse(path: Path) -> Document:

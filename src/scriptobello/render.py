@@ -249,6 +249,24 @@ main h1:target,main h2:target,main h3:target,main h4:target{color:var(--accent)}
 @media print{.chart-viewport{overflow:visible}.chart svg{min-width:0}.hero{background:var(--surface)}}
 
 
+/* Prose alignment is opt-in. Keep short measures, code and UI labels readable. */
+main[data-text-align]{container-type:inline-size}
+main[data-text-align] > p:not(.lead,.date-note){text-align:start;text-wrap:pretty;max-inline-size:82ch}
+@container (min-width:40rem){
+  main[data-text-align=justify] > p:not(.lead,.date-note):not(:has(>.button)),
+  main[data-text-align=justify] > blockquote > p,
+  main[data-text-align=justify] > .tabs > .tab-panel > p,
+  main[data-text-align=justify] > .admonition > .admonition-body > p{
+    text-align:justify;text-align-last:start;text-justify:inter-word;hyphens:auto;text-wrap:wrap
+  }
+}
+.back-to-top{display:flex;justify-content:flex-end;margin:2.2rem 0 0;padding-top:1rem;border-top:1px solid var(--line)}
+.back-to-top a{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.4rem .8rem;border:1px solid var(--line);border-radius:.55rem;color:var(--muted);font-size:.86rem;font-weight:650;text-align:start}
+.back-to-top a>span{color:var(--accent);font-size:1.05rem}
+.back-to-top a:hover,.back-to-top a:focus-visible{color:var(--accent);background:var(--surface);text-decoration:none;border-color:var(--accent)}
+@media(max-width:600px){.back-to-top a{min-height:2.75rem}}
+@media print{.back-to-top{display:none!important}}
+
 /* Document typography and responsive navigation: use the same semantic palette in both themes. */
 header{background:color-mix(in srgb,var(--surface) 92%,var(--bg));box-shadow:none}
 header>nav{min-height:4.4rem;gap:.75rem 1.15rem;max-width:90rem}
@@ -898,11 +916,14 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
         if neighbors:
             pagination = f'<nav class="page-pagination" aria-label="{tr("Page navigation")}">{"".join(neighbors)}</nav>'
     header_label = tr("Site header" if sidebar else "Main navigation")
+    text_align = page.text_align or doc.text_align
+    back_to_top = (f'<div class="back-to-top"><a href="#main-content"><span aria-hidden="true">↑</span>{tr("Back to top")}</a></div>'
+                   if doc.back_to_top else "")
     return f"""<!doctype html>
 <html lang="{escape(doc.language, quote=True)}" data-theme="{doc.theme}" data-theme-key="{escape(doc.title, quote=True)}"{runtime_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}{favicon}{head_script}<style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{header_label}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a>{top_links}{nav_tools}</nav></header>
-<div class="{layout}">{side_links}<main id="main-content" tabindex="-1">{item.content}{pagination}</main>{toc}</div><footer>{footer}</footer>
+<div class="{layout}">{side_links}<main id="main-content" tabindex="-1" data-text-align="{text_align}">{item.content}{pagination}{back_to_top}</main>{toc}</div><footer>{footer}</footer>
 {runtime_scripts}</body></html>"""
 
 
