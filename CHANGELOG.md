@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Enforce the 1 MiB UTF-8 data export budget incrementally for CSV and JSON, including headers and line endings.
+
 - Refine chart grids with aligned data disclosures, compact donut plots, responsive small multi-series lines, wrapping legends, and line-pattern swatches that do not rely on color alone.
 
 - Showcase three charts from one Python dataset in the README quickstart; validate the example and capture previews using the pinned public package.
