@@ -74,7 +74,7 @@ The footer is shared by every page. Add optional rights and license labels with 
 
 ## Markdown and code
 
-Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced code gets language-specific syntax highlighting, a language label and a copy button (or manual selection if clipboard access is unavailable). Python uses the standard-library tokenizer; other supported languages use lexical highlighting generated in Python, not an external frontend library. Unknown languages remain plain, escaped text. This is a limited Markdown subset, not full CommonMark.
+Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced code gets language-specific syntax highlighting, a language label, a focusable code region for keyboard scrolling, and a copy button (or manual selection if clipboard access is unavailable). Python uses the standard-library tokenizer; other supported languages use lexical highlighting generated in Python, not an external frontend library. Unknown languages remain plain, escaped text. This is a limited Markdown subset, not full CommonMark.
 
 ### Supported languages
 
@@ -176,6 +176,7 @@ Use these macros to add structured content, keeping authoring entirely in Python
 
 - `@logo scriptobello` uses the bundled project logo in the site navigation and as the favicon. For your own brand, give a local image path (or explicit HTTP(S) image URL). The site title remains accessible; the logo is decorative.
 - `@tabs Label` contains one or more `@tab Title` blocks, each closed by `@end`; close the parent with another `@end`. Tabs support arrow keys, Home and End, and deep links to a heading open the appropriate panel. All panels remain readable if JavaScript is unavailable.
+- In interactive mode, links to headings nested inside tabs or expandable details reveal every enclosing panel automatically, including when revisiting the same fragment.
 - `@steps Label` contains `@step Title` blocks and presents a numbered, semantic ordered list.
 - `@progress value | maximum | Label` renders a native accessible progress indicator. Use finite numbers or names of Python variables; values must be between zero and the positive maximum.
 - `@checklist Title` contains one or more `@check done|pending|blocked | Label | Description (optional)` directives, closed with `@end`. The accessible progress indicator counts completed tasks; the states are author-defined and read-only. Labels and descriptions support inline Markdown.

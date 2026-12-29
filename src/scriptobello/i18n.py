@@ -69,6 +69,7 @@ _ES = {
     "Important": "Importante",
     "Caution": "Precaución",
     "Copy code": "Copiar código",
+    "{language} code": "Código en {language}",
     "Copied!": "¡Copiado!",
     "Code selected. Use your keyboard to copy.": "Código seleccionado. Usa el teclado para copiar.",
     "No data.": "Sin datos.",
