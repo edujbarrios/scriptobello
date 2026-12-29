@@ -25,6 +25,8 @@ _QUICK_SYNTAX = {
     "python": "@python\nvalues = [1, 2, 3]\n@end",
     "code": "@code python\nprint('example')\n@end",
     "metric": "@metric total | Total sales",
+    "checklist": "@checklist Release checklist\n@check done | Write docs\n@check pending | Review links\n@end",
+    "check": "@check blocked | Deploy | Waiting for approval",
     "chart": "@chart bar | sales | Month | Sales | Monthly sales",
     "runtime": "@runtime static",
     "theme": "@theme dark",

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `@checklist` and `@check` for responsive, accessible, localized read-only task lists with automatic completion counts, available in the agent catalog and script-free runtime.
+
 - Clarify the first-run experience: install, create one Python document, then run it. Simplify the README and synchronize the official quickstart.
 
 - Improve narrow-screen documentation navigation with a native, keyboard-accessible page menu and current page label.

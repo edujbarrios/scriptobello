@@ -37,6 +37,8 @@ _ES = {
     "Footer navigation": "Navegación del pie de página",
     "Completed": "Completado",
     "Not completed": "Pendiente",
+    "Blocked": "Bloqueado",
+    "{completed} of {total} completed": "{completed} de {total} completados",
     "Skip to content": "Saltar al contenido",
     "On this page": "En esta página",
     "Footnotes": "Notas al pie",

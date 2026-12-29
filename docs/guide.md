@@ -243,6 +243,7 @@ The first page must use `/`. Page routes are case-insensitively unique and may n
 - `@tabs Label` with `@tab Title` children creates keyboard-friendly tabs. Close each child and the parent with `@end`. Content remains visible without JavaScript, and deep links reveal their panels.
 - `@steps Label` with `@step Title` children creates a numbered list of instructions.
 - `@progress value | maximum | Label` uses Python numeric variables or literal numbers, with finite values from zero to a positive maximum.
+- `@checklist Title` contains one or more `@check done|pending|blocked | Label | Description (optional)` directives, closed with `@end`. The accessible progress indicator counts completed tasks; the states are author-defined and read-only. Labels and descriptions support inline Markdown.
 - `@code-file path.py | python | 2:8` includes selected source lines without executing them. Language and inclusive one-based range are optional. Only regular, document-relative, non-hidden UTF-8 files of supported code/text types up to 256 KiB are permitted. Review snippets for private data.
 
 Try `scriptobello examples/components.py` or visit the [live component gallery](https://scriptobello.vercel.app/authoring/#live-component-gallery).

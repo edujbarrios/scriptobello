@@ -224,6 +224,26 @@ Export and deploy the static files.
 @end
 @end
 
+@subsection Release checklist
+
+Track work with explicit statuses and a progress indicator calculated from the completed tasks. No browser scripts or extra dependencies are needed.
+
+```python
+@checklist Release readiness
+@check done | Write the guide | First draft complete.
+@check done | Run tests | All suites passed.
+@check pending | Review screenshots
+@check blocked | Deploy | Waiting for approval.
+@end
+```
+
+@checklist Release readiness
+@check done | Write the guide | First draft complete.
+@check done | Run tests | All suites passed.
+@check pending | Review screenshots
+@check blocked | Deploy | Waiting for approval.
+@end
+
 @section Technical documentation components
 
 Use these native components to document a package, an HTTP API or keyboard controls, even in script-free mode.

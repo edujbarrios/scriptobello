@@ -176,9 +176,10 @@ Use these macros to add structured content, keeping authoring entirely in Python
 - `@tabs Label` contains one or more `@tab Title` blocks, each closed by `@end`; close the parent with another `@end`. Tabs support arrow keys, Home and End, and deep links to a heading open the appropriate panel. All panels remain readable if JavaScript is unavailable.
 - `@steps Label` contains `@step Title` blocks and presents a numbered, semantic ordered list.
 - `@progress value | maximum | Label` renders a native accessible progress indicator. Use finite numbers or names of Python variables; values must be between zero and the positive maximum.
+- `@checklist Title` contains one or more `@check done|pending|blocked | Label | Description (optional)` directives, closed with `@end`. The accessible progress indicator counts completed tasks; the states are author-defined and read-only. Labels and descriptions support inline Markdown.
 - `@code-file examples/demo.py | python | 2:8` shows lines 2–8 from a document-relative source file without executing it. Both the language and inclusive range are optional; leave the language field empty to infer it, e.g. `@code-file demo.py | | 2:8`. Supported text/code files must be UTF-8, no larger than 256 KiB, and inside the document directory. Review their contents before publishing; the chosen lines are displayed publicly.
 
-The live gallery below demonstrates tabs, steps and a progress indicator. For a standalone example, see [components.py](https://github.com/edujbarrios/scriptobello/blob/main/examples/components.py).
+The live gallery below demonstrates tabs, steps, a progress indicator and checklists. For a standalone example, see [components.py](https://github.com/edujbarrios/scriptobello/blob/main/examples/components.py).
 
 ## Accessible controls
 
