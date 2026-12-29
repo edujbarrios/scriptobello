@@ -1,5 +1,12 @@
 # Changelog
 
+## Publication dates and breadcrumb navigation (unreleased)
+
+- Add `@updated`, `@published` and `@reviewed` for explicit, localized section dates with semantic time elements and optional custom labels.
+- Add `@page-updated` for a visible page-level date, document inspection and opt-in sitemap lastmod. Never infer modification dates from deployment time.
+- Add native `@breadcrumbs` and `@crumb` with accessible current-page markers and portable, audited links.
+- Demonstrate the new macros in the official documentation and a standalone example; cover native Python, script-free output, calendar validation, sitemap and browser behavior.
+
 ## Heading design and presentation (unreleased)
 
 - Refine responsive navigation, page typography, hero spacing, focus states and surface styling across both color modes.

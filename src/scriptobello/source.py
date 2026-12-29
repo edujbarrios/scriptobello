@@ -7,6 +7,7 @@ import re
 import tokenize
 
 from .fences import fence_length
+from .document_meta import crumb_parts, date_parts, iso_date, validate_crumbs
 from .seo import normalize_base_url, normalize_social_image
 from .theme import DEFAULT_COLOR, normalize_hex
 from .i18n import translate
@@ -35,6 +36,7 @@ class Page:
     searchable: bool = True
     hero_style: str = "panel"
     heading_links: bool = False
+    updated: str | None = None
 
 
 @dataclass
@@ -62,7 +64,7 @@ class Document:
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
 _SEO = {"seo-title", "seo-description", "seo-image"}
-_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "heading", "subsection", "heading-links"}
+_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -138,7 +140,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                 matches = get_close_matches(name, sorted(_DIRECTIVES | {"python"}), n=1, cutoff=.7)
                 suggestion = f"; did you mean @{matches[0]}?" if matches else ""
                 raise ValueError(f"{path}:{line}: invalid directive @{name}{suggestion}")
-            if (not value and name not in {"end", "card", "actions", "grid", "timeline", "faq", "split", "pane", "properties"}):
+            if (not value and name not in {"end", "card", "actions", "grid", "timeline", "faq", "split", "pane", "properties", "breadcrumbs"}):
                 raise ValueError(f"{path}:{line}: invalid directive {text!r}")
             try:
                 if name == "end":
@@ -152,6 +154,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         child_kind = group_children[closed.kind]
                         if not closed.children or any(child.kind != child_kind for child in closed.children):
                             raise ValueError(f"@{closed.kind} must contain only @{child_kind} blocks")
+                    if closed.kind == "breadcrumbs":
+                        validate_crumbs(closed.children)
                     if closed.kind == "split" and len(closed.children) != 2:
                         raise ValueError("@split requires exactly two @pane blocks")
                     if closed.kind == "pane" and not closed.children:
@@ -175,6 +179,20 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         raise ValueError("@exec requires a unique cell ID, optionally followed by | Title")
                     cell_names.add(label)
                     add(Block("exec", value, line, code=cells[line]))
+                elif name == "breadcrumbs":
+                    if value or stack or any(block.kind == "breadcrumbs" for block in current.blocks):
+                        raise ValueError("@breadcrumbs must be an unlabelled top-level block, once per page")
+                    block = Block(name, value, line)
+                    add(block)
+                    stack.append(block)
+                elif name == "crumb":
+                    if not stack or stack[-1].kind != "breadcrumbs":
+                        raise ValueError("@crumb must be a direct child of @breadcrumbs")
+                    crumb_parts(value)
+                    add(Block(name, value, line))
+                elif name in {"updated", "published", "reviewed"}:
+                    date_parts(value)
+                    add(Block(name, value, line))
                 elif name == "property":
                     if not stack or stack[-1].kind != "properties":
                         raise ValueError("@property must be a direct child of @properties")
@@ -197,7 +215,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "heading-links"} | _LEGAL | _SEO) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "heading-links", "page-updated"} | _LEGAL | _SEO) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -222,6 +240,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         current.heading_links = value == "on"
                     else:
                         current.searchable = value == "on"
+                elif name == "page-updated":
+                    if current.updated is not None:
+                        raise ValueError("Duplicate @page-updated")
+                    current.updated = iso_date(value).isoformat()
                 elif name == "hero-style":
                     if value not in {"panel", "minimal", "banner"}:
                         raise ValueError("@hero-style expects panel, minimal or banner")
@@ -319,7 +341,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
-                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.heading_links) and not current.blocks and not explicit_page:
+                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.heading_links or current.updated is not None) and not current.blocks and not explicit_page:
                         raise ValueError("Place page settings after their @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)

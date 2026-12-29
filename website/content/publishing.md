@@ -140,3 +140,8 @@ Use the actual public URL with `@base-url https://example.com/docs/` and give ea
 ```
 
 These optional site-wide macros enable Open Graph previews without requiring a base URL, or customize the existing metadata when one is present. The SEO title leaves the browser title unchanged. The SEO description overrides all page descriptions; omit it to retain page-specific summaries. Images must use absolute HTTP(S) URLs without credentials or whitespace. No image is fetched by ScriptoBello.
+
+
+### Explicit modification dates in a sitemap
+
+Use `@page-updated 2026-12-29` for a page whose content was modified on that date. When a sitemap is enabled, only pages with this explicit setting receive a lastmod element. The date is not generated at build time or derived from individual `@updated` section annotations. This is separate from the server's cache revalidation and robots settings.

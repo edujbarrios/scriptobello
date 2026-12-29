@@ -215,3 +215,31 @@ Use a page-level setting immediately after its page directive (or before content
 - `@heading-links on` adds keyboard-focusable links beside level 2–4 headings, including Markdown and generated reference headings. Turn it off with `@heading-links off` (the default).
 
 Descriptions accept inline Markdown and appear in the search index, while only the heading title appears in the table of contents. All four directives work in native Python comment mode and without runtime scripts.
+
+
+## Section and page dates
+
+Place a date directly after any section, subsection, Markdown heading or paragraph.
+
+```python
+@section Installation
+@published 2026-12-01
+@updated 2026-12-29
+@reviewed 2026-12-20 | Technical review
+```
+
+Each macro accepts a real calendar date in YYYY-MM-DD format and an optional plain-text label. It displays a localized machine-readable time element. English and Spanish are supported, including regional language tags; other languages use English labels and dates. A date is explicit rather than the time of rendering, so a rebuild cannot accidentally claim a content update.
+
+Use `@page-updated 2026-12-29` after the page directive (or before content on a one-page site) to display the page's modification date in its first hero, or at the beginning of the content without a hero. This value is included in document inspection and in the page's sitemap lastmod if sitemap generation is enabled. Individual section dates do not automatically change the page's date.
+
+## Breadcrumb navigation
+
+```python
+@breadcrumbs
+@crumb Home | /
+@crumb Documentation | /docs/
+@crumb Installation
+@end
+```
+
+Use one top-level breadcrumb trail per page, normally before the hero. A trail has two to eight items. All except its final item require safe URLs; the last item identifies the current page without a link. Internal links are portable and checked by the existing link audit. Breadcrumbs and dates also work in native Python comment mode and script-free output.

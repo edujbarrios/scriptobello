@@ -100,6 +100,11 @@ scriptobello hello.py
 @nav-group Guides
 @hero-style minimal
 @heading-links on
+@page-updated 2026-12-29
+@breadcrumbs
+@crumb Home | /
+@crumb Authoring
+@end
 @hero Authoring and components
 @include content/authoring.md
 
@@ -120,6 +125,29 @@ Choose a panel, minimal or centered banner for each page. Enable heading links t
 ```
 
 @link-card Try the centered banner | / | See the same typography and palette on the homepage.
+
+@heading 2 | Publication dates and breadcrumbs | Show when a section was changed and help visitors understand where they are.
+@updated 2026-12-29
+
+Place the date immediately after a section heading. Each section can have its own date. Dates are supplied by the author, not inferred from the time of a build.
+
+@published 2026-12-01 | Example publication
+@reviewed 2026-12-20 | Example review
+
+```python
+@page Guide | /guide/
+@page-updated 2026-12-29
+@breadcrumbs
+@crumb Home | /
+@crumb Guide
+@end
+@hero Documentation
+@section Installation
+@updated 2026-12-29
+@reviewed 2026-12-20
+```
+
+The breadcrumb trail at the top of this page and its page-level date are live examples. The final breadcrumb identifies the current page; earlier items are navigable links.
 
 @section Live component gallery
 

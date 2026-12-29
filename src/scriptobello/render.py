@@ -25,6 +25,7 @@ from .charts import chart, series_chart
 from .technical import file_tree, endpoint, shortcut
 from .components import link_card, profile, timeline_event, question, property_row
 from .diff import code_diff
+from .document_meta import breadcrumbs, date_note
 
 
 CSS = """
@@ -295,6 +296,19 @@ main>h4,main>.heading-line[data-level="4"],main>.document-heading[data-level="4"
 @media(prefers-reduced-motion:reduce){.button,.link-card,.theme-toggle,.side-nav a,.nav-links a{transition:none}}
 @media print{.heading-anchor,.hero::before{display:none!important}.hero{background:transparent;box-shadow:none}.hero[data-style=banner]{background:transparent}}
 
+
+/* Explicit publication dates and breadcrumb navigation. */
+main>.date-note,.date-note{display:flex;align-items:baseline;flex-wrap:wrap;gap:.12rem .45rem;margin:.5rem 0 1.15rem;font-size:.84rem;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+.date-note .date-label{font-weight:600}.date-note time{font-variant-numeric:tabular-nums;color:var(--ink)}
+.hero .date-note{margin:1rem 0 0}.hero[data-style=banner] .date-note{justify-content:center}
+.date-note + .date-note{margin-top:-.7rem}
+nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;font-size:.84rem;line-height:1.4;color:var(--muted)}
+.breadcrumbs ol{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .6rem;margin:0;padding:0;list-style:none}
+.breadcrumbs li{display:flex;align-items:baseline;gap:.6rem;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.breadcrumbs .crumb-separator{flex:none;color:var(--muted)}.breadcrumbs a{color:var(--accent);padding:.2rem 0}.breadcrumbs [aria-current=page]{font-weight:650;color:var(--ink)}
+@media(max-width:600px){nav.breadcrumbs{margin-bottom:.65rem}.breadcrumbs a{padding:.35rem 0}.date-note{font-size:.82rem}}
+@media print{.breadcrumbs a{color:var(--ink)}}
+
 """
 
 THEME_INIT = """
@@ -413,6 +427,10 @@ class RenderedPage:
 def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPage:
     nav = Navigation(page.path, {item.path for item in doc.pages}, language=doc.language, assets=publication_paths(doc), interactive=doc.runtime == "interactive", heading_links=page.heading_links)
 
+    # Attach a page date once, to the first top-level hero if present.
+    page_date = date_note("page-updated", page.updated, nav) if page.updated else ""
+    first_hero = next((block for block in page.blocks if block.kind == "hero"), None)
+
     def lookup(name, *, dotted=False):
         names = name.split(".") if dotted else [name]
         if not all(item.isidentifier() for item in names) or names[0] not in namespace:
@@ -470,6 +488,10 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 if not isinstance(value, str) or len(value) > 1024 * 1024:
                     raise ValueError("Generated Markdown must be text of at most 1 Mi characters")
                 return markdown(value, nav)
+            if block.kind in {"updated", "published", "reviewed"}:
+                return date_note(block.kind, block.value, nav)
+            if block.kind == "breadcrumbs":
+                return breadcrumbs(block.children, nav)
             if block.kind == "lead":
                 return f'<p class="lead">{inline(block.value, nav)}</p>'
             if block.kind == "badge":
@@ -618,7 +640,8 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 heading = nav.heading(1 if block.kind == "hero" else 2, plain(rendered), rendered)
                 sub = f'<p class="hero-subtitle">{inline(subtitle.strip(), nav)}</p>' if subtitle.strip() else ""
                 hero_style = f' data-style="{page.hero_style}"' if page.hero_style != "panel" else ""
-                return f'<section class="hero"{hero_style}>{heading}{sub}</section>' if block.kind == "hero" else heading
+                return (f'<section class="hero"{hero_style}>{heading}{sub}'
+                        f'{page_date if block is first_hero else ""}</section>') if block.kind == "hero" else heading
             if block.kind in {"heading", "subsection"}:
                 level, _, details = block.value.partition("|") if block.kind == "heading" else ("3", "", block.value)
                 title, _, description = details.partition("|")
@@ -675,7 +698,12 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
         except ValueError as exc:
             raise ValueError(f"Line {block.line}: {exc}") from exc
 
-    return RenderedPage(page, nav, "".join(render_block(block) for block in page.blocks))
+    content = [render_block(block) for block in page.blocks]
+    if page_date and first_hero is None:
+        # Keep a top-of-page breadcrumb trail first even without a hero.
+        index = 1 if page.blocks and page.blocks[0].kind == "breadcrumbs" else 0
+        content.insert(index, page_date)
+    return RenderedPage(page, nav, "".join(content))
 
 
 def legal_footer(doc: Document, nav: Navigation) -> str:

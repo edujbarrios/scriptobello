@@ -96,6 +96,8 @@ def publication_files(document, namespace=None) -> dict[str, str | bytes]:
         for page in document.pages:
             item = ElementTree.SubElement(root, "url")
             ElementTree.SubElement(item, "loc").text = canonical_url(document.base_url, page.path)
+            if page.updated:
+                ElementTree.SubElement(item, "lastmod").text = page.updated
         ElementTree.indent(root, space="  ")
         files["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n' +
                                 ElementTree.tostring(root, encoding="unicode") + "\n")

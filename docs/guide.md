@@ -590,3 +590,31 @@ Use `scriptobello web.py --inspect` or `scriptobello.inspect_document("web.py")`
 ```
 
 Use `@hero-style panel|minimal|banner` for standard, understated or centered headers. It applies to every hero on the current page; panel is the default. `@heading` accepts levels 2–4 with a title and optional inline Markdown description; `@subsection` is a shortcut for level 3. `@heading-links on|off` adds accessible fragment links beside level 2–4 headings when enabled, including headings written in Markdown. Both page settings belong after the relevant `@page` (or before the content of an implicit single page). Heading IDs, search excerpts and the table of contents remain portable, and the links do not require JavaScript.
+
+
+## Content dates and breadcrumb trails
+
+Use explicit dates anywhere in the current page, especially after section headings:
+
+```python
+@section Installation
+@published 2026-12-01
+@updated 2026-12-29
+@reviewed 2026-12-20 | Technical review
+```
+
+The macros validate a strict YYYY-MM-DD calendar date and accept an optional plain-text label. They render accessible time elements with deterministic English or Spanish formatting. Use a separate date for each section rather than a build timestamp.
+
+```python
+@page Guide | /guide/
+@page-updated 2026-12-29
+@breadcrumbs
+@crumb Home | /
+@crumb Guide
+@end
+@hero Documentation
+```
+
+Set `@page-updated` after the corresponding page directive or before an implicit one-page document's content. Its date appears inside the first top-level hero or near the start of the page if no hero exists. It is also reported as updated by document inspection and, when a sitemap is enabled, as that page's lastmod. Section dates remain independent; they are not used to infer page lastmod or HTTP cache headers.
+
+The optional breadcrumb block has at least two and at most eight children, all but the last with a safe URL. The final item has no URL and identifies the current page. Use at most one top-level trail per page. Dates and breadcrumbs work with native Python comments, WSGI, static mode and offline export. See the [live date example](https://scriptobello.vercel.app/authoring/#publication-dates-and-breadcrumbs).
