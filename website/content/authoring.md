@@ -203,7 +203,7 @@ Use a page-level setting immediately after its page directive (or before content
 @hero-style minimal
 @heading-links on
 @hero Getting started | Everything you need to publish.
-@heading 2 | Installation | Install the library from an editable checkout.
+@heading 2 | Installation | Install the library from PyPI.
 @subsection First document | Save a single Python file.
 @heading 4 | Troubleshooting
 ```

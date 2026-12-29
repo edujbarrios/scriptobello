@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,6 +8,8 @@ version = "0.1.0"
 description = "Python-native web publishing for humans and AI agents."
 authors = [{name = "Eduardo Barrios"}]
 readme = "README.md"
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE", "LICENSE-CC-BY-4.0", "COPYRIGHT.md"]
 requires-python = ">=3.11"
 dependencies = []
 keywords = ["documentation", "static-site", "publishing", "python", "ai-agents"]
@@ -28,6 +30,8 @@ dev = ["matplotlib>=3.7", "playwright", "build", "twine"]
 [project.urls]
 Documentation = "https://scriptobello.vercel.app"
 Repository = "https://github.com/edujbarrios/scriptobello"
+Changelog = "https://github.com/edujbarrios/scriptobello/blob/main/CHANGELOG.md"
+PyPI = "https://pypi.org/project/scriptobello/"
 Issues = "https://github.com/edujbarrios/scriptobello/issues"
 
 [project.scripts]

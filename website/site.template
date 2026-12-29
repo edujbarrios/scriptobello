@@ -21,6 +21,8 @@ if scriptobello.__version__ != expected_version:
 @footer Documentation generated with ScriptoBello
 @copyright 2026 | Eduardo Barrios
 @footer-link Copyright | /copyright/
+@footer-link MIT | https://github.com/edujbarrios/scriptobello/blob/main/LICENSE
+@footer-link CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/
 @terms /terms/
 @privacy /privacy/
 @footer-link GitHub | https://github.com/edujbarrios/scriptobello
@@ -64,10 +66,10 @@ Welcome to my website.
 ```
 @end
 @card 2. Run ScriptoBello
-From your editable checkout:
+Install from PyPI:
 
 ```bash
-pip install -e .
+pip install scriptobello
 scriptobello hello.py
 ```
 
@@ -121,7 +123,7 @@ Choose a panel, minimal or centered banner for each page. Enable heading links t
 @hero-style minimal
 @heading-links on
 @hero Getting started | Everything you need to publish.
-@heading 2 | Installation | Install from an editable checkout.
+@heading 2 | Installation | Install ScriptoBello from PyPI.
 @subsection First document | Save an example as web.py.
 @heading 4 | Troubleshooting
 ```
@@ -180,7 +182,7 @@ The optional page setting `@toc-depth` controls how many heading levels appear i
 Install from your local checkout using this command:
 
 ```bash
-pip install -e .
+pip install scriptobello
 ```
 @end
 @tab Validation
@@ -686,7 +688,7 @@ The command-line workflow executes trusted document code. The programmatic API r
 
 @steps Build and verify
 @step Discover
-Read the versioned schema and choose supported macros. Start with an editable checkout and one Python file.
+Read the versioned schema and choose supported macros. Install from PyPI and start with one Python file.
 @end
 @step Diagnose
 Use source-only diagnostics before execution. A successful result verifies source structure and syntax, not rendered values.

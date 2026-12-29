@@ -2,24 +2,18 @@
 
 ScriptoBello requires Python 3.11 or later. The standard installation has no mandatory third-party runtime dependencies. The release-status notice on the [home page](/) explains current availability.
 
-For development in a project checkout:
+Install ScriptoBello from PyPI:
 
 ```bash
 python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
-pip install -e .
+pip install scriptobello
 ```
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
-After the public package has been published, install it from PyPI:
-
-```bash
-pip install scriptobello
-```
-
-Optional extras: `scriptobello[plots]` adds Matplotlib, and `scriptobello[dev]` adds the browser, packaging and release tools. In a checkout, use `pip install -e ".[plots]"` or `pip install -e ".[dev]"`.
+Optional extras: `scriptobello[plots]` adds Matplotlib, and `scriptobello[dev]` adds the browser, packaging and release tools. Install extras with `pip install "scriptobello[plots]"` or `pip install "scriptobello[dev]"`.
 
 ## Start with a template
 

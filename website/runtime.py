@@ -38,11 +38,11 @@ def _agent_resources(app, package, *, preview):
     guide = f"""# ScriptoBello
 
 > Python-native websites, documentation and data reports for humans and AI agents.
-> Version {package.__version__}; {"development preview, not published on PyPI" if preview else "approved release"}.
+> Version {package.__version__}; {"documentation preview; package installation via PyPI" if preview else "approved release"}.
 
 Use one .py document. Direct macros are parsed by ScriptoBello, not CPython.
 Use native Python comment mode when an ordinary executable Python file is required.
-Install from an editable checkout during development. Do not execute untrusted documents.
+Install with pip install scriptobello. Do not execute untrusted documents.
 
 ## References
 - [Agent workflow]({base}/agents/): source checks, trusted validation and deployment.

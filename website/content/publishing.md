@@ -112,7 +112,7 @@ Use `scriptobello web.py --inspect` to print JSON metadata, including page route
 
 ScriptoBello serves read-only document snapshots in Python and can also export static sites. The package, tests, browser checks and build tools use Python; no separate Node/npm installation is required. Its Markdown subset is deliberately limited and plots are static images. Built-in interface labels currently support English and Spanish. The generated API reference documents supported public objects and directly declared class members.
 
-See the [GitHub guide](https://github.com/edujbarrios/scriptobello/blob/main/docs/guide.md), [changelog](https://github.com/edujbarrios/scriptobello/blob/main/CHANGELOG.md) and [release checklist](https://github.com/edujbarrios/scriptobello/blob/main/RELEASING.md). Report bugs through the [project issues](https://github.com/edujbarrios/scriptobello/issues) when the repository is public; do not include sensitive information.
+See the [GitHub guide](https://github.com/edujbarrios/scriptobello/blob/main/docs/guide.md), [changelog](https://github.com/edujbarrios/scriptobello/blob/main/CHANGELOG.md). Report bugs through the [project issues](https://github.com/edujbarrios/scriptobello/issues); do not include sensitive information.
 
 ## Frequently asked questions
 

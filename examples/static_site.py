@@ -8,7 +8,7 @@ A self-contained website without browser scripts.
 
 @details Installation
 ```bash
-pip install -e .
+pip install scriptobello
 ```
 @end
 

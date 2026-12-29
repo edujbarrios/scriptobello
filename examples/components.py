@@ -17,7 +17,7 @@ total = 4
 @tabs Installation commands
 @tab Development
 ```bash
-pip install -e .
+pip install scriptobello
 ```
 @end
 @tab Validate

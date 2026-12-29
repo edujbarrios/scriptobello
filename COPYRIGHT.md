@@ -1,9 +1,10 @@
-# Copyright notice
+# Copyright and licenses
 
 Copyright © 2026 Eduardo Barrios — ScriptoBello.
 
-This notice identifies the ScriptoBello project's copyright attribution. It is not a software license and does not by itself grant permission to use, modify or redistribute the project. The public release license has not yet been selected.
+- **Source code (MIT):** The library, CLI, Python examples and code snippets, tests, build scripts and website application code are licensed under the [MIT License](LICENSE).
+- **Official documentation (CC BY 4.0):** The original explanatory text, guides and documentation screenshots in the README, docs and official website are licensed under [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0). Attribute ScriptoBello and Eduardo Barrios, link to the license, and indicate changes. The official website source contains both executable code (MIT) and documentation content (CC BY 4.0).
 
-Third-party material remains subject to its own rights and notices. This notice does not claim ownership of material that users supply to or publish with ScriptoBello.
+Example attribution: "ScriptoBello documentation by Eduardo Barrios, licensed under CC BY 4.0; changes indicated."
 
-The future documentation site's [terms of use](website/content/terms.md) and [privacy notice](website/content/privacy.md) are drafts pending review before the public launch.
+Third-party material remains subject to its own rights and notices. No trademark rights are granted. These licenses do not apply to documents, code, images, data or websites created by users of ScriptoBello merely because they use the library.

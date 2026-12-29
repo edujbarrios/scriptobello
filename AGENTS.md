@@ -2,7 +2,7 @@
 
 ScriptoBello is Python-native web publishing for humans and AI agents.
 
-- Python 3.11+; install development checkout with `python -m pip install -e .`.
+- Python 3.11+; install from PyPI with `pip install scriptobello`. For changes to the checkout, build and test the local source with `python -m pip install ".[dev]"`.
 - Discover macro names, common syntax and API signatures: `python -m scriptobello --schema`.
 - Inspect a document without execution: `python -m scriptobello web.py --diagnose`.
 - Only execute trusted documents. CLI link audits and serving run document Python; diagnose does not execute it.

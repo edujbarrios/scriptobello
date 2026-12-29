@@ -12,6 +12,9 @@ class ReadmeTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn('align="right"', readme)
         self.assertIn("For humans and AI agents", readme)
+        self.assertIn("pip install scriptobello", readme)
+        self.assertIn("Contributions are welcome", readme)
+        self.assertIn("CC BY 4.0", readme)
         blocks = [match[1] for match in re.findall(r"^(`{3,})python\n(.*?)\n\1$", readme, re.M | re.S)]
         example = ROOT / "examples/readme_quickstart.py"
         self.assertEqual(len(blocks), 1)

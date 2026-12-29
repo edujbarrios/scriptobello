@@ -6,20 +6,20 @@ Write Python. Publish the web.
 
 ScriptoBello is a Python-native website and documentation generator. Write direct publication macros and prose, or write content as comments in an executable Python file. Mix in Python code and render its results on a website.
 
-**Status:** private stable initial version (0.1.0), pending public release. The public release and open-source license will be decided later. Not published on PyPI.
+**Status:** initial public beta, 0.1.0. Source code is MIT; official documentation is CC BY 4.0.
 
-## Development installation
+## Installation
 
-With Python 3.11 or later, from a checkout of this repository:
+With Python 3.11 or later, install from PyPI:
 
 ```bash
 python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
-pip install -e .
+pip install scriptobello
 ```
 
-Optional extras are available from the checkout: `pip install -e ".[plots]"` installs Matplotlib and `pip install -e ".[dev]"` installs the browser and release tooling. The base install requires no third-party packages.
+Optional extras: `pip install "scriptobello[plots]"` adds Matplotlib and `pip install "scriptobello[dev]"` adds browser and release tooling. The base install requires no third-party packages.
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
@@ -395,7 +395,7 @@ python -m unittest discover -s tests -v
 Browser integration tests are written in Python with Playwright, including theme persistence, search, clipboard, accessibility and live-reload recovery. No Node.js tooling or JavaScript test files are needed.
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install ".[dev]"
 python -m playwright install chromium
 python scripts/check_browser.py
 python scripts/check_official_site.py
@@ -433,7 +433,7 @@ a clean virtual environment, installs the wheel without dependencies, checks
 the installed version and CLI entry point, and renders the portfolio example.
 It does not publish to PyPI.
 
-See [RELEASING.md](../RELEASING.md) for the manual release gate.
+The release workflow verifies the distributions before publishing to PyPI.
 
 The verification pipeline builds and tests the project on Python 3.11–3.13,
 Linux, Windows and macOS, runs Chromium integration checks and validates the
@@ -584,7 +584,7 @@ Use `scriptobello web.py --inspect` or `scriptobello.inspect_document("web.py")`
 @hero-style minimal
 @heading-links on
 @hero Getting started | Everything you need to publish.
-@heading 2 | Installation | Install from an editable checkout.
+@heading 2 | Installation | Install ScriptoBello from PyPI.
 @subsection First document | Save a single Python file.
 @heading 4 | Troubleshooting
 ```

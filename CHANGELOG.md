@@ -1,51 +1,57 @@
 # Changelog
 
-## Human and agent authoring (unreleased)
+## 0.1.0 — initial public beta
+
+- Initial PyPI release, with MIT source code and CC BY 4.0 official documentation.
+- Python-native web publishing for humans and AI agents, including visual reports, documentation, a versioned authoring catalog and structured diagnostics.
+- Public installation and contribution guidance; future releases will focus on functionality, UI/accessibility, performance and bug fixes.
+
+## Human and agent authoring
 
 - Add a versioned JSON authoring catalog and safe source diagnostic reports through Python and the CLI.
 - Serve version-matched agent documentation, llms.txt and schema.json through the official Python application.
 - Refine heading hierarchy, metric cards, charts and responsive layouts. Refresh the one-file README example and keep only its referenced screenshots in Git.
 - Narrow the Vercel function bundle to runtime sources and required documentation.
 
-## Permanent links and documentation references (unreleased)
+## Permanent links and documentation references
 
 - Add `@heading-id` and `@anchor` for author-selected stable fragments, with page-local duplicate and reserved-ID validation and collision-free automatic anchors.
 - Add `@footnote` definitions and Markdown footnote references, first-reference numbering, localized accessible backlinks, and strict reporting of missing or unused definitions.
 - Add `@toc-depth 2|3|4` and report explicit anchors and table-of-contents depth in document inspection.
 - Update the live documentation, executable example, Python tests and browser checks. All features work without runtime scripts.
 
-## Publication dates and breadcrumb navigation (unreleased)
+## Publication dates and breadcrumb navigation
 
 - Add `@updated`, `@published` and `@reviewed` for explicit, localized section dates with semantic time elements and optional custom labels.
 - Add `@page-updated` for a visible page-level date, document inspection and opt-in sitemap lastmod. Never infer modification dates from deployment time.
 - Add native `@breadcrumbs` and `@crumb` with accessible current-page markers and portable, audited links.
 - Demonstrate the new macros in the official documentation and a standalone example; cover native Python, script-free output, calendar validation, sitemap and browser behavior.
 
-## Heading design and presentation (unreleased)
+## Heading design and presentation
 
 - Refine responsive navigation, page typography, hero spacing, focus states and surface styling across both color modes.
 - Add per-page `@hero-style panel|minimal|banner` and `@heading-links on|off`, plus `@heading` with levels 2–4 and optional descriptions, and `@subsection` as a level-three shortcut.
 - Preserve unique anchors, search text, native semantics and static output; update the official site, guide and visual regression checks.
 
-## Social preview metadata (unreleased)
+## Social preview metadata
 
 - Integrate the optional SEO and Open Graph directives with the existing canonical URLs, sitemap, robots and page description system. Validate absolute image URLs and escape metadata.
 
-## Stacked charts and document search controls (unreleased)
+## Stacked charts and document search controls
 
 - Add dependency-free stacked and 100% stacked bar charts with signed baselines, normalized percentages, exact data tables and localized accessible descriptions.
 - Add per-page `@search on|off` and report search inclusion through document inspection. Exclude the official legal pages from the internal index without restricting access.
 - Improve keyboard search dismissal and suggest close macro names when source validation encounters a typo.
 - Update live examples, documentation, release tests and the minimal README.
 
-## Refined publishing UI and quickstart (unreleased)
+## Refined publishing UI and quickstart
 
 - Polish the visual hierarchy with a refreshed hero, heading rhythm, cards, buttons, metrics and chart panels.
 - Make the table of contents a native collapsible disclosure, with compact access above content on narrow layouts.
 - Add keyboard-focusable chart viewports, compact mobile bar charts, improved data-table disclosure and streamlined single-page navigation.
 - Introduce a short one-file quickstart combining sections, Markdown, Python metrics and a chart, with a matching live documentation example and real browser capture.
 
-## In-memory development and HTTP polish (unreleased)
+## In-memory development and HTTP polish
 
 - Replace temporary HTML live-preview builds with isolated Python subprocess snapshots transported entirely in memory, including opt-in source and data downloads. Keep the last valid application on rebuild failure.
 - Share routes and download handling between local live preview and production WSGI, including proper methods, redirects and removal of stale routes.
@@ -53,20 +59,20 @@
 - Add optional private browser cache revalidation with content-based ETags and body-free 304 responses; default to no-store.
 - Add Python regression and browser coverage, and document both memory-only server modes.
 
-## Python-native hosting (unreleased)
+## Python-native hosting
 
 - Add a standard-library WSGI application factory and the CLI --serve mode, with no HTML output directory.
 - Serve declared pages, source/data downloads and sitemaps from memory; validate links and reject unknown paths and unsupported methods.
 - Move the official Vercel site to a Python function and maintain its release approval and source freshness gates.
 - Test the official application directly in Python and Chromium; retain opt-in static export.
 
-## Technical guide composition (unreleased)
+## Technical guide composition
 
 - Add responsive two-pane split layouts with optional 60/40 proportions, semantic property lists and automatic unified code diffs from Python strings.
 - Include bounded, escaped, localized diff rendering with context, change counts and final-newline handling, without executing the compared text.
 - Add a standalone technical guide, live examples, source validation and Python-only regression and browser coverage.
 
-## Responsive UI composition (unreleased)
+## Responsive UI composition
 
 - Add auto-fitting component grids, fully clickable link cards, profile cards with optional portraits, ordered timelines and native FAQs.
 - Improve the official homepage with a wider layout, clearer navigation cards and a first-page quickstart.
@@ -74,13 +80,13 @@
 - Include a standalone UI example and live component gallery.
 - Add `inspect_document()` and `--inspect` to report document structure and output paths as JSON without running Python code.
 
-## Technical documentation components (unreleased)
+## Technical documentation components
 
 - Render display-only nested project trees, HTTP endpoint reference cards and keyboard shortcut labels from Python document macros.
 - Add an optional wide layout for data-heavy pages without changing the existing default.
 - Demonstrate every new component in the official documentation; all four options work without browser scripts.
 
-## Comparative charts and polished data reports (unreleased)
+## Comparative charts and polished data reports
 
 - Add native area and horizontal bar charts, plus grouped bars and multi-series lines through `@chart-series`, with adaptive legends and exact data tables.
 - Improve axis scales with rounded ticks, accurate handling of small and tightly clustered numeric ranges, and responsive label spacing.
@@ -88,21 +94,21 @@
 - Support Pandas- and Polars-compatible dataframe exports and enforce the JSON limit during serialization.
 - Expand the official gallery and Python-only regression and browser coverage.
 
-## Structured guides and downloadable data (unreleased)
+## Structured guides and downloadable data
 
 - Organize documentation sidebar pages with group headings and optional previous/next links; hide the table of contents per page.
 - Publish explicit CSV and JSON downloads from Python variables, with portable links, spreadsheet formula protection, a 1 MiB limit and generated-file ownership safeguards.
 - Include exported data in ZIP bundles and validate it before writing output.
 - Add live downloadable chart data to the official documentation.
 
-## Native charts and documentation navigation (unreleased)
+## Native charts and documentation navigation
 
 - Render bar, line, scatter and donut charts from Python records without optional plotting packages, using adaptive theme colors and expandable exact-value tables.
 - Add an optional documentation sidebar with responsive navigation and grouped primary/secondary actions.
 - Publish a live chart gallery with the exact code and data for every graph.
 - Streamline the README around the one-file workflow, executable reports and package documentation.
 
-## Executable documents and refined UI (unreleased)
+## Executable documents and refined UI
 
 - Add uniquely named build-time Python cells with syntax highlighting, bounded captured stdout, clear failure behavior and explicit non-executing API fallback.
 - Add inert code macros, namespace results and generated Markdown, with escaped output and shared Python state.
@@ -111,7 +117,7 @@
 - Refine responsive navigation, page typography, hero presentation, cards, tables of contents, print styles and output panels.
 - Demonstrate actual cell execution in the official documentation and verify the example using Python-only tests.
 
-## Python-first publishing (unreleased)
+## Python-first publishing
 
 - Add script-free output with `@runtime static`, including a strict browser script policy and native HTML fallbacks.
 - Add `@theme dark|light` to choose the initial palette without changing the existing dark default.
@@ -119,7 +125,7 @@
 - Remove injected JavaScript from browser quality checks; exercise clipboard, layout and image checks through Python. Add a regression test that prevents JS test files and script injection.
 - Preserve manual-refresh live development for script-free previews. Update the standalone official guide and examples.
 
-## Component toolkit and identity (unreleased)
+## Component toolkit and identity
 
 - Add keyboard-accessible tabs with no-script and deep-link support, numbered steps and native progress bars.
 - Expose public Python functions for starter creation, in-memory HTML rendering, no-write link validation and theme palette generation.
@@ -129,7 +135,7 @@
 - Watch more local code formats during preview; synchronize the documentation with bundled brand assets.
 - Simplify the README and document the new components with a live gallery.
 
-## Language-aware publishing and Python-only quality checks (unreleased)
+## Language-aware publishing and Python-only quality checks
 
 - Highlight fenced code by language in Python: Python, JavaScript, TypeScript, Shell, JSON, HTML/XML, CSS, SQL, YAML, TOML and R; preserve the original source with safe plain-text fallback.
 - Add language labels, adaptive syntax palettes, clearer code toolbars, aligned cards and responsive navigation.
@@ -138,7 +144,7 @@
 - Replace standalone JavaScript tests and Node setup with Python-based Chromium integration tests; validate the same strict hosting build in CI.
 - Keep the Vercel editable build isolated using managed uv; the final PyPI release remains gated.
 
-## Authoring toolkit and public documentation preview (unreleased)
+## Authoring toolkit and public documentation preview
 
 - Add three scaffold templates in direct or native Python mode: website, docs and report.
 - Add non-executing source checks and strict static builds that audit links before writing output.
@@ -147,7 +153,7 @@
 - Improve preflight for output parent-file collisions and detect unclosed fences during source validation.
 - Prepare the approved public development preview on Vercel using the editable repository, with the final PyPI release pathway still separately gated.
 
-## Official documentation and legal footer (unreleased)
+## Official documentation and legal footer
 
 - Preserve site-wide copyright, rights, license, terms, privacy, cookies, legal notice and contact macros with localized links; add repeatable custom footer links and pages excluded from the primary menu.
 - Add safe, local Markdown includes and correct nested backtick fence handling.
@@ -155,7 +161,7 @@
 - Require documentation synchronization with every runtime source change and verify the link audit and standalone wheel build in CI.
 - Prepare a static Vercel project configuration locked to an approved PyPI release and legal review; no deployment or package upload.
 
-## Advanced publishing polish (unreleased)
+## Advanced publishing polish
 
 - Add calculated metric cards (`@metric`) and accessible expandable sections (`@details`).
 - Localize generated interface labels and API chrome in English and Spanish.
@@ -167,7 +173,7 @@
 - Add a runnable Spanish dashboard and regenerate real README screenshots.
 - Keep the private initial release at 0.1.0; no package upload.
 
-## Documentation polish (unreleased)
+## Documentation polish
 
 - Rewrite the README around the project's strengths and three runnable Python-document examples.
 - Include five real browser screenshots (desktop themes, mobile layout, API reference and data report).

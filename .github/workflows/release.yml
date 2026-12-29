@@ -1,0 +1,62 @@
+name: Publish ScriptoBello to PyPI
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: scriptobello-pypi
+  cancel-in-progress: false
+jobs:
+  verify-and-build:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the exact version and both licenses
+        run: |
+          python - <<'PY'
+          import os, pathlib, tomllib
+          meta = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]
+          assert meta["name"] == "scriptobello"
+          assert meta["license"] == "MIT AND CC-BY-4.0"
+          assert all(pathlib.Path(p).is_file() for p in ("LICENSE", "LICENSE-CC-BY-4.0", "COPYRIGHT.md"))
+          tag = os.environ.get("GITHUB_REF", "")
+          if tag.startswith("refs/tags/"):
+              assert tag == "refs/tags/v" + meta["version"]
+          PY
+      - name: Build and verify from the release checkout
+        run: |
+          python -m pip install ".[dev]"
+          python -m unittest discover -s tests -v
+          python website/sync_docs.py --check
+          python -m scriptobello website/scriptobello_web.py --check-links
+          python scripts/check_release.py
+          python -m build --outdir dist
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi_pub
+      url: https://pypi.org/project/scriptobello/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+      - name: Publish with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1

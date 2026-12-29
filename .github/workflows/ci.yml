@@ -32,9 +32,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: Editable installation and Python tests
+      - name: Local source installation and Python tests
         run: |
-          python -m pip install -e .
+          python -m pip install .
           python -m unittest discover -s tests -v
       - name: Official documentation freshness and link audit
         run: |
@@ -85,7 +85,7 @@ jobs:
           python-version: '3.12'
       - name: Install Python package and browser tools
         run: |
-          python -m pip install -e . playwright
+          python -m pip install . playwright
           python -m playwright install --with-deps chromium
       - name: Verify the one-file Python quickstart and capture previews
         run: python scripts/capture_quickstart.py
@@ -103,7 +103,7 @@ jobs:
           python-version: '3.12'
       - name: Install development requirements
         run: |
-          python -m pip install -e ".[dev]"
+          python -m pip install ".[dev]"
           python -m playwright install --with-deps chromium
       - name: Real browser integration
         run: python scripts/check_browser.py

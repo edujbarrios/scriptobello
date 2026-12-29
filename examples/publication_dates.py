@@ -19,7 +19,7 @@ import scriptobello
 @section Installation
 @published 2026-12-01
 @updated 2026-12-29
-Install the package from an editable checkout.
+Install the package from PyPI.
 
 @section Project setup
 @updated 2026-12-24

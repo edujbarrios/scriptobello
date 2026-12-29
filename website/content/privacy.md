@@ -1,6 +1,6 @@
 # Privacy and browser storage
 
-**DRAFT — for review before the final release.** This describes the development preview, not a finalized privacy notice. The library remains under private development.
+**DRAFT — for review before the final release.** This describes the development preview, not a finalized privacy notice. The library is an early-stage open-source project.
 
 ## How this website works
 

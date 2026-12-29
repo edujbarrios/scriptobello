@@ -1,4 +1,4 @@
-# ScriptoBello <img src="src/scriptobello/assets/logo.png" align="right" width="110" alt="ScriptoBello logo">
+# ScriptoBello <img src="https://raw.githubusercontent.com/edujbarrios/scriptobello/main/src/scriptobello/assets/logo.png" align="right" width="110" alt="ScriptoBello logo">
 
 **One Python file. One command. A website.**
 
@@ -6,16 +6,16 @@ For humans and AI agents.
 
 Create websites, documentation and data reports by combining Python, Markdown and simple publishing macros in a single `.py` file. No HTML templates, frontend framework or mandatory third-party runtime dependencies.
 
-[Documentation](https://scriptobello.vercel.app) · [For AI agents](https://scriptobello.vercel.app/agents/) · [Live example](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Changelog](CHANGELOG.md)
+[Documentation](https://scriptobello.vercel.app) · [For AI agents](https://scriptobello.vercel.app/agents/) · [Live example](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Changelog](https://github.com/edujbarrios/scriptobello/blob/main/CHANGELOG.md)
 
-> Development preview: not yet on PyPI. Requires Python 3.11+.
+> Early public beta. Requires Python 3.11+. [PyPI package](https://pypi.org/project/scriptobello/).
 
 ## Quickstart
 
-Install from a local checkout:
+Install from PyPI:
 
 ```bash
-pip install -e .
+pip install scriptobello
 ```
 
 Save the following as `web.py`:
@@ -62,9 +62,9 @@ python -m scriptobello web.py
 
 Open the local address printed in the terminal. ScriptoBello runs your Python, renders the page, and automatically refreshes when you save the file. No generated HTML files are needed.
 
-![Real browser preview of the example: a themed website with two sections, computed metrics and a bar chart](docs/images/quickstart-dark.png)
+![Real browser preview of the example: a themed website with two sections, computed metrics and a bar chart](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/quickstart-dark.png)
 
-[Light theme](docs/images/quickstart-light.png) · [Mobile preview](docs/images/quickstart-mobile.png) · [Runnable example](examples/readme_quickstart.py)
+[Light theme](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/quickstart-light.png) · [Mobile preview](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/quickstart-mobile.png) · [Runnable example](https://github.com/edujbarrios/scriptobello/blob/main/examples/readme_quickstart.py)
 
 ## What can you build?
 
@@ -98,10 +98,19 @@ python -m scriptobello web.py --serve
 
 Use `scriptobello.create_app("web.py", execute=True)` with a production WSGI host, or optionally export static HTML with `--build`. The [official website](https://scriptobello.vercel.app) runs on ScriptoBello itself, deployed on Vercel.
 
-Direct macros are ScriptoBello syntax inside a `.py` document; run them with the ScriptoBello command. [Native Python mode](docs/guide.md#alternative-native-python-comments) is also supported. Only run trusted documents.
+Direct macros are ScriptoBello syntax inside a `.py` document; run them with the ScriptoBello command. [Native Python mode](https://github.com/edujbarrios/scriptobello/blob/main/docs/guide.md#alternative-native-python-comments) is also supported. Only run trusted documents.
 
-[Deployment guide](https://scriptobello.vercel.app/publishing/) · [Python API](https://scriptobello.vercel.app/api/) · [All examples](examples/) · [Release checklist](RELEASING.md)
+[Deployment guide](https://scriptobello.vercel.app/publishing/) · [Python API](https://scriptobello.vercel.app/api/) · [All examples](https://github.com/edujbarrios/scriptobello/tree/main/examples)
 
----
+## Contributing
 
-Copyright © 2026 Eduardo Barrios — ScriptoBello. All rights reserved pending final license. [Copyright](COPYRIGHT.md) · [Terms (draft)](website/content/terms.md) · [Privacy (draft)](website/content/privacy.md)
+Contributions are welcome! ScriptoBello is an early-stage, continually expanding project. Current development focuses on functionality, UI and accessibility, performance, and fixes for bugs identified by the creator and community. Expect frequent new versions and patches as the library evolves.
+
+Share ideas, report reproducible bugs or submit improvements via [GitHub Issues](https://github.com/edujbarrios/scriptobello/issues) and [pull requests](https://github.com/edujbarrios/scriptobello/pulls). Please do not include sensitive data in reports.
+
+## Licenses
+
+- **Source code:** [MIT](https://github.com/edujbarrios/scriptobello/blob/main/LICENSE).
+- **Official documentation:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Copyright © 2026 Eduardo Barrios — ScriptoBello. See [copyright and license scope](https://github.com/edujbarrios/scriptobello/blob/main/COPYRIGHT.md), [terms of use (draft)](https://scriptobello.vercel.app/terms/) and [privacy notice (draft)](https://scriptobello.vercel.app/privacy/).
