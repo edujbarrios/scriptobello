@@ -34,6 +34,13 @@ class ChartTests(unittest.TestCase):
         self.assertNotIn("<script>", html)
         self.assertEqual(scriptobello.validate(self.source, namespace={"rows": rows}), [])
 
+    def test_compact_chart_only_for_small_readable_bar_data(self):
+        tiny = [{"X": "Jan", "Y": 18}, {"X": "Mar", "Y": 34}]
+        self.assertIn('data-compact="true"', self.render("@chart bar | rows | X | Y | Report", tiny))
+        for kind, rows in (("line", tiny), ("bar", [{"X": "A long label", "Y": 1}]),
+                           ("bar", [{"X": "Jan", "Y": 1.5}]), ("bar", tiny * 3)):
+            self.assertNotIn('data-compact="true"', self.render(f"@chart {kind} | rows | X | Y | Report", rows))
+
     def test_numeric_domains_and_escaping(self):
         for kind, rows in (
             ("bar", [{"X": "<tag>", "Y": -5}, {"X": "Positive", "Y": 12}]),

@@ -4,7 +4,7 @@
 
 - Polish the visual hierarchy with a refreshed hero, heading rhythm, cards, buttons, metrics and chart panels.
 - Make the table of contents a native collapsible disclosure, with compact access above content on narrow layouts.
-- Add keyboard-focusable chart viewports, improved data-table disclosure and responsive navigation.
+- Add keyboard-focusable chart viewports, compact mobile bar charts, improved data-table disclosure and streamlined single-page navigation.
 - Introduce a short one-file quickstart combining sections, Markdown, Python metrics and a chart, with a matching live documentation example and real browser capture.
 
 ## In-memory development and HTTP polish (unreleased)
