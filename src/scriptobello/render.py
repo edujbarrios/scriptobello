@@ -27,6 +27,7 @@ from .components import link_card, profile, timeline_event, question, property_r
 from .diff import code_diff
 from .document_meta import breadcrumbs, date_note
 from .references import Footnotes
+from .checklist import checklist
 
 
 CSS = """
@@ -91,6 +92,11 @@ pre code{padding:0;background:transparent}
 .tabs{border:1px solid var(--line);border-radius:.7rem;margin:1.25rem 0;overflow:hidden;background:var(--surface)}.tab-list{display:flex;gap:.3rem;flex-wrap:wrap;padding:.45rem;background:var(--code);border-bottom:1px solid var(--line)}.tab-list button{font:inherit;font-size:.88rem;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:.4rem;padding:.45rem .8rem;cursor:pointer}.tab-list button[aria-selected=true]{color:var(--ink);background:var(--surface);border-color:var(--accent);font-weight:650}.tab-panel{min-width:0;padding:1rem 1.2rem}.tab-panel>:first-child{margin-top:0}.tab-panel>:last-child{margin-bottom:0}.tab-panel+.tab-panel{border-top:1px solid var(--line)}.tabs-enhanced .tab-panel{border-top:0}.tab-title{margin:0 0 .75rem}.tab-panel:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .steps{padding:0 0 0 2.4rem;margin:1.4rem 0;list-style:none;counter-reset:step}.step{position:relative;counter-increment:step;border-left:2px solid var(--line);padding:0 0 1.35rem 1rem;margin:0}.step:last-child{padding-bottom:0;border-left-color:transparent}.step::before{content:counter(step);position:absolute;left:-1.05rem;top:0;width:1.9rem;height:1.9rem;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;border-radius:50%;font-weight:750;font-size:.85rem}.step h3{margin:0 0 .55rem;font-size:1.16rem}.step>:last-child{margin-bottom:0}
 .progress-card{background:var(--surface);border:1px solid var(--line);border-radius:.7rem;padding:.9rem 1.1rem;margin:1rem 0;min-width:0}.progress-header{display:flex;gap:.75rem;align-items:baseline;justify-content:space-between;font-size:.9rem;font-weight:600;flex-wrap:wrap}.progress-value{color:var(--accent);font-variant-numeric:tabular-nums}.progress-card progress{display:block;width:100%;height:.65rem;appearance:none;border:0;border-radius:1rem;background:var(--code);overflow:hidden;accent-color:var(--accent);margin:.65rem 0 .15rem}.progress-card progress::-webkit-progress-bar{background:var(--code)}.progress-card progress::-webkit-progress-value{background:var(--accent);border-radius:1rem}.progress-card progress::-moz-progress-bar{background:var(--accent);border-radius:1rem}
+.checklist{padding:1.15rem 1.3rem;border-radius:.85rem}.checklist .progress-header{font-size:1rem}.checklist .progress-value{font-size:.85rem}.checklist progress{margin:.65rem 0 1rem}
+.check-list{list-style:none;padding:0;margin:0}.check-row{display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;align-items:start;gap:.7rem;padding:.85rem 0;border-top:1px solid var(--line);margin:0}.check-row:last-child{padding-bottom:.1rem}.check-symbol{display:grid;place-items:center;width:1.55rem;height:1.55rem;border:1px solid var(--line);border-radius:50%;font-weight:750;color:var(--muted);font-size:.9rem}.check-row[data-state=done] .check-symbol{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.check-row[data-state=blocked] .check-symbol{border:2px solid currentColor;color:var(--ink)}.check-content{min-width:0;overflow-wrap:anywhere;line-height:1.45}.check-label{font-weight:680}.check-detail{margin:.2rem 0 0;color:var(--muted);font-size:.88rem}.check-state{font-size:.78rem;color:var(--muted);font-weight:600;line-height:1.4;padding:.25rem .55rem;border:1px solid var(--line);border-radius:.45rem;white-space:nowrap}.check-row[data-state=done] .check-state{color:var(--accent);border-color:var(--accent)}.check-row[data-state=blocked] .check-state{color:var(--ink)}
+@media(max-width:480px){.checklist{padding:1rem}.check-row{grid-template-columns:1.7rem minmax(0,1fr);gap:.25rem .65rem}.check-state{grid-column:2;justify-self:start;white-space:normal}}
+@media print{.check-row{break-inside:avoid}.checklist progress{border:1px solid var(--line)}}
+
 footer{border-top:1px solid var(--line);text-align:center;padding:1.5rem;color:var(--muted);font-size:.875rem}
 body{min-height:100vh;display:flex;flex-direction:column}
 .layout{flex:1;align-content:start;width:100%}
@@ -658,6 +664,8 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 return chart(kind, lookup(name), x, y, title, nav)
             if block.kind == "actions":
                 return '<div class="actions">' + "".join(render_block(child) for child in block.children) + "</div>"
+            if block.kind == "checklist":
+                return checklist(block.value, block.children, nav)
             if block.kind == "progress":
                 parts = [part.strip() for part in block.value.split("|", 2)]
                 if len(parts) != 3 or not all(parts):

@@ -14,6 +14,7 @@ from .theme import DEFAULT_COLOR, normalize_hex
 from .i18n import translate
 from .navigation import heading_id_parts, safe_url, validate_anchor
 from .references import footnote_parts
+from .checklist import check_parts
 
 
 @dataclass
@@ -69,7 +70,7 @@ class Document:
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
 _SEO = {"seo-title", "seo-description", "seo-image"}
-_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth"}
+_DIRECTIVES = _LEGAL | _SEO | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -154,7 +155,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     closed = stack.pop()
                     if closed.kind == "actions" and (not closed.children or any(child.kind not in {"button", "download-data"} for child in closed.children)):
                         raise ValueError("@actions must contain only @button or @download-data directives")
-                    group_children = {"tabs": "tab", "steps": "step", "timeline": "event", "faq": "question", "split": "pane", "properties": "property"}
+                    group_children = {"tabs": "tab", "steps": "step", "timeline": "event", "faq": "question", "split": "pane", "properties": "property", "checklist": "check"}
                     if closed.kind in group_children:
                         child_kind = group_children[closed.kind]
                         if not closed.children or any(child.kind != child_kind for child in closed.children):
@@ -212,6 +213,11 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                 elif name in {"updated", "published", "reviewed"}:
                     date_parts(value)
                     add(Block(name, value, line))
+                elif name == "check":
+                    if not stack or stack[-1].kind != "checklist":
+                        raise ValueError("@check must be a direct child of @checklist")
+                    check_parts(value)
+                    add(Block(name, value, line))
                 elif name == "property":
                     if not stack or stack[-1].kind != "properties":
                         raise ValueError("@property must be a direct child of @properties")
@@ -219,7 +225,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if not sep or not term.strip() or not detail.strip():
                         raise ValueError("Property syntax: @property Name | Value")
                     add(Block(name, value, line))
-                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint", "grid", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties"}:
+                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint", "grid", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "checklist"}:
                     child_parents = {"tab": "tabs", "step": "steps", "event": "timeline", "question": "faq", "pane": "split"}
                     if name in child_parents and (not stack or stack[-1].kind != child_parents[name]):
                         raise ValueError(f"@{name} must be a direct child of its parent layout")
