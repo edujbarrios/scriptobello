@@ -1,6 +1,7 @@
 """Parse native Python comments or direct ScriptoBello documents."""
 import ast
 from dataclasses import dataclass, field
+from difflib import get_close_matches
 from pathlib import Path
 import re
 import tokenize
@@ -31,6 +32,7 @@ class Page:
     nav_group: str = ""
     toc: bool = True
     width: str = "normal"
+    searchable: bool = True
 
 
 @dataclass
@@ -56,7 +58,7 @@ class Document:
 
 
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
-_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "download-data"}
+_DIRECTIVES = _LEGAL | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -127,7 +129,11 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                 if i < len(lines) and lines[i][1].strip() and not lines[i][1].startswith("@"):
                     value = lines[i][1].strip()
                     i += 1
-            if name not in _DIRECTIVES or (not value and name not in {"end", "card", "actions", "grid", "timeline", "faq", "split", "pane", "properties"}):
+            if name not in _DIRECTIVES:
+                matches = get_close_matches(name, sorted(_DIRECTIVES | {"python"}), n=1, cutoff=.7)
+                suggestion = f"; did you mean @{matches[0]}?" if matches else ""
+                raise ValueError(f"{path}:{line}: invalid directive @{name}{suggestion}")
+            if (not value and name not in {"end", "card", "actions", "grid", "timeline", "faq", "split", "pane", "properties"}):
                 raise ValueError(f"{path}:{line}: invalid directive {text!r}")
             try:
                 if name == "end":
@@ -186,7 +192,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "width"} | _LEGAL) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width"} | _LEGAL) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -200,13 +206,15 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if value not in {"top", "sidebar"}:
                         raise ValueError("@navigation expects top or sidebar")
                     navigation_style = value
-                elif name in {"pagination", "toc"}:
+                elif name in {"pagination", "toc", "search"}:
                     if value not in {"on", "off"}:
                         raise ValueError(f"@{name} expects on or off")
                     if name == "pagination":
                         pagination = value == "on"
-                    else:
+                    elif name == "toc":
                         current.toc = value == "on"
+                    else:
+                        current.searchable = value == "on"
                 elif name == "width":
                     if value not in {"normal", "wide"}:
                         raise ValueError("@width expects normal or wide")
@@ -287,7 +295,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
-                    if (current.description or current.nav_group or not current.toc or current.width != "normal") and not current.blocks and not explicit_page:
+                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal") and not current.blocks and not explicit_page:
                         raise ValueError("Place page settings after their @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)

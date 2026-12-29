@@ -197,6 +197,7 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
                 "visible_in_navigation": page.navigation,
                 "group": page.nav_group,
                 "toc": page.toc,
+                "searchable": page.searchable and document.runtime == "interactive",
                 "width": page.width,
                 "components": dict(sorted(Counter(kinds(page.blocks)).items())),
             }

@@ -180,7 +180,7 @@ h2{letter-spacing:-.025em}h3{letter-spacing:-.015em}
 .chart-viewport{overflow-x:auto;padding:.45rem .7rem}.chart svg{display:block;width:100%;height:auto;min-width:400px;max-width:48rem;margin:auto}
 .chart svg text{font:13px system-ui,sans-serif;fill:var(--muted)}.chart svg .chart-value{fill:var(--ink);font-weight:650;font-size:12px}.chart svg .chart-total{fill:var(--ink);font-weight:750;font-size:25px}
 .chart svg .chart-grid{stroke:var(--line);stroke-width:1}.chart svg .chart-axis{stroke:var(--muted);stroke-width:1}.chart svg .chart-bar,.chart svg .chart-point{fill:var(--accent)}.chart svg .chart-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart svg .chart-point{stroke:var(--surface);stroke-width:2}
-.chart svg .chart-area{fill:var(--accent);fill-opacity:.19}.chart svg .chart-series-line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart svg .chart-series-point{stroke:var(--surface);stroke-width:1.5}
+.chart svg .chart-stack-bar{stroke:var(--surface);stroke-width:.7}.chart svg .chart-area{fill:var(--accent);fill-opacity:.19}.chart svg .chart-series-line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart svg .chart-series-point{stroke:var(--surface);stroke-width:1.5}
 table caption{text-align:left;color:var(--ink);font-weight:650;padding:.6rem 0}
 .chart-data{border-top:1px solid var(--line);padding:.6rem 1rem;font-size:.9rem}.chart-data summary{cursor:pointer;color:var(--accent);font-weight:600}.chart-data table{margin:.5rem 0}
 .chart-legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.4rem 1rem .9rem;list-style:none;margin:0;color:var(--muted);font-size:.85rem}.chart-legend li{display:flex;align-items:center;gap:.4rem}.chart-swatch{display:inline-block;width:.8rem;height:.8rem;border-radius:.25rem;flex:none}
@@ -495,7 +495,7 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
             if block.kind in {"chart", "chart-series"}:
                 parts = [part.strip() for part in block.value.split("|", 4)]
                 if len(parts) != 5 or not all(parts):
-                    raise ValueError("Chart syntax: @chart kind | records | x column | y column | Title (or @chart-series bar|line with comma-separated y columns)")
+                    raise ValueError("Chart syntax: @chart kind | records | x column | y column | Title (or @chart-series bar|line|stacked|stacked-percent with comma-separated y columns)")
                 kind, name, x, y, title = parts
                 if block.kind == "chart-series":
                     return series_chart(kind, lookup(name), x, [column.strip() for column in y.split(",")], title, nav)
@@ -684,8 +684,11 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     if doc.legal or doc.footer_links:
         footer = f'<div class="footer-structured">{legal_footer(doc, nav)}<div>{footer}</div></div>'
     interactive = nav.interactive
-    nav_tools = f"""<div class="nav-tools">{search_html(doc.language)}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div>""" if interactive else ""
-    runtime_scripts = f"""<script>{THEME_TOGGLE}</script><script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script><script id="site-search-runtime">{SEARCH_JS}</script><script id="code-copy-runtime">{COPY_JS}</script><script id="tabs-runtime">{TABS_JS}</script>""" if interactive else ""
+    search_control = search_html(doc.language) if entries else ""
+    search_scripts = (f'<script id="site-search-data" type="application/json">{search_data(entries, page.path)}</script>'
+                      f'<script id="site-search-runtime">{SEARCH_JS}</script>') if entries else ""
+    nav_tools = f"""<div class="nav-tools">{search_control}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div>""" if interactive else ""
+    runtime_scripts = f"""<script>{THEME_TOGGLE}</script>{search_scripts}<script id="code-copy-runtime">{COPY_JS}</script><script id="tabs-runtime">{TABS_JS}</script>""" if interactive else ""
     head_script = f"<script>{THEME_INIT}</script>" if interactive else "" 
     if not interactive:
         head_script = '''<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'">'''
@@ -718,7 +721,8 @@ def render_site(doc: Document, namespace: Mapping, *, validate_data: bool = True
     if validate_data:
         data_files(doc, namespace)
     rendered = [render_content(doc, page, namespace) for page in doc.pages]
-    entries = [entry for item in rendered for entry in search_entries(item.page.path, item.page.title, item.content)] if doc.runtime == "interactive" else []
+    entries = [entry for item in rendered if item.page.searchable
+               for entry in search_entries(item.page.path, item.page.title, item.content)] if doc.runtime == "interactive" else []
     return [(item.page.path.strip("/"), render_page(doc, item, entries)) for item in rendered]
 
 

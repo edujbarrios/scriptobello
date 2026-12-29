@@ -1,6 +1,7 @@
 """Smoke-test the official Python application, with real browser screenshots."""
 from wsgiref.simple_server import make_server, WSGIRequestHandler
 import os
+import json
 import re
 import shutil
 from pathlib import Path
@@ -50,6 +51,14 @@ def main():
             assert source.ok and source.body() == (WEBSITE / "scriptobello_web.py").read_bytes()
             assert source.headers["content-disposition"] == 'attachment; filename="scriptobello_web.py"'
             assert page.request.get(base + "pyproject.toml").status == 404
+            index = json.loads(page.locator("#site-search-data").text_content())
+            assert not any(row["url"].startswith(("terms/", "privacy/", "copyright/")) for row in index)
+            search = page.get_by_role("searchbox", name="Search this site")
+            search.fill("stacked")
+            expect(page.locator("#site-search-results")).to_be_visible()
+            page.get_by_role("button", name="Switch to light mode").focus()
+            expect(page.locator("#site-search-results")).not_to_be_visible()
+            search.fill("")
             cards = page.locator(".link-card")
             expect(cards).to_have_count(3)
             assert abs(cards.nth(0).bounding_box()["y"] - cards.nth(1).bounding_box()["y"]) < 2
@@ -128,7 +137,7 @@ def main():
             expect(page.locator(".execution-cell .code-language")).to_have_text("Python")
             expect(page.locator(".execution-cell .copy-code")).to_be_visible()
             page.goto(base + "data/#chart-gallery")
-            expect(page.locator("figure.chart")).to_have_count(9)
+            expect(page.locator("figure.chart")).to_have_count(11)
             expect(page.get_by_role("img", name="Monthly sales")).to_be_visible()
             expect(page.get_by_role("img", name="Sales trend")).to_be_visible()
             expect(page.get_by_role("img", name="Sales by month")).to_be_visible()
@@ -155,6 +164,19 @@ def main():
             page.screenshot(path=str(CAPTURES / "official-chart-gallery.png"), animations="disabled")
             page.goto(base + "data/#compare-multiple-series")
             page.screenshot(path=str(CAPTURES / "official-series.png"), animations="disabled")
+            page.goto(base + "data/#stacked-and-percentage-charts")
+            stack = page.locator('figure[data-kind="series-stacked"]')
+            share = page.locator('figure[data-kind="series-stacked-percent"]')
+            expect(stack.get_by_role("img", name="Sales by channel")).to_be_visible()
+            expect(share.get_by_role("img", name="Sales mix by channel")).to_be_visible()
+            expect(stack.locator(".chart-stack-bar")).to_have_count(6)
+            expect(share.locator(".chart-stack-bar")).to_have_count(6)
+            expect(share.locator("svg").get_by_text("100%", exact=True)).to_be_visible()
+            share.locator("summary").focus()
+            page.keyboard.press("Space")
+            expect(share.get_by_role("cell", name="26", exact=True)).to_be_visible()
+            stack.screenshot(path=str(CAPTURES / "official-stacked.png"), animations="disabled")
+            share.screenshot(path=str(CAPTURES / "official-stacked-percent.png"), animations="disabled")
             fallback = browser.new_context(java_script_enabled=False)
             fallback_page = fallback.new_page()
             fallback_page.goto(base + "authoring/#live-component-gallery")
@@ -200,6 +222,9 @@ def main():
             mobile_panes = mobile.locator(".split-pane")
             expect(mobile_panes).to_have_count(2)
             assert mobile_panes.nth(1).bounding_box()["y"] > mobile_panes.first.bounding_box()["y"]
+            assert_no_horizontal_overflow(mobile)
+            mobile.goto(base + "data/#stacked-and-percentage-charts")
+            expect(mobile.get_by_role("img", name="Sales mix by channel")).to_be_visible()
             assert_no_horizontal_overflow(mobile)
             mobile.goto(base + "data/#chart-gallery")
             expect(mobile.get_by_role("img", name="Monthly sales")).to_be_visible()

@@ -316,8 +316,10 @@ Try `scriptobello examples/package_docs.py --build`.
 
 Pages automatically receive stable section anchors and a table of contents.
 A compact client-side search index covers page titles, headings and the first
-1,500 characters of text within each section. All generated pages include the
-index, so searching needs no server or third-party service. Known internal
+1,500 characters of text within each section. Interactive pages include the
+index, so searching needs no server or third-party service. Apply `@search off`
+to a page to omit it from the index. If all pages opt out, search is omitted;
+this does not make any page private or change crawler metadata. Known internal
 page links are relative and target `index.html`, making the exported site
 portable to a subfolder, GitHub Pages or a local directory.
 
@@ -468,7 +470,7 @@ The license is a plain-text label, not a license grant. Legal links accept safe 
 
 ## Footer, legal pages and modular content
 
-Set `@copyright 2026 | Your name` and one or more `@footer-link Label | /route/` directives at the top level. They are displayed in every page's footer. The copyright year and owner are plain text; footer labels and URLs are escaped. Add `| hidden` to an explicit page route to omit that page from main navigation. Hidden pages are still published, searchable and accessible by links, not private. Define your own reviewed legal text; ScriptoBello does not assign legal terms or ownership automatically.
+Set `@copyright 2026 | Your name` and one or more `@footer-link Label | /route/` directives at the top level. They are displayed in every page's footer. The copyright year and owner are plain text; footer labels and URLs are escaped. Add `| hidden` to an explicit page route to omit that page from main navigation. Hidden pages are still published, searchable by default and accessible by links, not private. Use `@search off` to omit a page from internal search. Define your own reviewed legal text; ScriptoBello does not assign legal terms or ownership automatically.
 
 Use `@include content/guide.md` to reuse UTF-8 Markdown fragments. Includes are limited to 1 MiB and must remain inside the document's directory. Their contents are Markdown only and cannot execute Python or macros. Links use the site page's route, not the fragment file's directory. Use an outer fence with four or more backticks to show fenced code in an example without activating its macros.
 
@@ -509,7 +511,7 @@ Fenced examples and `@code python | example.py` blocks are inert. Add a filename
 
 Use `@chart bar | records | Month | Sales | Monthly sales` to generate a native SVG chart, with a data table and adaptive theme colors. Other chart types are line (record order), scatter (numeric x and y), area (zero baseline), horizontal (horizontal bars), and donut (nonnegative values, positive total, up to five categories). All non-donut single-series types support up to 60 records; all data must be finite. Axes use rounded, distinct ticks.
 
-Compare shared-unit numeric columns using `@chart-series line | records | Month | Actual, Target | Trend` or `@chart-series bar | records | Month | Actual, Target | Comparison`. Specify two to five distinct values. Grouped bars support up to 20 categories; multi-series lines support up to 60. Legends and the expandable exact data table identify each series.
+Compare shared-unit numeric columns using `@chart-series line | records | Month | Actual, Target | Trend` or `@chart-series bar | records | Month | Actual, Target | Comparison`. Specify two to five distinct values. Grouped and stacked bars support up to 20 categories; multi-series lines support up to 60. Legends and the expandable exact data table identify each series. Add `@chart-series stacked` for absolute composition (positive and negative values stack on either side of zero) or `@chart-series stacked-percent` for share of total. The latter requires nonnegative values and a positive sum for each category, uses a 0–100% axis, and preserves original values in the data table.
 
 For a captioned, reordered table use `@table records | Monthly report | Month, Target, Actual`; omit the last field for all columns. For more advanced visualizations, continue using the optional Matplotlib integration through `@plot`. See [the chart gallery](https://scriptobello.vercel.app/data/#chart-gallery).
 

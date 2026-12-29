@@ -69,7 +69,7 @@ Open the local address printed in the terminal. ScriptoBello runs your Python, r
 
 - **Websites:** responsive layouts, cards, buttons, images, sections and automatic navigation.
 - **Documentation:** Markdown, syntax-highlighted code, built-in search and API references from Python docstrings.
-- **Data reports:** execute Python, display metrics and tables, create native charts and export data.
+- **Data reports:** execute Python, display metrics and tables, create native charts (including stacked and percentage charts) and export data.
 - **Themes:** choose one HEX color; get automatic palettes, dark mode by default and a light-mode toggle.
 
 See the [component gallery](https://scriptobello.vercel.app/authoring/) and [chart gallery](https://scriptobello.vercel.app/data/#chart-gallery).

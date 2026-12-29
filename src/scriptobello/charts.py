@@ -250,13 +250,40 @@ def chart(kind, value, x, y, title, nav):
                    shapes, view_box, legend, nav, compact=compact)
 
 
+def _stack_segments(rows, percentage):
+    """Produce adjacent signed intervals, or normalized nonnegative intervals."""
+    intervals = []
+    domain = [Decimal(0)]
+    for _, values, _ in rows:
+        numbers = [Decimal(str(value)) for value in values]
+        if percentage:
+            total = sum(numbers)
+            if any(value < 0 for value in numbers) or total <= 0:
+                raise ValueError("Percentage stacks require nonnegative values and a positive total in every category")
+        positive = negative = Decimal(0)
+        segments = []
+        for number in numbers:
+            if number >= 0:
+                start, positive = positive, positive + number
+                end = positive
+            else:
+                start, negative = negative, negative + number
+                end = negative
+            if percentage:
+                start, end = start / total * 100, end / total * 100
+            segments.append((start, end))
+            domain.extend((start, end))
+        intervals.append(segments)
+    return intervals, domain
+
+
 def series_chart(kind, value, x, series, title, nav):
     """Compare two to five numeric columns with a common axis and exact table."""
-    if kind not in {"bar", "line"}:
-        raise ValueError("Series chart kind must be bar or line")
+    if kind not in {"bar", "line", "stacked", "stacked-percent"}:
+        raise ValueError("Series chart kind must be bar, line, stacked or stacked-percent")
     if not 2 <= len(series) <= len(_COLORS) or len(set(series)) != len(series) or x in series or not all(series):
         raise ValueError("Series charts require two to five distinct value columns, different from x")
-    value = _sequence(value, kind, 20 if kind == "bar" else 60)
+    value = _sequence(value, kind, 60 if kind == "line" else 20)
     rows = []
     for record in value:
         if not isinstance(record, Mapping) or any(key not in record for key in (x, *series)):
@@ -266,8 +293,14 @@ def series_chart(kind, value, x, series, title, nav):
             raise ValueError("Chart category labels must contain 1–160 characters")
         rows.append((label, tuple(_number(record[key]) for key in series),
                      tuple(str(record[key]) for key in series)))
-    scale = _scale([number for row in rows for number in row[1]], zero=kind == "bar")
-    x0, x1, y0, y1 = _left_margin(scale), 700, 26, 274
+    stacked = kind in {"stacked", "stacked-percent"}
+    percentage = kind == "stacked-percent"
+    if stacked:
+        intervals, domain = _stack_segments(rows, percentage)
+        scale = _scale([0, 100] if percentage else domain, zero=True)
+    else:
+        scale = _scale([number for row in rows for number in row[1]], zero=kind == "bar")
+    x0, x1, y0, y1 = _left_margin(scale) + (10 if percentage else 0), 700, 26, 274
     width, height = x1 - x0, y1 - y0
     def sy(value):
         return y1 - scale.fraction(value) * height
@@ -275,7 +308,8 @@ def series_chart(kind, value, x, series, title, nav):
     for number in scale.ticks:
         yy = sy(number)
         items.append(f'<line class="chart-grid" x1="{x0}" y1="{yy:.2f}" x2="{x1}" y2="{yy:.2f}"/>')
-        items.append(f'<text x="{x0 - 9}" y="{yy + 4:.2f}" text-anchor="end">{_tick(number)}</text>')
+        tick = _tick(number) + ("%" if percentage else "")
+        items.append(f'<text x="{x0 - 9}" y="{yy + 4:.2f}" text-anchor="end">{tick}</text>')
     items.append(f'<line class="chart-axis" x1="{x0}" y1="{y1}" x2="{x1}" y2="{y1}"/>')
     if scale.low < 0 < scale.high:
         items.append(f'<line class="chart-axis" x1="{x0}" y1="{sy(0):.2f}" x2="{x1}" y2="{sy(0):.2f}"/>')
@@ -290,6 +324,15 @@ def series_chart(kind, value, x, series, title, nav):
     for j, (name, color) in enumerate(zip(series, _COLORS)):
         paint = f"var(--{color})"
         legend.append(f'<li><span class="chart-swatch" style="background:{paint}" aria-hidden="true"></span>{escape(name)}</li>')
+        if stacked:
+            stack_width = min(70, width / n * .7)
+            for row, xx, segments in zip(rows, centers, intervals):
+                lower, upper = segments[j]
+                base, tip = sy(lower), sy(upper)
+                suffix = f" ({abs(upper - lower):.1f}%)" if percentage else ""
+                tooltip = escape(f"{row[0]} · {name}: {row[2][j]}{suffix}")
+                items.append(f'<rect class="chart-stack-bar" fill="{paint}" x="{xx - stack_width / 2:.2f}" y="{min(base, tip):.2f}" width="{stack_width:.2f}" height="{abs(tip - base):.2f}"><title>{tooltip}</title></rect>')
+            continue
         points = [(xx, sy(row[1][j])) for row, xx in zip(rows, centers)]
         if kind == "line" and len(points) > 1:
             coords = " ".join(f"{xx:.2f},{yy:.2f}" for xx, yy in points)
@@ -305,6 +348,8 @@ def series_chart(kind, value, x, series, title, nav):
                 items.append(f'<rect class="chart-series-bar" fill="{paint}" x="{left:.2f}" y="{min(yy, baseline):.2f}" width="{bar_width * .88:.2f}" height="{abs(yy - baseline):.2f}" rx="2">{title_text}</rect>')
             else:
                 items.append(f'<circle class="chart-series-point" fill="{paint}" cx="{xx:.2f}" cy="{yy:.2f}" r="4.5">{title_text}</circle>')
-    return _figure("series-" + kind, title, "Grouped bar chart" if kind == "bar" else "Multi-series line chart",
+    labels = {"bar": "Grouped bar chart", "line": "Multi-series line chart",
+              "stacked": "Stacked bar chart", "stacked-percent": "100% stacked bar chart"}
+    return _figure("series-" + kind, title, labels[kind],
                    (x, *series), [(row[0], *row[2]) for row in rows], "".join(items),
                    "0 0 720 348", '<ul class="chart-legend">' + "".join(legend) + "</ul>", nav)

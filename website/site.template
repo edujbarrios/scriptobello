@@ -473,6 +473,34 @@ comparison = [
 @chart-series line | chart_comparison | Month | Actual, Target | Actual and target trend
 @table chart_comparison | Monthly comparison | Month, Actual, Target
 
+@section Stacked and percentage charts
+
+Compare the composition of a total rather than placing series side by side. Use stacked for absolute values; use stacked-percent to compare shares when totals differ. Positive and negative values stack separately around zero in absolute charts. Percentage charts require every value to be nonnegative and every category to have a positive total.
+
+```python
+@python
+channels = [
+    {"Month": "Jan", "Online": 12, "Retail": 6},
+    {"Month": "Feb", "Online": 17, "Retail": 9},
+    {"Month": "Mar", "Online": 26, "Retail": 8},
+]
+@end
+@chart-series stacked | channels | Month | Online, Retail | Sales by channel
+@chart-series stacked-percent | channels | Month | Online, Retail | Sales mix by channel
+```
+
+@python
+channels = [
+    {"Month": "Jan", "Online": 12, "Retail": 6},
+    {"Month": "Feb", "Online": 17, "Retail": 9},
+    {"Month": "Mar", "Online": 26, "Retail": 8},
+]
+@end
+@chart-series stacked | channels | Month | Online, Retail | Sales by channel
+@chart-series stacked-percent | channels | Month | Online, Retail | Sales mix by channel
+
+The percentage chart uses a fixed 0–100% axis; expand either chart's data table to see the original amounts. [Runnable example](https://github.com/edujbarrios/scriptobello/blob/main/examples/stacked_report.py).
+
 @section Download the example data
 
 Make a report reproducible by publishing the source records alongside its charts. These two files are generated from the same Python list as the bar chart.
@@ -571,12 +599,15 @@ The command-line workflow executes trusted document code. The programmatic API r
 
 @page Copyright | /copyright/ | hidden
 @toc off
+@search off
 @include content/copyright.md
 
 @page Terms of use | /terms/ | hidden
 @toc off
+@search off
 @include content/terms.md
 
 @page Privacy and storage | /privacy/ | hidden
 @toc off
+@search off
 @include content/privacy.md

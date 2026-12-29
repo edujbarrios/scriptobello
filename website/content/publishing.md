@@ -21,7 +21,7 @@ The preview and built-in WSGI server are for local development. Execute only tru
 
 ## Validate and rebuild safely
 
-The `--check-source` option checks document structure, compiles Python syntax without running it and validates local Markdown includes. It does not import user modules or validate runtime values and links. The `--check` option executes and renders the document without writing generated pages. `--check-links` additionally audits generated local pages and fragment anchors, and exits nonzero when issues exist; it does not fetch external websites.
+Unknown macros report the source line and suggest a similar macro when available. The `--check-source` option checks document structure, compiles Python syntax without running it and validates local Markdown includes. It does not import user modules or validate runtime values and links. The `--check` option executes and renders the document without writing generated pages. `--check-links` additionally audits generated local pages and fragment anchors, and exits nonzero when issues exist; it does not fetch external websites.
 
 A strict static build renders once, checks links and only writes output after that audit succeeds. The static builder records generated-page hashes in an output manifest. It refuses to overwrite unrelated or manually edited output and removes obsolete files only if unchanged from the previous build. Choose a new output directory if necessary.
 
@@ -122,7 +122,7 @@ See the [GitHub guide](https://github.com/edujbarrios/scriptobello/blob/main/doc
 
 **Does my visitor need Python?** No. Python runs on the publishing server or during a static export; visitors receive ordinary web responses.
 
-**Can I keep a legal page out of navigation?** Yes, use the hidden page option and link to it from the footer. This does not restrict access.
+**Can I keep a legal page out of navigation and search?** Yes, use the hidden page option, add `@search off` after its page directive and link it from the footer. This does not restrict access or change search-engine metadata.
 
 **Will my website automatically follow the latest library version?** A generated site is a snapshot. Rebuild with the desired library version, and test before deploying. For the official documentation, regenerate its source with the synchronization script every time the library or guides change.
 

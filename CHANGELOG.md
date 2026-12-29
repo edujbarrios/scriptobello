@@ -1,5 +1,12 @@
 # Changelog
 
+## Stacked charts and document search controls (unreleased)
+
+- Add dependency-free stacked and 100% stacked bar charts with signed baselines, normalized percentages, exact data tables and localized accessible descriptions.
+- Add per-page `@search on|off` and report search inclusion through document inspection. Exclude the official legal pages from the internal index without restricting access.
+- Improve keyboard search dismissal and suggest close macro names when source validation encounters a typo.
+- Update live examples, documentation, release tests and the minimal README.
+
 ## Refined publishing UI and quickstart (unreleased)
 
 - Polish the visual hierarchy with a refreshed hero, heading rhythm, cards, buttons, metrics and chart panels.
