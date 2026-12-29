@@ -74,6 +74,12 @@ def _table_start(header: str, separator: str):
     return labels, alignment
 
 
+def scrollable_table(html, nav=None, *, label=""):
+    """Keep the native table semantics and make overflow keyboard reachable."""
+    title = label or (nav.tr("Scrollable table") if nav else "Scrollable table")
+    return f'<div class="table-scroll" role="region" aria-label="{escape(title, quote=True)}" tabindex="0">{html}</div>'
+
+
 def _markdown_table(labels, alignment, rows, nav):
     def cells(values, tag):
         scope = ' scope="col"' if tag == "th" else ""
@@ -82,7 +88,7 @@ def _markdown_table(labels, alignment, rows, nav):
 
     head = "<thead><tr>" + cells(labels, "th") + "</tr></thead>"
     body = "<tbody>" + "".join("<tr>" + cells(row, "td") + "</tr>" for row in rows) + "</tbody>"
-    return '<table class="markdown-table">' + head + body + "</table>"
+    return scrollable_table('<table class="markdown-table">' + head + body + "</table>", nav)
 
 
 _LIST = re.compile(r"^(?P<indent>[ \t]*)(?P<marker>[-*+]|\d+\.)\s+(?P<body>.+)$")

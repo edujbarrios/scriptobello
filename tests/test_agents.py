@@ -76,7 +76,7 @@ Text
             start_response("404 Not Found", [])
             return [b"fallback"]
 
-        app = _agent_resources(fallback, scriptobello, preview=True)
+        app = _agent_resources(fallback, scriptobello, preview=True, published=False)
 
         def request(path, method="GET"):
             response = []
@@ -92,6 +92,7 @@ Text
         self.assertEqual(request("/schema.json", "HEAD")[2], b"")
         self.assertEqual(request("/schema.json", "POST")[0], "405 Method Not Allowed")
         self.assertIn(b"humans and AI agents", request("/llms.txt")[2])
+        self.assertIn(b"unreleased source preview", request("/llms.txt")[2])
         self.assertEqual(request("/missing")[0], "404 Not Found")
 
 

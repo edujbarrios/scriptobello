@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Improve narrow-screen documentation navigation with a native, keyboard-accessible page menu and current page label.
+- Preserve semantic tables inside focusable scroll regions, with clearer headings and data rows.
+- Fix search reopening after Escape and accurately describe the truncated result list.
+- Keep Vercel production pinned to the verified PyPI revision while pull-request previews can render unreleased code.
+
 ## 0.1.0 — initial public beta
 
 - Initial PyPI release, with MIT source code and CC BY 4.0 official documentation.

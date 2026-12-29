@@ -9,6 +9,7 @@ import subprocess
 
 from .build import hosting_mode, pinned_version, verify_release
 from .sync_docs import generate
+from .deployment import matches_published
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBSITE = ROOT / "website"
@@ -17,9 +18,8 @@ PUBLISHED = WEBSITE / "_published"
 
 def verified_pin():
     """Require the exact independently verified PyPI version."""
-    status = json.loads((WEBSITE / "release.json").read_text(encoding="utf-8"))
     version = pinned_version(WEBSITE)
-    if status.get("pypi_verified") is not True or status.get("approved_version") != version:
+    if not matches_published(ROOT):
         raise ValueError("The exact PyPI package must be verified before hosting")
     if f'expected_version = "{version}"' not in (WEBSITE / "scriptobello_web.py").read_text(encoding="utf-8").splitlines():
         raise ValueError("Official documentation must match the pinned PyPI version")
@@ -46,7 +46,10 @@ def create_official_app(*, published=None):
     """Serve the verified PyPI wheel, or use the checkout in local source tests."""
     mode = hosting_mode(WEBSITE)
     if published is None:
-        published = PUBLISHED.is_dir() or os.environ.get("VERCEL") == "1" or mode == "release"
+        if os.environ.get("VERCEL_ENV") == "preview":
+            published = False
+        else:
+            published = PUBLISHED.is_dir() or os.environ.get("VERCEL") == "1" or mode == "release"
     if published:
         version = verified_pin()
         sys.path.insert(0, str(PUBLISHED))
@@ -87,7 +90,7 @@ def create_official_app(*, published=None):
     if document.read_text(encoding="utf-8") != generate(ROOT):
         raise ValueError("Official documentation is stale; run python website/sync_docs.py")
     app = scriptobello.create_app(document, execute=True)
-    application = _agent_resources(app, scriptobello, preview=mode == "preview")
+    application = _agent_resources(app, scriptobello, preview=mode == "preview", published=published)
     def dispatch(environ, start_response):
         def respond(status, headers, exc_info=None):
             headers = [*headers, ("X-ScriptoBello-Package", "pypi" if published else "checkout")]
@@ -98,13 +101,14 @@ def create_official_app(*, published=None):
     return dispatch
 
 
-def _agent_resources(app, package, *, preview):
+def _agent_resources(app, package, *, preview, published):
     """Serve version-matched machine-readable resources directly from Python."""
     base = "https://scriptobello.vercel.app"
+    description = ("approved release" if not preview else "documentation preview; package installation via PyPI" if published else "unreleased source preview; PyPI package may differ")
     guide = f"""# ScriptoBello
 
 > Python-native websites, documentation and data reports for humans and AI agents.
-> Version {package.__version__}; {"documentation preview; package installation via PyPI" if preview else "approved release"}.
+> Version {package.__version__}; {description}.
 
 Use one .py document. Direct macros are parsed by ScriptoBello, not CPython.
 Use native Python comment mode when an ordinary executable Python file is required.
@@ -159,8 +163,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", required=True)
     parser.add_argument("--install-published", action="store_true", help="Install the pinned PyPI wheel before validation")
+    parser.add_argument("--deployment", action="store_true", help="Prepare the Vercel preview or verified production runtime")
     args = parser.parse_args()
-    if args.install_published:
+    published = args.install_published or (args.deployment and os.environ.get("VERCEL_ENV") != "preview")
+    if published:
         install_published()
-    create_official_app(published=True if args.install_published else None)
+    create_official_app(published=published if args.deployment or args.install_published else None)
     print("Approved Python application validated; no HTML files generated.")

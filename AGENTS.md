@@ -12,3 +12,5 @@ ScriptoBello is Python-native web publishing for humans and AI agents.
 - Keep README's Python quickstart identical to `examples/readme_quickstart.py`; recreate screenshots with `python scripts/capture_quickstart.py`.
 - Browser integration tests must use Python Playwright. Keep generated build outputs, caches and CI screenshots out of Git.
 - Do not publish PyPI packages, change license, remove release safeguards or make the repository public without explicit maintainer approval.
+
+- Use pull requests for changes. Do not trigger package publication merely by merging. Unreleased changes are previewed from the checkout, while Vercel production remains pinned to the verified PyPI source revision.

@@ -3,5 +3,6 @@
   "public_preview_approved": true,
   "pypi_verified": true,
   "legal_reviewed": false,
-  "public_site_approved": false
+  "public_site_approved": false,
+  "published_source_revision": "b0550bb50090655a3b21e101e8455cab4a04364e794abf76c76c558a5247740e"
 }

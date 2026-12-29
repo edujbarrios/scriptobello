@@ -2,6 +2,7 @@
 import argparse
 import ast
 import hashlib
+import json
 from pathlib import Path
 import re
 import tomllib
@@ -55,7 +56,11 @@ def generate(root: Path = ROOT) -> str:
     website = root / "website"
     version = project_version(root)
     template = (website / "site.template").read_text(encoding="utf-8")
-    template = template.replace("@@VERSION@@", version).replace("@@REVISION@@", source_revision(root))
+    revision = source_revision(root)
+    status = json.loads((website / "release.json").read_text(encoding="utf-8"))
+    source_status = ("**Unreleased development preview.** This checkout includes changes not yet available from PyPI."
+                     if status.get("published_source_revision") != revision else "")
+    template = template.replace("@@VERSION@@", version).replace("@@REVISION@@", revision).replace("@@SOURCE_STATUS@@", source_status)
     pieces = []
     for line in template.splitlines():
         if line.startswith("@include "):
