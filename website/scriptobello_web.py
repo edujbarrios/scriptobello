@@ -31,7 +31,7 @@ if scriptobello.__version__ != expected_version:
 @toc off
 @width wide
 @hero-style banner
-@hero Write Python. Publish the web. | One Python file for websites, documentation and data reports. For humans and AI agents.
+@hero Write Python. Publish the web. | Turn one Python file into a website, documentation site or data report. For humans and AI agents.
 
 Documentation for **ScriptoBello 0.1.0**.
 
@@ -48,9 +48,9 @@ Documentation for **ScriptoBello 0.1.0**.
 @section Explore the library
 
 @grid compact
-@link-card Create a website | /authoring/ | Write Markdown, Python code and publishing macros in a single document.
-@link-card Document your package | /api/ | Generate API references from real signatures, annotations and docstrings.
-@link-card Visualize your data | /data/#chart-gallery | Build native charts, tables, metrics and executable reports from Python.
+@link-card Create a website | /authoring/ | Compose a layout with simple macros, Markdown content and real Python code.
+@link-card Document your package | /api/ | Generate API references directly from package docstrings and typed signatures.
+@link-card Visualize your data | /data/#chart-gallery | Run Python to create charts, metrics, tables or complete reports.
 @end
 
 @section Your first page
@@ -97,7 +97,7 @@ Open the local address it prints. Your site reloads as you save changes.
 - No mandatory runtime dependencies, JavaScript framework or HTML templates.
 - Serve directly from Python, validate links or optionally export static files.
 - Discover supported macros and Python APIs as JSON; diagnose source without executing it.
-- Collapsible section navigation, keyboard-accessible charts and responsive layouts.
+- Responsive layouts with collapsible section navigation and accessible charts.
 
 @callout tip | This documentation site is generated from one standalone scriptobello_web.py file.
 
@@ -119,7 +119,7 @@ ScriptoBello requires Python 3.11 or later. Install it from PyPI:
 pip install scriptobello
 ```
 
-The standard package has no mandatory third-party runtime dependencies. [Check current availability](/).
+The standard package requires no third-party runtime dependencies.
 
 ### Optional: create a virtual environment
 
@@ -148,7 +148,7 @@ import scriptobello
 Welcome to my website.
 ```
 
-The .py file contains your website. Direct macros are interpreted by ScriptoBello, not CPython.
+Your website lives in this single .py file. ScriptoBello interprets direct macros; CPython alone does not.
 
 ## 3. Run your website
 
