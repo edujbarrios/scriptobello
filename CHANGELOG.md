@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Make repeated static builds incremental: leave byte-identical pages, download assets and the manifest untouched while retaining ownership and stale-file safeguards.
+
 - Improve built-in search with highlighted matching words, contextual excerpts for deep matches, clearer result rows, and faster repeated queries.
 
 - Enforce the 1 MiB UTF-8 data export budget incrementally for CSV and JSON, including headers and line endings.
