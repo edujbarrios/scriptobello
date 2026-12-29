@@ -1,11 +1,26 @@
 """Explicit, portable exports of Python data (no filesystem reads)."""
 import csv
 from collections.abc import Mapping
-from io import StringIO
 import json
 import math
 
 MAX_EXPORT_BYTES = 1024 * 1024
+
+
+class _BoundedUTF8:
+    """Collect encoded chunks, rejecting oversize files before accumulating them."""
+
+    def __init__(self):
+        self.buffer = bytearray()
+
+    def write(self, text):
+        chunk = text.encode("utf-8")
+        if len(self.buffer) + len(chunk) > MAX_EXPORT_BYTES:
+            raise ValueError("Data export exceeds 1 MiB")
+        self.buffer.extend(chunk)
+
+    def getvalue(self):
+        return bytes(self.buffer)
 
 
 def _csv_value(value):
@@ -30,26 +45,22 @@ def _csv(data):
     expected = set(columns)
     if any(set(row) != expected for row in data):
         raise ValueError("CSV records must have matching columns")
-    buffer = StringIO(newline="")
+    buffer = _BoundedUTF8()
     writer = csv.writer(buffer, lineterminator="\r\n")
     writer.writerow([_csv_value(key) for key in columns])
     for row in data:
         writer.writerow([_csv_value(row[key]) for key in columns])
-        if buffer.tell() > MAX_EXPORT_BYTES:
-            raise ValueError("Data export exceeds 1 MiB")
     return buffer.getvalue()
 
 
 def _json(data):
     # Bound the encoded result as we go instead of keeping a huge string and
     # then allocating a second copy. No partially written output is produced.
-    buffer = bytearray()
+    buffer = _BoundedUTF8()
     for chunk in json.JSONEncoder(ensure_ascii=False, allow_nan=False, indent=2).iterencode(data):
-        buffer.extend(chunk.encode("utf-8"))
-        if len(buffer) >= MAX_EXPORT_BYTES:
-            raise ValueError("Data export exceeds 1 MiB")
-    buffer.extend(b"\n")
-    return bytes(buffer)
+        buffer.write(chunk)
+    buffer.write("\n")
+    return buffer.getvalue()
 
 
 def data_files(document, namespace):
@@ -64,9 +75,7 @@ def data_files(document, namespace):
                 data = data.to_dicts()  # Polars-style records
             elif callable(getattr(data, "to_dict", None)) and not isinstance(data, Mapping):
                 data = data.to_dict(orient="records")  # Pandas-style records
-            encoded = _csv(data).encode("utf-8") if filename.endswith(".csv") else _json(data)
-            if len(encoded) > MAX_EXPORT_BYTES:
-                raise ValueError("Data export exceeds 1 MiB")
+            encoded = _csv(data) if filename.endswith(".csv") else _json(data)
             files[filename] = encoded
         except (ValueError, TypeError, RecursionError, OverflowError) as exc:
             raise ValueError(f"Line {line}: cannot export {filename}: {exc}") from exc
