@@ -97,9 +97,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install Python package and browser tools
+      - name: Install the pinned public package and browser tools
         run: |
-          python -m pip install . playwright
+          python -m pip install -r website/requirements.txt playwright
           python -m playwright install --with-deps chromium
       - name: Verify the one-file Python quickstart and capture previews
         run: python scripts/capture_quickstart.py
