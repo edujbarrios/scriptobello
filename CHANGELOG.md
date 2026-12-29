@@ -1,5 +1,13 @@
 # Changelog
 
+## In-memory development and HTTP polish (unreleased)
+
+- Replace temporary HTML live-preview builds with isolated Python subprocess snapshots transported entirely in memory, including opt-in source and data downloads. Keep the last valid application on rebuild failure.
+- Share routes and download handling between local live preview and production WSGI, including proper methods, redirects and removal of stale routes.
+- Add responsive, localized, brand-aware 404 and 405 pages with a safe homepage link and no browser scripts.
+- Add optional private browser cache revalidation with content-based ETags and body-free 304 responses; default to no-store.
+- Add Python regression and browser coverage, and document both memory-only server modes.
+
 ## Python-native hosting (unreleased)
 
 - Add a standard-library WSGI application factory and the CLI --serve mode, with no HTML output directory.

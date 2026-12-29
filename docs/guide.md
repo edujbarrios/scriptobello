@@ -131,10 +131,10 @@ scriptobello web.py --build
 By default the CLI preview reloads automatically when the open browser polls
 and detects changes in the source document, nearby Python modules or common
 local data files. Each rebuild runs the trusted document in a fresh Python
-interpreter, so code and imported module changes take effect. A failed
+interpreter, so code and imported module changes take effect. The preview transports rendered pages and assets in memory; no HTML files or temporary site directory are generated. A failed
 rebuild keeps the last successful site visible and shows a notice; saving
 again retries. If the first build fails, the preview shows a recoverable error
-page. `--no-reload` serves only a snapshot, and `--build` never includes the
+page. `--no-reload` and `--serve` serve only a snapshot from memory, and `--build` never includes the
 development reload script.
 
 The watcher covers the document directory and its subdirectories and excludes

@@ -14,7 +14,7 @@ python -m scriptobello website/scriptobello_web.py --serve
 python -m website.runtime --check
 ```
 
-Both commands prepare and check the web application in memory. An optional static export is available via `python website/build.py` (not used by Vercel). Both the local preview and the approved Vercel development preview clearly label the draft content.
+Both commands prepare and check the web application in memory. Omit --serve for an isolated, in-memory live-reload preview. The runtime has branded error pages and optional private conditional caching. An optional static export is available via `python website/build.py` (not used by Vercel). Both the local preview and the approved Vercel development preview clearly label the draft content.
 
 Edit `site.template` for navigation and global settings and the corresponding Markdown file under `content/` for the text. Then regenerate the checked-in, portable entry point:
 

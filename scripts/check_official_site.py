@@ -169,6 +169,14 @@ def main():
             expect(fallback_page.locator(".code-diff .diff-add")).to_contain_text("+2")
             expect(fallback_page.locator(".property-list")).to_be_visible()
             fallback.close()
+            response = page.goto(base + "missing-page/")
+            assert response and response.status == 404
+            expect(page.get_by_role("heading", name="Page not found")).to_be_visible()
+            assert "--seed:#40E0D0;" in page.locator("style").text_content()
+            assert_no_horizontal_overflow(page)
+            page.screenshot(path=str(CAPTURES / "official-404.png"), animations="disabled")
+            page.get_by_role("link", name="Back to home").click()
+            expect(page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
             assert not errors, errors
             mobile = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="light", is_mobile=True, has_touch=True)
             response = mobile.goto(base)
@@ -189,6 +197,11 @@ def main():
             mobile.goto(base + "data/#chart-gallery")
             expect(mobile.get_by_role("img", name="Monthly sales")).to_be_visible()
             assert_no_horizontal_overflow(mobile)
+            response = mobile.goto(base + "missing-page/")
+            assert response and response.status == 404
+            expect(mobile.get_by_role("heading", name="Page not found")).to_be_visible()
+            assert_no_horizontal_overflow(mobile)
+            mobile.screenshot(path=str(CAPTURES / "official-404-mobile.png"), animations="disabled")
             browser.close()
     finally:
         server.shutdown()

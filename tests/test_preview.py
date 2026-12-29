@@ -1,11 +1,13 @@
 """Integration tests for the development reload endpoint."""
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 
@@ -63,6 +65,43 @@ class PreviewTests(unittest.TestCase):
                 subprocess.run([sys.executable, "-m", "scriptobello", str(source),
                                 "--build", "--output", str(output)], check=True, capture_output=True)
                 self.assertNotIn("scriptobello-live-reload", (output / "index.html").read_text())
+            finally:
+                process.terminate()
+                process.communicate(timeout=10)
+
+    def test_preview_keeps_all_generated_files_in_memory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scratch = root / "scratch"
+            scratch.mkdir()
+            source = root / "site.py"
+            source.write_text("@download-source document.py\n@hero Home\n@python\nprint('Author output')\nrecords = [{'value': 'café'}]\n@end\n@download-data rows.json | records | Export\n@page Docs | /docs/\n# Guide", encoding="utf-8")
+            env = dict(os.environ, TMPDIR=str(scratch), TEMP=str(scratch), TMP=str(scratch), PYTHONUTF8="1")
+            process = subprocess.Popen(
+                [sys.executable, "-m", "scriptobello", str(source), "--port", "0"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+            try:
+                match = re.search(r"http://127\.0\.0\.1:(\d+)", process.stdout.readline())
+                self.assertIsNotNone(match)
+                base = match[0] + "/"
+                with urlopen(base) as response:
+                    self.assertEqual(response.headers["X-ScriptoBello-Runtime"], "python")
+                    self.assertIn(b"scriptobello-live-reload", response.read())
+                self.assertIn("Guide", read(base + "docs/"))
+                self.assertEqual(json.loads(read(base + "rows.json")), [{"value": "café"}])
+                with urlopen(base + "document.py") as response:
+                    self.assertEqual(response.read(), source.read_bytes())
+                    self.assertIn("attachment", response.headers["Content-Disposition"])
+                self.assertEqual(list(scratch.iterdir()), [])
+                source.write_text("@hero Changed", encoding="utf-8")
+                self.assertIn("Changed", read(base))
+                for path in ("docs/", "rows.json", "document.py", "site.py"):
+                    with self.assertRaises(HTTPError) as error:
+                        read(base + path)
+                    self.assertEqual(error.exception.code, 404)
+                    error.exception.close()
+                self.assertEqual(list(scratch.iterdir()), [])
+                self.assertEqual(set(root.iterdir()), {source, scratch})
             finally:
                 process.terminate()
                 process.communicate(timeout=10)

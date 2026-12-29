@@ -15,7 +15,7 @@ scriptobello web.py --build --strict --output public
 scriptobello web.py --archive site.zip
 ```
 
-The CLI starts a local development preview by default. It watches source and nearby supported local files, runs a fresh interpreter on rebuild, and keeps the last successful output if a rebuild fails. Edit the source and save again to recover. In script-free mode, refresh the browser manually to rebuild. Use `--host` and `--port` to configure the development server and `--no-reload` to disable live rebuilding.
+The CLI starts a local development preview by default. It watches source and nearby supported local files, runs a fresh interpreter on rebuild, and keeps the last successful application in memory if a rebuild fails. No temporary HTML output is generated, even in live-reload mode. Edit the source and save again to recover. In script-free mode, refresh the browser manually to rebuild. Use `--host` and `--port` to configure the development server and `--no-reload` to disable live rebuilding.
 
 The preview and built-in WSGI server are for local development. Execute only trusted documents. For production, deploy the WSGI application below to a managed server.
 
@@ -31,7 +31,7 @@ A strict static build renders once, checks links and only writes output after th
 python -m scriptobello web.py --serve
 ```
 
-This runs the document once and serves pages and explicitly opted-in downloads from memory. It does not create an HTML output folder. Restart to pick up source or data changes. The default live-reload preview remains available, and static export is optional.
+This runs the document once and serves pages and explicitly opted-in downloads from memory. It does not create an HTML output folder. Restart to pick up source or data changes. The default live-reload preview also serves from memory, and static export is optional.
 
 For production, expose a WSGI app from Python:
 
@@ -41,7 +41,21 @@ import scriptobello
 app = scriptobello.create_app("web.py", execute=True)
 ```
 
-Use a trusted document with execute=True, or supply precomputed values with namespace=values (the default never executes document code). The app prepares a snapshot per process, validates links by default, serves GET and HEAD, and returns 404 for unknown paths. It never uses an HTTP request to select or execute source files. A WSGI host, such as Vercel's Python Functions runtime, serves the app; the browser receives HTML responses, not Python code.
+Use a trusted document with execute=True, or supply precomputed values with namespace=values (the default never executes document code). The app prepares a snapshot per process, validates links by default, serves GET and HEAD, and returns branded, responsive 404 and 405 pages for unknown paths and unsupported methods. Error pages use the document’s color, default theme and language, and link back to its homepage. It never uses an HTTP request to select or execute source files. A WSGI host, such as Vercel's Python Functions runtime, serves the app; the browser receives HTML responses, not Python code.
+
+## Optional browser caching
+
+By default, the Python app sends Cache-Control: no-store. For public, read-only snapshots, opt into private browser revalidation:
+
+```python
+import scriptobello
+
+app = scriptobello.create_app("web.py", execute=True, cache=True)
+```
+
+With cache=True, each successful page or download includes an ETag based on its content. A matching If-None-Match request receives a 304 response with no body; changed content receives a new ETag and a normal response. Caches must revalidate every request, and shared caches are never enabled. Leave this option disabled for sensitive data. This does not refresh Python values: restart the app to create a new snapshot.
+
+[Try the branded 404 page](https://scriptobello.vercel.app/this-page-does-not-exist/).
 
 ## Deploy a Python app to Vercel
 

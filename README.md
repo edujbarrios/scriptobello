@@ -50,7 +50,7 @@ Export self-contained HTML and host it anywhere.
 @footer Built with ScriptoBello
 ```
 
-Run it with live preview:
+Run it with live preview (no generated HTML files):
 
 ```bash
 scriptobello web.py
@@ -145,9 +145,9 @@ The demo module is included in [examples/](examples/). Your own package can be i
 python -m scriptobello web.py --serve
 ```
 
-No HTML files or output folder needed. For Vercel or a production WSGI server, import ScriptoBello and expose `app = scriptobello.create_app("web.py", execute=True)`.
+Both live preview and Python serving run entirely in memory. No generated HTML files or output folder needed. For Vercel or a production WSGI server, import ScriptoBello and expose `app = scriptobello.create_app("web.py", execute=True)`.
 
-The [official site](https://scriptobello.vercel.app) uses the Python runtime. [Deployment guide](https://scriptobello.vercel.app/publishing/#deploy-a-python-app-to-vercel). Only execute trusted documents.
+The [official site](https://scriptobello.vercel.app) uses the Python runtime. [Deployment guide](https://scriptobello.vercel.app/publishing/#deploy-a-python-app-to-vercel). The Python app includes branded error pages and optional private ETag revalidation. Only execute trusted documents.
 
 Static export is still available:
 
