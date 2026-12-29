@@ -23,31 +23,38 @@ import scriptobello
 
 @title Studio report
 @color #40E0D0
-@hero A quarter in numbers | A report for humans and AI agents.
+@hero A quarter in numbers | Sales, targets, plus monthly contribution.
 @hero-style banner
 @heading-links on
 @toc-depth 2
+@width wide
 
 @python
 sales = [
-    {"Month": "Jan", "Sales": 18},
-    {"Month": "Feb", "Sales": 26},
-    {"Month": "Mar", "Sales": 34},
+    {"Month": "Jan", "Sales": 18, "Target": 20},
+    {"Month": "Feb", "Sales": 26, "Target": 25},
+    {"Month": "Mar", "Sales": 34, "Target": 30},
 ]
 total = sum(row["Sales"] for row in sales)
-best = max(row["Sales"] for row in sales)
+best = max(sales, key=lambda row: row["Sales"])["Month"]
 @end
 
 @section Overview
-A simple report using **Markdown** and real Python data.
+Monthly sales rose throughout the quarter, exceeding the target in February and March. The figures below use one Python dataset for every metric and visualization.
 
 @columns 2
 @metric total | Total sales
-@metric best | Best month | March
+@metric best | Best month
 @end
 
 @section Monthly activity
+@grid spacious
 @chart bar | sales | Month | Sales | Quarterly sales
+@chart donut | sales | Month | Sales | Share of quarterly sales
+@end
+
+@section Performance vs target
+@chart-series line | sales | Month | Sales, Target | Sales vs target
 
 @footer Built with ScriptoBello
 ```
@@ -58,9 +65,9 @@ A simple report using **Markdown** and real Python data.
 python -m scriptobello web.py
 ```
 
-Open the address printed in your terminal. The local site reloads as you save changes, serving pages directly from Python without writing HTML files.
+Open the address printed in your terminal to see a dashboard with three native charts from a single dataset. The local site reloads as you save changes, serving pages directly from Python without writing HTML files.
 
-![Browser preview of the report with computed metrics, a bar chart, plus a dark theme](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/quickstart-dark.png)
+![Live Python report with two computed metrics, a bar chart, a donut chart and a multi-series line chart](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/quickstart-dark.png)
 
 [Light theme](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/quickstart-light.png) · [Mobile preview](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/quickstart-mobile.png) · [Runnable example](https://github.com/edujbarrios/scriptobello/blob/main/examples/readme_quickstart.py)
 

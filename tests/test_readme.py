@@ -20,7 +20,7 @@ class ReadmeTests(unittest.TestCase):
         self.assertEqual(len(blocks), 1)
         source = example.read_text(encoding="utf-8").rstrip()
         self.assertEqual(blocks[0], source)
-        for macro in ("@section Overview", "@section Monthly activity", "@metric", "@chart bar"):
+        for macro in ("@section Overview", "@section Monthly activity", "@section Performance vs target", "@metric", "@chart bar", "@chart donut", "@chart-series line"):
             self.assertIn(macro, source)
         self.assertIn(source, (ROOT / "website/scriptobello_web.py").read_text(encoding="utf-8"))
 

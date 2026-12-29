@@ -1092,60 +1092,75 @@ Replace the example records with your own Python data. Change the site color or 
 @button Complete report source | https://github.com/edujbarrios/scriptobello/blob/main/examples/readme_charts.py | secondary
 
 @section One-file quickstart
-The README example combines sections, computed metrics and a chart. Save the Python document below, then run scriptobello web.py.
+The README example combines computed metrics with three chart types from one dataset. Save the Python document below, then run `python -m scriptobello web.py`.
 
 ```python
 import scriptobello
 
 @title Studio report
 @color #40E0D0
-@hero A quarter in numbers | A report for humans and AI agents.
+@hero A quarter in numbers | Sales, targets, plus monthly contribution.
 @hero-style banner
 @heading-links on
 @toc-depth 2
+@width wide
 
 @python
 sales = [
-    {"Month": "Jan", "Sales": 18},
-    {"Month": "Feb", "Sales": 26},
-    {"Month": "Mar", "Sales": 34},
+    {"Month": "Jan", "Sales": 18, "Target": 20},
+    {"Month": "Feb", "Sales": 26, "Target": 25},
+    {"Month": "Mar", "Sales": 34, "Target": 30},
 ]
 total = sum(row["Sales"] for row in sales)
-best = max(row["Sales"] for row in sales)
+best = max(sales, key=lambda row: row["Sales"])["Month"]
 @end
 
 @section Overview
-A simple report using **Markdown** and real Python data.
+Monthly sales rose throughout the quarter, exceeding the target in February and March. The figures below use one Python dataset for every metric and visualization.
 
 @columns 2
 @metric total | Total sales
-@metric best | Best month | March
+@metric best | Best month
 @end
 
 @section Monthly activity
+@grid spacious
 @chart bar | sales | Month | Sales | Quarterly sales
+@chart donut | sales | Month | Sales | Share of quarterly sales
+@end
+
+@section Performance vs target
+@chart-series line | sales | Month | Sales, Target | Sales vs target
 
 @footer Built with ScriptoBello
 ```
 
 @python
 quick_sales = [
-    {"Month": "Jan", "Sales": 18},
-    {"Month": "Feb", "Sales": 26},
-    {"Month": "Mar", "Sales": 34},
+    {"Month": "Jan", "Sales": 18, "Target": 20},
+    {"Month": "Feb", "Sales": 26, "Target": 25},
+    {"Month": "Mar", "Sales": 34, "Target": 30},
 ]
 quick_total = sum(row["Sales"] for row in quick_sales)
-quick_best = max(row["Sales"] for row in quick_sales)
+quick_best = max(quick_sales, key=lambda row: row["Sales"])["Month"]
 @end
 
 ### Overview
+Monthly sales rose throughout the quarter, exceeding the target in February and March. The figures below use one Python dataset for every metric and visualization.
+
 @columns 2
 @metric quick_total | Total sales
-@metric quick_best | Best month | March
+@metric quick_best | Best month
 @end
 
 ### Monthly activity
+@grid spacious
 @chart bar | quick_sales | Month | Sales | Quarterly sales
+@chart donut | quick_sales | Month | Sales | Share of quarterly sales
+@end
+
+### Performance vs target
+@chart-series line | quick_sales | Month | Sales, Target | Sales vs target
 
 @page API reference | /api/
 @page-text-align start
@@ -1385,6 +1400,8 @@ Use `@page-updated 2026-12-29` for a page whose content was modified on that dat
 @heading-links on
 @hero Release history
 ## Unreleased
+
+- Showcase three charts from one Python dataset in the README quickstart; validate the example and capture previews using the pinned public package.
 
 - Fix repeated fragment links to hidden tabs and nested disclosures. Make horizontally scrollable code regions keyboard-focusable with localized accessible labels, plus improve toolbar wrapping on mobile.
 

@@ -305,6 +305,8 @@ def main():
             expect(fallback_page.locator(".property-list")).to_be_visible()
             fallback_page.goto(base + "data/#one-file-quickstart")
             expect(fallback_page.get_by_role("img", name="Quarterly sales")).to_be_visible()
+            expect(fallback_page.get_by_role("img", name="Share of quarterly sales")).to_be_visible()
+            expect(fallback_page.get_by_role("img", name="Sales vs target")).to_be_visible()
             expect(fallback_page.locator(".metric-value").filter(has_text="78")).to_be_visible()
             expect(fallback_page.locator(".toc-disclosure")).to_have_attribute("open", "")
             fallback_page.locator(".toc-disclosure summary").focus()
