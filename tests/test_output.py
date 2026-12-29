@@ -47,7 +47,7 @@ class OutputTests(unittest.TestCase):
             source.write_text(original.replace("Original guide.", "Updated guide."), encoding="utf-8")
             with patch("scriptobello.output._atomic_write", wraps=_atomic_write) as write:
                 scriptobello.build(source, output, namespace=namespace)
-                self.assertEqual({call.args[0] for call in write.call_args_list}, {paths[1], paths[3]})
+                self.assertEqual({call.args[0] for call in write.call_args_list}, {paths[1].resolve(), paths[3].resolve()})
             self.assertIn("Updated guide.", paths[1].read_text(encoding="utf-8"))
             self.assertEqual(paths[0].stat().st_mtime_ns, before[paths[0]])
             self.assertEqual(paths[2].stat().st_mtime_ns, before[paths[2]])
