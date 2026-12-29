@@ -240,7 +240,7 @@ The first page must use `/`. Page routes are case-insensitively unique and may n
 ### More publication components
 
 - `@logo scriptobello` embeds the bundled logo and favicon; specify a document-relative image or explicit HTTP(S) URL to use your own.
-- `@tabs Label` with `@tab Title` children creates keyboard-friendly tabs. Close each child and the parent with `@end`. Content remains visible without JavaScript, and deep links reveal their panels.
+- `@tabs Label` with `@tab Title` children creates keyboard-friendly tabs. Close each child and the parent with `@end`. Content remains visible without JavaScript, and deep links reveal their panels and enclosing details, including when revisiting the same anchor. Fenced code regions support keyboard scrolling.
 - `@steps Label` with `@step Title` children creates a numbered list of instructions.
 - `@progress value | maximum | Label` uses Python numeric variables or literal numbers, with finite values from zero to a positive maximum.
 - `@checklist Title` contains one or more `@check done|pending|blocked | Label | Description (optional)` directives, closed with `@end`. The accessible progress indicator counts completed tasks; the states are author-defined and read-only. Labels and descriptions support inline Markdown.

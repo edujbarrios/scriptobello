@@ -209,6 +209,11 @@ scriptobello web.py --check-links
 
 @section Validate your links
 This heading can be linked directly. The correct tab opens automatically.
+
+@details Troubleshooting validation
+@subsection Inspect a failed link
+Read the reported source path and anchor. Fix the destination, then run the link audit again.
+@end
 @end
 @end
 

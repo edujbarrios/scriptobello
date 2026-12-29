@@ -33,6 +33,14 @@ class HighlightTests(unittest.TestCase):
                 self.assertEqual(unescape(re.sub(r'</?span(?: class="syntax-\w+")?>', '', html)), code)
                 self.assertNotIn("<script>", html)
 
+    def test_scrollable_code_region_is_focusable_and_localized(self):
+        html = code_block("source", "python", "en", 'demo"<.py')
+        self.assertIn('tabindex="0" role="region" aria-label="Python code: demo&quot;&lt;.py"', html)
+        static = code_block("source", "python", "es", interactive=False)
+        self.assertIn('tabindex="0" role="region" aria-label="Código en Python"', static)
+        self.assertNotIn("copy-code", static)
+        self.assertIn("<code class=", static)
+
     def test_unknown_language_and_incomplete_snippets(self):
         for language in ("", "text", "brainfuck", 'x" onclick="bad'):
             self.assertEqual(highlight_code("<b>&", language), "&lt;b&gt;&amp;")

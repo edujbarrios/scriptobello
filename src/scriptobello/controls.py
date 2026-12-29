@@ -10,6 +10,10 @@ def code_block(source_html: str, language: str, locale: str, filename: str = "",
     tr = lambda message: escape(translate(locale, message), quote=True)
     attr = f' class="language-{escape(language, quote=True)}"' if language else ""
     file_label = f' <span class="code-filename">{escape(filename)}</span>' if filename else ""
+    scroll_label = translate(locale, "{language} code").format(language=translate(locale, language_label(language)))
+    if filename:
+        scroll_label += ": " + filename
+    scroll_label = escape(scroll_label, quote=True)
     button = (
         f'<button type="button" class="copy-code" data-copied="{tr("Copied!")}" '
         f'data-manual="{tr("Code selected. Use your keyboard to copy.")}" hidden>'
@@ -19,7 +23,7 @@ def code_block(source_html: str, language: str, locale: str, filename: str = "",
     return (
         '<div class="code-block"><div class="code-toolbar">'
         f'<div class="code-title"><span class="code-language">{tr(language_label(language))}</span>{file_label}</div>'
-        f'{button}</div><pre><code{attr}>{source_html}</code></pre>{status}</div>'
+        f'{button}</div><pre tabindex="0" role="region" aria-label="{scroll_label}"><code{attr}>{source_html}</code></pre>{status}</div>'
     )
 
 
@@ -116,9 +120,28 @@ TABS_JS = """
                 revealed = true;
             }
         }
+        // Open every enclosing disclosure, including those nested in a tab.
+        // Native fragment scrolling alone does not reliably reveal this combination.
+        for (let details = target.closest("details"); details; details = details.parentElement.closest("details")) {
+            if (!details.open) {
+                details.open = true;
+                revealed = true;
+            }
+        }
         if (revealed) target.scrollIntoView();
     }
     window.addEventListener("hashchange", revealAnchor);
+    // A link to the current hash does not emit hashchange. The reader may
+    // have switched tabs or closed a disclosure since first visiting it.
+    document.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+        const link = event.target.closest("a[href]");
+        if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+        const url = new URL(link.href, location.href);
+        if (url.origin === location.origin && url.pathname === location.pathname &&
+            url.search === location.search && url.hash && url.hash === location.hash) revealAnchor();
+    });
     revealAnchor();
 })();
 """
