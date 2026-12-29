@@ -225,6 +225,32 @@ class OfficialDocumentationTests(unittest.TestCase):
             with self.assertRaises((ValueError, OSError)):
                 RELEASE["hosting_mode"](root)
 
+    def test_unreleased_code_cannot_replace_the_published_deployment(self):
+        from website.deployment import ignore_production, matches_published
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "website").mkdir()
+            shutil.copyfile(ROOT / "pyproject.toml", root / "pyproject.toml")
+            shutil.copytree(ROOT / "src/scriptobello", root / "src/scriptobello",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            version = GENERATOR["project_version"](root)
+            (root / "website/requirements.txt").write_text(f"scriptobello=={version}\n")
+            status = root / "website/release.json"
+            verified = {"pypi_verified": True, "approved_version": version,
+                        "published_source_revision": GENERATOR["source_revision"](root)}
+            status.write_text(json.dumps(verified))
+            self.assertTrue(matches_published(root))
+            self.assertFalse(ignore_production(root, environment="production"))
+            path = root / "src/scriptobello/theme.py"
+            path.write_text(path.read_text(encoding="utf-8") + "\n# unreleased\n", encoding="utf-8")
+            self.assertFalse(matches_published(root))
+            self.assertTrue(ignore_production(root, environment="production"))
+            self.assertFalse(ignore_production(root, environment="preview"))
+            verified["published_source_revision"] = GENERATOR["source_revision"](root)
+            verified["pypi_verified"] = False
+            status.write_text(json.dumps(verified))
+            self.assertTrue(ignore_production(root, environment="production"))
+
     def test_fragments_cannot_inject_macros(self):
         with tempfile.TemporaryDirectory() as directory:
             fragment = Path(directory) / "bad.md"

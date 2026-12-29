@@ -261,3 +261,7 @@ Use `@heading-id Level | ID | Title | Optional description` for a level-two, lev
 Write Markdown references like `[^source]` in body paragraphs, lists, table cells or blockquotes. Define each note once per page with `@footnote source | Note text`, before or after its references. The note text accepts inline Markdown, including links. Notes are numbered in first-reference order and added to an automatic notes section after the page content, with an accessible backlink for every occurrence. Fenced and inline code remain literal. References inside headings, other macro labels or nested inline formatting are not interpreted as footnotes. Missing and unused definitions are reported during rendering, so run the link audit before publishing.
 
 Use `@toc-depth 2|3|4` after the relevant page directive, or before content in a one-page document. Four is the default; two shows only level-two headings. The setting affects the table of contents, not search or fragment links. All four macros also work in script-free and native Python comment mode. See the [live example](#references-and-permanent-links).
+
+### Responsive navigation and tables
+
+In the development preview, sidebar navigation becomes a compact native page menu on narrow screens. It shows the current page and works without scripts. Markdown tables, Python record tables and chart data retain native table semantics inside keyboard-focusable horizontal scroll regions. Use Tab to focus a wide table and arrow keys to navigate its overflow.

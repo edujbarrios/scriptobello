@@ -35,6 +35,8 @@ if scriptobello.__version__ != expected_version:
 
 Documentation for **ScriptoBello @@VERSION@@**.
 
+@@SOURCE_STATUS@@
+
 @include content/release-status.md
 
 @actions

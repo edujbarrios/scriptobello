@@ -57,6 +57,43 @@ class NavigationDataTests(unittest.TestCase):
         self.assertNotIn('rel="next"', pages["api/index.html"])
         self.assertEqual(scriptobello.validate(self.source), [])
 
+    def test_mobile_navigation_is_native_and_has_current_page(self):
+        self.write("""@title <Docs>
+@runtime static
+@navigation sidebar
+@language es
+@page Inicio | /
+@section Home
+@page Guía & ejemplos | /guide/
+@section Guide
+@page Hidden | /legal/ | hidden
+@section Legal
+""")
+        guide = scriptobello.render_pages(self.source)["guide/index.html"]
+        mobile = guide.split('<details class="mobile-nav">', 1)[1].split('</details>', 1)[0]
+        self.assertIn("Explorar páginas", mobile)
+        self.assertIn("Guía &amp; ejemplos", mobile)
+        self.assertIn('aria-current="page"', mobile)
+        self.assertNotIn("Hidden", mobile)
+        self.assertNotIn("<script", guide)
+        self.assertEqual(scriptobello.validate(self.source), [])
+
+    def test_table_regions_preserve_semantics_and_escape_labels(self):
+        self.write("""@language es
+@table rows | A & B
+| Item | Count |
+| --- | ---: |
+| A | 2 |
+@chart bar | rows | Item | Count | A & B
+""")
+        page = scriptobello.render_pages(self.source, namespace={"rows": [{"Item": "A", "Count": 2}]})["index.html"]
+        self.assertIn('class="table-scroll" role="region" aria-label="A &amp; B" tabindex="0"', page)
+        self.assertIn('aria-label="Tabla desplazable" tabindex="0"', page)
+        self.assertIn('aria-label="Datos del gráfico: A &amp; B" tabindex="0"', page)
+        self.assertIn('<caption>A &amp; B</caption>', page)
+        self.assertIn('<th scope="col">Item</th>', page)
+        self.assertEqual(page.count('class="table-scroll"'), 3)
+
     def test_opt_in_and_top_navigation_compatibility(self):
         self.write("@page Home | /\n@section Main\n@page Guide | /guide/\n@nav-group Guides\n@section Guide\n")
         page = scriptobello.render_pages(self.source)["index.html"]

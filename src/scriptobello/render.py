@@ -9,7 +9,7 @@ from html import escape
 
 from .source import Document, Page
 from .autodoc import autodoc, autodoc_package
-from .markup import inline, markdown
+from .markup import inline, markdown, scrollable_table
 from .media import image, logo_source
 from .includes import markdown_include
 from .data import data_files
@@ -325,6 +325,45 @@ nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;
 .footnote-back{display:inline-flex;align-items:center;justify-content:center;min-width:1.65rem;min-height:1.65rem;font-weight:650;font-size:.95rem;text-decoration:none}
 @media print{.footnote-backlinks{display:none}.footnotes{break-inside:avoid}}
 
+/* Native compact page navigation, including script-free mobile documents. */
+.mobile-nav{display:none}
+.table-scroll{min-width:0;max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:.7rem;margin:1.15rem 0;scrollbar-width:thin;scrollbar-color:var(--muted) var(--surface)}
+.table-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.table-scroll table{display:table;width:100%;min-width:100%;margin:0;border-collapse:collapse;overflow:visible}
+.table-scroll th,.table-scroll td{padding:.75rem .95rem;overflow-wrap:normal;vertical-align:top}
+.table-scroll th{color:var(--ink);font-size:.88rem;font-weight:700}
+.table-scroll td{font-variant-numeric:tabular-nums}
+.table-scroll tr:last-child td{border-bottom:0}
+.table-scroll tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface) 72%,var(--bg))}
+.table-scroll tbody tr:hover{background:var(--hero)}
+.table-scroll caption{padding:.8rem .95rem;background:var(--surface);border-bottom:1px solid var(--line)}
+.chart-data .table-scroll{margin:.75rem 1rem}
+.chart-data .table-scroll table{margin:0;width:100%}
+.search-panel{max-width:calc(100vw - 2rem);overscroll-behavior:contain}
+.search-panel a{overflow-wrap:anywhere}
+.search-panel a strong{display:block;line-height:1.35}
+.search-panel small{line-height:1.45;margin-top:.25rem}
+@media(max-width:1000px){
+  .layout.has-sidebar>.side-nav{display:none}
+  .mobile-nav{display:block;min-width:0;grid-row:1;border:1px solid var(--line);border-radius:.9rem;background:var(--surface)}
+  .mobile-nav summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.8rem 1rem;cursor:pointer;list-style:none;min-height:44px}
+  .mobile-nav summary::-webkit-details-marker{display:none}
+  .mobile-nav summary::after{content:"＋";color:var(--accent);font-size:1.25rem;flex:none}
+  .mobile-nav[open] summary::after{content:"−"}
+  .mobile-nav summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:.85rem}
+  .mobile-nav-caption{display:flex;flex-direction:column;min-width:0;gap:.1rem}
+  .mobile-nav-caption small{font-size:.76rem;color:var(--muted);font-weight:650}
+  .mobile-nav-caption strong{overflow-wrap:anywhere;line-height:1.3}
+  .mobile-nav nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;max-height:55vh;overflow:auto;padding:.6rem;border-top:1px solid var(--line);font-size:.92rem}
+  .mobile-nav .side-nav-group{display:contents}
+  .mobile-nav .side-nav-heading{display:block;grid-column:1/-1;padding:.55rem .65rem .15rem;margin-top:.2rem;border-top:1px solid var(--line)}
+  .mobile-nav nav a{display:flex;align-items:center;min-height:44px;padding:.55rem .65rem;color:var(--muted);border-radius:.5rem;overflow-wrap:anywhere;min-width:0}
+  .mobile-nav nav a:hover,.mobile-nav nav a[aria-current=page]{background:var(--hero);color:var(--accent);text-decoration:none}
+  .mobile-nav nav a[aria-current=page]{box-shadow:inset 3px 0 var(--accent)}
+}
+@media(max-width:360px){.mobile-nav nav{grid-template-columns:minmax(0,1fr)}.table-scroll th,.table-scroll td{padding:.65rem .75rem}}
+@media print{.mobile-nav{display:none!important}.table-scroll{overflow:visible;border:0}.table-scroll table{table-layout:fixed}.table-scroll th,.table-scroll td{overflow-wrap:anywhere}}
+
 /* Shared editorial polish: strong reading hierarchy, cleaner data surfaces,
    and visible keyboard targets in both palettes. */
 .hero:not([data-style=minimal]){background:radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 58%),linear-gradient(145deg,var(--hero),var(--surface) 80%)}
@@ -448,7 +487,8 @@ def table(value, nav: Navigation | None = None, *, caption="", selected=None) ->
     rows = "".join("<tr>" + "".join(f"<td>{escape(str(row.get(key, '')))}</td>"
                                   for key in columns) + "</tr>" for row in value)
     label = f"<caption>{escape(caption)}</caption>" if caption else ""
-    return f"<table>{label}<thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>"
+    return scrollable_table(f"<table>{label}<thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>",
+                            nav, label=caption)
 
 
 @dataclass
@@ -834,6 +874,10 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     top_links = "" if sidebar else f'<div class="nav-links">{"".join(links)}</div>'
     side_links = (f'<nav class="side-nav" aria-label="{tr("Main navigation")}">'
                   f'{"".join(grouped_links)}</nav>') if sidebar else ""
+    if sidebar:
+        side_links += (f'<details class="mobile-nav"><summary><span class="mobile-nav-caption">'
+                       f'<small>{tr("Browse pages")}</small><strong>{escape(page.title)}</strong></span></summary>'
+                       f'<nav aria-label="{tr("Main navigation")}">{"".join(grouped_links)}</nav></details>')
     pagination = ""
     if doc.pagination and page.navigation:
         index = visible.index(page)

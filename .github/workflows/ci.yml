@@ -77,10 +77,17 @@ jobs:
           python -m website.runtime --check
           python -c "from api.index import app; assert callable(app)"
           python -c "from pathlib import Path; assert not Path('website/public').exists(); assert not list(Path('public').glob('**/*.html'))"
-      - name: Validate hosting with the exact PyPI distribution
+      - name: Validate the published deployment or unreleased branch preview
         run: |
-          python -m website.runtime --check --install-published
-          python -c "from api.index import app; from wsgiref.util import setup_testing_defaults; env={}; setup_testing_defaults(env); headers={}; result=app(env, lambda status, values: headers.update(values)); assert headers['X-ScriptoBello-Package'] == 'pypi'; assert result"
+          python - <<'PY'
+          import os, subprocess, sys
+          from website.deployment import matches_published
+          if matches_published():
+              subprocess.run([sys.executable, "-m", "website.runtime", "--check", "--install-published"], check=True)
+          else:
+              print("Unreleased source: production stays on the verified package; check the branch preview.")
+              subprocess.run([sys.executable, "-m", "website.runtime", "--check", "--deployment"], env={**os.environ, "VERCEL_ENV": "preview"}, check=True)
+          PY
 
 
   quickstart-preview:

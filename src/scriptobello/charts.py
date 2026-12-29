@@ -5,6 +5,8 @@ from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 from html import escape
 import math
 
+from .markup import scrollable_table
+
 
 _KINDS = {"bar": "Bar chart", "line": "Line chart", "scatter": "Scatter chart", "donut": "Donut chart",
           "area": "Area chart", "horizontal": "Horizontal bar chart"}
@@ -222,8 +224,8 @@ def _figure(kind, title, label, columns, rows, shapes, view_box, legend, nav, *,
     title_id = nav.unique_id("chart-" + title)
     headings = "".join(f'<th scope="col">{escape(column)}</th>' for column in columns)
     table_rows = "".join("<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>" for row in rows)
-    table = (f'<details class="chart-data"><summary>{escape(nav.tr("Chart data"))}</summary>'
-             f'<table><thead><tr>{headings}</tr></thead><tbody>{table_rows}</tbody></table></details>')
+    data = scrollable_table(f'<table><thead><tr>{headings}</tr></thead><tbody>{table_rows}</tbody></table>', nav, label=nav.tr("Chart data") + ": " + title)
+    table = f'<details class="chart-data"><summary>{escape(nav.tr("Chart data"))}</summary>{data}</details>'
     description = escape(nav.tr(label) + ": " + " / ".join(columns))
     compact_attr = ' data-compact="true"' if compact else ''
     return (f'<figure class="chart" data-kind="{kind}"{compact_attr}><figcaption class="chart-title" id="{title_id}">{escape(title)}</figcaption>'

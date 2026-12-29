@@ -23,7 +23,8 @@ def search_html(language: str) -> str:
     tr = lambda message: escape(translate(language, message), quote=True)
     return f"""
 <div class="site-search" id="site-search" data-no-results="{tr("No results")}"
-     data-result="{tr("result")}" data-results="{tr("results")}" hidden>
+     data-result="{tr("result")}" data-results="{tr("results")}"
+     data-limited="{tr("Showing {shown} of {total} results")}" hidden>
 <label for="site-search-input" class="sr-only">{tr("Search this site")}</label>
 <input id="site-search-input" type="search" autocomplete="off" placeholder="{tr("Search...")}" aria-controls="site-search-results" aria-expanded="false" aria-keyshortcuts="Control+k Meta+k">
 <div class="search-panel" id="site-search-results" hidden>
@@ -65,8 +66,11 @@ SEARCH_JS = """
             matches.push({entry, score});
         }
         matches.sort((a, b) => b.score - a.score);
-        status.textContent = matches.length ? matches.length + " " + (matches.length === 1 ? labels.result || "result" : labels.results || "results") : labels.noResults || "No results";
-        for (const {entry} of matches.slice(0, 10)) {
+        const shown = matches.slice(0, 10);
+        status.textContent = matches.length > shown.length
+            ? (labels.limited || "Showing {shown} of {total} results").replace("{shown}", shown.length).replace("{total}", matches.length)
+            : matches.length ? matches.length + " " + (matches.length === 1 ? labels.result || "result" : labels.results || "results") : labels.noResults || "No results";
+        for (const {entry} of shown) {
             const item = document.createElement("li");
             const link = document.createElement("a");
             const title = document.createElement("strong");
@@ -82,9 +86,11 @@ SEARCH_JS = """
         input.setAttribute("aria-expanded", "true");
     }
     input.addEventListener("input", update);
-    input.addEventListener("focus", update);
+    input.addEventListener("focus", () => { if (panel.hidden) update(); });
+    input.addEventListener("click", () => { if (panel.hidden) update(); });
     box.addEventListener("keydown", event => {
-        if (event.key === "Escape") { input.focus(); close(); return; }
+        if (event.key === "Escape" && !panel.hidden) { event.preventDefault(); input.focus(); close(); return; }
+        if (panel.hidden && event.key === "ArrowDown" && document.activeElement === input) update();
         if (panel.hidden) return;
         const links = Array.from(list.querySelectorAll("a"));
         if (!links.length) return;
@@ -104,6 +110,7 @@ SEARCH_JS = """
             event.preventDefault();
             input.focus();
             input.select();
+            if (panel.hidden) update();
         }
     });
     box.addEventListener("focusout", event => {
