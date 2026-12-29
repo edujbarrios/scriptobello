@@ -1,293 +1,93 @@
+<p align="center">
+  <img src="src/scriptobello/assets/logo.png" width="88" alt="ScriptoBello logo">
+</p>
+
 # ScriptoBello
 
-**Write Python. Publish the web.**
+**One Python file. One command. A website.**
 
-Build websites, documentation and reproducible reports from a single `.py` document. Combine readable publishing macros, Markdown and real Python code, then generate a responsive, portable website with one command.
+Create websites, documentation and data reports by combining Python, Markdown and simple publishing macros in a single `.py` file. No HTML templates, frontend framework or mandatory third-party runtime dependencies.
 
-**Python 3.11+ · Zero required runtime dependencies · Dark-first themes · Static HTML**
+[Documentation](https://scriptobello.vercel.app) · [Live example](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Changelog](CHANGELOG.md)
 
-[Quickstart](#quickstart) · [Examples](#examples) · [Why ScriptoBello?](#why-scriptobello) · [User guide](docs/guide.md) · [Changelog](CHANGELOG.md)
-
-> **Release status:** 0.1.0 is the stable initial version. This repository is currently private; the package has not been published to PyPI. Use the editable installation below.
-
-## Why ScriptoBello?
-
-Publishing a Python project shouldn't mean maintaining a second technology stack just to present your work. ScriptoBello brings your narrative, code, documentation and visual design into the same authoring workflow.
-
-- **One document, not a maze of files.** Use direct macros like `@hero`, `@card` and `@page` alongside ordinary text. No HTML templates, CSS configuration or JavaScript framework required.
-- **Python stays at the center.** Execute Python blocks, import your packages, turn Python objects into tables, and embed Matplotlib figures. Your existing Python workflow becomes your publishing workflow.
-- **Documentation that comes from your code.** Generate API references from real signatures, type annotations, structured Google/NumPy docstring fields, methods and properties, instead of duplicating them in hand-written pages.
-- **A beautiful starting point with one color.** Choose a HEX color to generate both light and dark palettes. Dark is the first-visit default; every page includes a persistent theme switch.
-- **Ready to read on any screen.** Responsive layouts, page navigation, section anchors, a table of contents, keyboard-friendly local search, copyable code and English/Spanish interface controls are built in.
-- **Publish without a backend.** Export self-contained HTML pages with no mandatory runtime dependencies or external theme assets. Serve them from a static host, a subdirectory or a local folder.
-
-ScriptoBello is inspired by literate publishing and Python documentation tools such as Quarto and Great Docs, while taking its own approach: **the primary source is a `.py` document, and presentation is part of the Python publishing workflow.**
+> Development preview: not yet on PyPI. Requires Python 3.11+.
 
 ## Quickstart
 
-Install from a local checkout of this repository:
+Install from a local checkout:
 
 ```bash
 pip install -e .
 ```
 
-Save the following as `web.py`. This is direct ScriptoBello syntax: no strings or comment prefixes are needed for the prose and macros.
+Save the following as `web.py`:
 
 ```python
 import scriptobello
 
-@title Studio Bello
-@color #8B5CF6
-@hero Make your ideas visible
+@title Studio report
+@color #40E0D0
+@hero A quarter in numbers | A tiny website powered by Python.
 
-A small studio for curious people building things with Python.
-
-@button Explore our work | https://example.com/
-
-@columns 3
-@card Create
-Turn an idea into a website with simple, readable markup.
+@python
+sales = [
+    {"Month": "Jan", "Sales": 18},
+    {"Month": "Feb", "Sales": 26},
+    {"Month": "Mar", "Sales": 34},
+]
+total = sum(row["Sales"] for row in sales)
+best = max(row["Sales"] for row in sales)
 @end
 
-@card Document
-Share guides, examples and reference material.
+@section Overview
+A simple report using **Markdown** and real Python data.
+
+@columns 2
+@metric total | Total sales
+@metric best | Best month | March
 @end
 
-@card Publish
-Export self-contained HTML and host it anywhere.
-@end
-@end
+@section Monthly activity
+@chart bar | sales | Month | Sales | Quarterly sales
 
 @footer Built with ScriptoBello
 ```
 
-Run your website:
+Run it:
 
 ```bash
-scriptobello web.py
+python -m scriptobello web.py
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Edit your document and the preview refreshes automatically.
+Open the local address printed in the terminal. ScriptoBello runs your Python, renders the page, and automatically refreshes when you save the file. No generated HTML files are needed.
 
-**The generated website — dark mode, with the single brand color above:**
+![Real browser preview of the example: a themed website with two sections, computed metrics and a bar chart](docs/images/quickstart-dark.png)
 
-![Studio Bello website rendered in dark mode, with a purple hero, call-to-action and three responsive cards](docs/images/website-dark.png)
+[Light theme](docs/images/quickstart-light.png) · [Mobile preview](docs/images/quickstart-mobile.png) · [Runnable example](examples/readme_quickstart.py)
 
-<details>
-<summary>See the same website in light mode and on a mobile screen</summary>
+## What can you build?
 
-**Light mode:** the complete palette comes from the same HEX color. No additional theme configuration.
+- **Websites:** responsive layouts, cards, buttons, images, sections and automatic navigation.
+- **Documentation:** Markdown, syntax-highlighted code, built-in search and API references from Python docstrings.
+- **Data reports:** execute Python, display metrics and tables, create native charts (including stacked and percentage charts) and export data.
+- **Themes:** choose one HEX color; get automatic palettes, dark mode by default and a light-mode toggle.
 
-![The same Studio Bello site rendered in light mode](docs/images/website-light.png)
+See the [component gallery](https://scriptobello.vercel.app/authoring/) and [chart gallery](https://scriptobello.vercel.app/data/#chart-gallery).
 
-**Mobile:** the same source, with cards stacked automatically.
+## Publish
 
-<img src="docs/images/website-mobile.png" alt="Studio Bello in a narrow mobile viewport with cards stacked vertically" width="300">
-
-</details>
-
-[Example source](examples/readme_website.py) · Run the bundled demo with `scriptobello examples/readme_website.py`.
-
-> **About the .py extension:** direct-macro documents are interpreted by ScriptoBello, not by the standard Python parser. Run them with `scriptobello web.py` or `python -m scriptobello web.py`. If you want an entirely valid Python file executable with `python web.py`, use the [native Python mode](docs/guide.md#alternative-native-python-comments).
-
-## Examples
-
-### Documentation that writes itself
-
-Build a multipage project website with an automatic API reference. This example imports the bundled [demo module](examples/demo_api.py); replace it with your own package when documenting a real project.
-
-```python
-import scriptobello
-import demo_api
-
-@title Demo API
-@color #0D9488
-
-@page Home | /
-@hero A small Python library
-Bring your project's source code and documentation together.
-@button Browse the API | /reference/
-
-@page API reference | /reference/
-@hero API reference
-
-Reference generated directly from a Python module.
-
-@autodoc demo_api
-```
-
-**The generated API reference — signatures, docstrings, parameter tables, page navigation and a table of contents:**
-
-![Generated Demo API reference with a teal hero, API signature, parameter table, search bar and generated contents](docs/images/api-reference.png)
-
-[Example source](examples/readme_docs.py) · [API documentation guide](docs/guide.md#documentation-and-publishing)
-
-Run the bundled demo with `scriptobello examples/readme_docs.py`.
-
-### Reproducible reports
-
-Use actual Python data as the source for both a table and a chart. The figure is rendered and embedded in the exported HTML, so the reader does not need Matplotlib. Install it as an optional authoring dependency (`pip install -e ".[plots]"`, from this checkout).
-
-```python
-import matplotlib.pyplot as plt
-
-@title Monthly report
-@color #D97706
-@hero A quarter of growth
-
-A reproducible report generated from Python data.
-
-@python
-months = ["January", "February", "March"]
-sales = [120, 185, 240]
-records = [{"Month": m, "Sales": s} for m, s in zip(months, sales)]
-
-fig, ax = plt.subplots(figsize=(4.5, 2.5), layout="constrained")
-bars = ax.bar(months, sales, color="#D97706")
-ax.bar_label(bars, padding=3)
-ax.set_ylim(0, 280)
-ax.set_ylabel("Sales")
-ax.spines[["top", "right"]].set_visible(False)
-@end
-
-@columns 2
-@card Monthly totals
-@table records
-@end
-
-@card Sales trend
-@plot fig | Sales increased across the quarter.
-@end
-@end
-
-@callout note | The table and chart share the same Python data.
-```
-
-**The generated report — real Python data, a Matplotlib chart and side-by-side content cards:**
-
-![Generated report with amber accents, monthly totals table, bar chart and a callout](docs/images/data-report.png)
-
-[Example source](examples/readme_report.py) · [Scientific graphics guide](docs/guide.md#scientific-graphics)
-
-Run the bundled demo with `scriptobello examples/readme_report.py`.
-
-### A small dashboard, in Spanish
-
-Create dynamic metric cards from calculated Python variables, reveal explanations in a native disclosure, and let readers copy the code. The built-in interface follows `@language es`; the same page still has both automatic color themes.
-
-````python
-import scriptobello
-
-@title Studio Analytics
-@language es
-@color #3B82F6
-@hero Indicadores del proyecto
-
-Un pequeño panel generado a partir de datos de Python.
-
-@python
-completed = 18
-total = 24
-progress = f"{completed / total:.0%}"
-@end
-
-@columns 3
-@metric completed | Completadas
-@metric total | Tareas totales
-@metric progress | Progreso | Del proyecto
-@end
-
-@section Metodología
-@details ¿Cómo se calcula el progreso?
-
-```python
-progress = f"{completed / total:.0%}"
-```
-
-El porcentaje se actualiza al cambiar los datos.
-@end
-
-@callout tip | Puedes copiar el código directamente.
-````
-
-**The generated panel — localized navigation, calculated metrics and a collapsible explanation with copyable code:**
-
-![Generated Studio Analytics dashboard with blue metrics, Spanish controls and an expanded explanation with a copy-code button](docs/images/advanced.png)
-
-[Example source](examples/readme_advanced.py) · Run with `scriptobello examples/readme_advanced.py`.
-
-All screenshots on this page are actual Chromium captures of the included examples, not mockups. They can be regenerated with [the screenshot script](scripts/capture_readme.py) using the optional developer tools: `pip install -e ".[dev]"`, `python -m playwright install chromium`, then `python scripts/capture_readme.py`.
-
-## From source to website
-
-| What you write | What ScriptoBello generates |
-| --- | --- |
-| `@title`, `@hero`, Markdown | A readable, styled page |
-| `@page` | Multipage navigation, portable links and local search |
-| `@color #8B5CF6` | Automatic light and dark palettes |
-| `@columns`, `@card`, `@gallery`, `@image` | Responsive layouts and media |
-| `@button`, `@callout` | Calls to action and highlighted notes |
-| `@details` | Expandable sections and FAQs |
-| `@metric` | Dynamic metric cards from Python variables |
-| `@language es` | Spanish navigation, controls and API labels |
-| `@python` … `@end` | Real Python execution in a shared namespace |
-| `@table` | A data table from records or compatible dataframes |
-| `@plot` | An embedded Matplotlib figure |
-| `@autodoc`, `@autodoc-package` | API documentation from imported objects and packages |
-
-The [complete user guide](docs/guide.md) explains every directive, supported Markdown, native Python mode and configuration.
-
-## Build and publish
+Serve directly from Python:
 
 ```bash
-# Preview locally with automatic reload
-scriptobello web.py
-
-# Validate without writing the generated pages
-scriptobello web.py --check
-
-# Check generated links and anchors without writing files
-scriptobello web.py --check-links
-
-# Export the production-ready static files
-scriptobello web.py --build --output public
+python -m scriptobello web.py --serve
 ```
 
-The `public/` directory is the website. Deploy those files to your preferred static web host. The generated site does not need a running Python process; the local development preview is not a production server.
+Use `scriptobello.create_app("web.py", execute=True)` with a production WSGI host, or optionally export static HTML with `--build`. The [official website](https://scriptobello.vercel.app) runs on ScriptoBello itself, deployed on Vercel.
 
-The builder protects unrelated and manually edited files and cleans only obsolete, unchanged generated pages. See the [safe rebuilding guide](docs/guide.md#validate-and-rebuild-safely) for details.
+Direct macros are ScriptoBello syntax inside a `.py` document; run them with the ScriptoBello command. [Native Python mode](docs/guide.md#alternative-native-python-comments) is also supported. Only run trusted documents.
 
-## Who is it for?
-
-| You are building… | ScriptoBello helps you… |
-| --- | --- |
-| A Python package | Publish guides and keep the API reference tied to the source |
-| A research project | Combine executable analyses, results and prose |
-| A portfolio or project page | Use clean layouts and a consistent brand palette |
-| A tutorial or learning resource | Explain Python with highlighted snippets, callouts and navigation |
-
-## Stability and development
-
-The initial stable version is validated on Python 3.11–3.13 across Linux, macOS and Windows. The quality checks cover Python unit tests, JavaScript runtime behavior, real-browser interactions and clean wheel installation. The package has no mandatory runtime dependencies.
-
-ScriptoBello is intentionally focused on static publishing. Python documents must be trusted because they execute code; its Markdown support is a documented subset, inherited API members are not yet generated, and plots are static images. Built-in interface labels support English and Spanish (other languages fall back to English). Common Google/NumPy fields are structured; unfamiliar docstring formats remain escaped text. Interactive plots and expanded Markdown support are future work.
-
-- [Full user guide](docs/guide.md)
-- [Examples directory](examples/)
-- [Changelog](CHANGELOG.md)
-- [Release checklist](RELEASING.md)
-
-Developed by [Eduardo Barrios](https://github.com/edujbarrios). Public release and licensing are pending; no automatic PyPI publication is configured.
+[Deployment guide](https://scriptobello.vercel.app/publishing/) · [Python API](https://scriptobello.vercel.app/api/) · [All examples](examples/) · [Release checklist](RELEASING.md)
 
 ---
 
-## Copyright and terms of use
-
-Copyright © 2026 Eduardo Barrios. All rights reserved pending publication of the final license.
-
-- Access to this private repository does not itself grant permission to redistribute, sublicense or commercially distribute the software or its documentation. Any separately granted permissions remain unaffected.
-- The software is provided as is, without warranties, to the extent permitted by applicable law. Users are responsible for reviewing and trusting any Python documents they execute.
-- Nothing in these terms limits rights that cannot be waived under applicable law.
-- The final software license will be published before public distribution and will govern use of the released package.
-
-For permissions or licensing inquiries, contact [Eduardo Barrios](https://github.com/edujbarrios).
+Copyright © 2026 Eduardo Barrios — ScriptoBello. All rights reserved pending final license. [Copyright](COPYRIGHT.md) · [Terms (draft)](website/content/terms.md) · [Privacy (draft)](website/content/privacy.md)

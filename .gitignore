@@ -8,3 +8,11 @@ dist/
 _site/
 .scriptobello-preview-*/
 .scriptobello-check-*/
+website/public/
+.vercel/
+website/screenshots/
+.vercel-venv/
+
+# Vercel has no static website output; only the placeholder is tracked.
+/public/*
+!/public/.gitkeep

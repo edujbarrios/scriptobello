@@ -1,15 +1,19 @@
 """Optional real-browser integration check; requires Playwright and Chromium."""
 from pathlib import Path
+import os
 import re
 import subprocess
 import sys
 import tempfile
 
 from playwright.sync_api import expect, sync_playwright
+from browser_checks import assert_clipboard, assert_no_horizontal_overflow
 
 
 SOURCE = """@title Browser demo
 @color #8B5CF6
+@copyright 2026 | Example
+@footer-link Terms | /terms/
 @page Home | /
 @hero Hello from ScriptoBello
 @python
@@ -32,6 +36,12 @@ Second body.
 @page Docs | /docs/
 @section Unique documentation heading
 Searchable content.
+```javascript
+const result = "Hello";
+```
+@page Terms | /terms/ | hidden
+@section Terms of use
+Legal content.
 """
 
 
@@ -48,7 +58,7 @@ def main():
                 raise RuntimeError("Preview server did not start")
             url = match[0] + "/"
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch()
+                browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
                 context = browser.new_context(color_scheme="light", viewport={"width": 1280, "height": 800})
                 page = context.new_page()
                 context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url.rstrip("/"))
@@ -61,17 +71,25 @@ def main():
                 expect(page.locator(".details")).not_to_have_attribute("open", "")
                 page.get_by_text("Code sample", exact=True).click()
                 expect(page.locator(".details")).to_have_attribute("open", "")
+                expect(page.locator(".code-language")).to_have_text("Python")
                 page.get_by_role("button", name="Copy code").click()
                 expect(page.get_by_role("button", name="Copied!")).to_be_visible()
-                assert page.evaluate("navigator.clipboard.readText()") == 'print("Hello")'
+                assert_clipboard(page, 'print("Hello")')
                 # Responsive layout and keyboard search should work at narrow viewport.
                 page.set_viewport_size({"width": 390, "height": 844})
-                assert page.locator(".columns").evaluate("el => getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length") == 1
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                first = page.locator(".columns .card").nth(0).bounding_box()
+                second = page.locator(".columns .card").nth(1).bounding_box()
+                assert first and second and abs(first["x"] - second["x"]) < 1
+                assert second["y"] >= first["y"] + first["height"]
+                assert_no_horizontal_overflow(page)
                 page.keyboard.press("Control+k")
                 search = page.get_by_role("searchbox", name="Search this site")
                 expect(search).to_be_focused()
-                search.fill("Unique documentation heading")
+                search.fill("NoMatchAbsolutely123")
+                expect(page.get_by_text("No results", exact=True)).to_be_visible()
+                page.keyboard.press("Escape")
+                expect(search).to_have_attribute("aria-expanded", "false")
+                search.fill("UNIQUE DOCUMENTATION HEADING")
                 page.keyboard.press("ArrowDown")
                 expect(page.locator("#site-search-list a").first).to_be_focused()
                 page.keyboard.press("ArrowUp")
@@ -79,6 +97,20 @@ def main():
                 page.keyboard.press("Enter")
                 expect(page.get_by_role("heading", name="Unique documentation heading")).to_be_visible()
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                expect(page.locator(".code-language")).to_have_text("JavaScript")
+                expect(page.locator(".syntax-keyword")).to_have_text("const")
+                page.get_by_role("button", name="Copy code").click()
+                expect(page.get_by_role("button", name="Copied!")).to_be_visible()
+                assert_clipboard(page, 'const result = "Hello";')
+                footer = page.get_by_role("navigation", name="Footer navigation")
+                expect(page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Terms")).to_have_count(0)
+                expect(page.locator(".footer-copyright")).to_have_text("© 2026 Example")
+                footer.get_by_role("link", name="Terms").click()
+                expect(page.get_by_role("heading", name="Terms of use")).to_be_visible()
+                expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                expect(footer.get_by_role("link", name="Terms")).to_have_attribute("aria-current", "page")
+                page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Docs").click()
+                expect(page.get_by_role("heading", name="Unique documentation heading")).to_be_visible()
                 # A save triggers a browser reload; an error keeps the last page.
                 source.write_text(SOURCE.replace("Unique documentation heading", "Updated documentation heading"), encoding="utf-8")
                 expect(page.get_by_role("heading", name="Updated documentation heading")).to_be_visible(timeout=20000)
@@ -91,6 +123,28 @@ def main():
                 expect(page.locator("html")).to_have_attribute("lang", "es", timeout=20000)
                 expect(page.get_by_role("searchbox", name="Buscar en este sitio")).to_be_visible()
                 expect(page.get_by_role("button", name="Cambiar a modo oscuro")).to_be_visible()
+                expect(page.get_by_role("navigation", name="Navegación del pie de página")).to_be_visible()
+                # No JavaScript means native HTML details/navigation still work;
+                # runtime-only controls are not exposed as broken controls.
+                noscript = browser.new_context(java_script_enabled=False)
+                fallback = noscript.new_page()
+                fallback.goto(url)
+                expect(fallback.locator("html")).to_have_attribute("data-theme", "dark")
+                expect(fallback.locator("#theme-toggle")).not_to_be_visible()
+                expect(fallback.get_by_role("link", name="Docs")).to_be_visible()
+                noscript.close()
+                static = SOURCE.replace("@title Browser demo", "@title Browser demo\n@runtime static\n@theme light")
+                source.write_text(static, encoding="utf-8")
+                expect(page.locator("html")).to_have_attribute("data-runtime", "static", timeout=20000)
+                page.goto(url)
+                expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                expect(page.locator("script")).to_have_count(0)
+                expect(page.get_by_role("searchbox")).to_have_count(0)
+                page.get_by_text("Code sample", exact=True).click()
+                expect(page.locator(".details")).to_have_attribute("open", "")
+                source.write_text(static.replace("Hello from ScriptoBello", "Static refresh"), encoding="utf-8")
+                page.reload()
+                expect(page.get_by_role("heading", name="Static refresh")).to_be_visible()
                 browser.close()
             print("Real browser: responsive layout, metric, details, clipboard, keyboard search, Spanish UI, theme persistence, live reload and error recovery passed.")
         finally:
