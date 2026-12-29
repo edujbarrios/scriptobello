@@ -14,3 +14,5 @@ prune website/.vercel
 prune website/screenshots
 
 recursive-include src/scriptobello/assets *.png
+
+prune website/_published

@@ -16,3 +16,6 @@ website/screenshots/
 # Vercel has no static website output; only the placeholder is tracked.
 /public/*
 !/public/.gitkeep
+
+# Build-time installation of the pinned PyPI wheel.
+/website/_published/

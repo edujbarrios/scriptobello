@@ -2,11 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "python3 -m website.runtime --check",
+  "buildCommand": "python3 -m website.runtime --check --install-published",
   "outputDirectory": "public",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{src/scriptobello/**,website/*.py,website/*.json,website/*.txt,website/site.template,website/content/*.md,pyproject.toml,CHANGELOG.md}"
+      "includeFiles": "{src/scriptobello/**,website/_published/**,website/*.py,website/*.json,website/*.txt,website/site.template,website/content/*.md,pyproject.toml,CHANGELOG.md}"
     }
   },
   "rewrites": [

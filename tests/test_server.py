@@ -214,7 +214,7 @@ count = 7
             self.assertEqual(request(app, path)["status"], 404)
         config = json.loads((ROOT / "vercel.json").read_text())
         self.assertIn("api/index.py", config["functions"])
-        self.assertEqual(config["buildCommand"], "python3 -m website.runtime --check")
+        self.assertEqual(config["buildCommand"], "python3 -m website.runtime --check --install-published")
         self.assertEqual(config["outputDirectory"], "public")
 
 

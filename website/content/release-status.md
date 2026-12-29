@@ -1,1 +1,1 @@
-**Initial public beta — ScriptoBello 0.1.0.** Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome. **DRAFT — public development preview.** Website legal review remains pending.
+**ScriptoBello 0.1.0 — initial public beta.** [Available on PyPI](https://pypi.org/project/scriptobello/0.1.0/). Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome. **DRAFT — public development preview.** Website legal review remains pending.

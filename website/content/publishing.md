@@ -87,9 +87,9 @@ Use the Other framework preset with a catch-all rewrite to the Python function. 
 }
 ```
 
-Declare the exact installed ScriptoBello version in requirements.txt once it is released on PyPI. Vercel imports the WSGI callable; do not launch a persistent development server from a serverless function. Read the [Python runtime documentation](https://vercel.com/docs/functions/runtimes/python/api-directory).
+Declare the exact installed ScriptoBello version from PyPI in requirements.txt. Vercel imports the WSGI callable; do not launch a persistent development server from a serverless function. Read the [Python runtime documentation](https://vercel.com/docs/functions/runtimes/python/api-directory).
 
-The [official development preview](https://scriptobello.vercel.app) uses its bundled repository checkout and the same WSGI API, with an approval gate and freshness check. [Download the standalone source](/scriptobello_web.py). The site has no generated HTML deployment directory; only the explicitly published source and data are downloadable.
+The [official development preview](https://scriptobello.vercel.app) uses the exact pinned PyPI package and the same WSGI API, with an approval gate and freshness check. [Download the standalone source](/scriptobello_web.py). The site has no generated HTML deployment directory; only the explicitly published source and data are downloadable.
 
 ## Static deployment
 

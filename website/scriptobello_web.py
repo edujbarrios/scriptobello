@@ -35,7 +35,7 @@ if scriptobello.__version__ != expected_version:
 
 Documentation for **ScriptoBello 0.1.0**.
 
-**Initial public beta — ScriptoBello 0.1.0.** Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome. **DRAFT — public development preview.** Website legal review remains pending.
+**ScriptoBello 0.1.0 — initial public beta.** [Available on PyPI](https://pypi.org/project/scriptobello/0.1.0/). Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome. **DRAFT — public development preview.** Website legal review remains pending.
 
 @actions
 @button Get started | /start/
@@ -1260,9 +1260,9 @@ Use the Other framework preset with a catch-all rewrite to the Python function. 
 }
 ```
 
-Declare the exact installed ScriptoBello version in requirements.txt once it is released on PyPI. Vercel imports the WSGI callable; do not launch a persistent development server from a serverless function. Read the [Python runtime documentation](https://vercel.com/docs/functions/runtimes/python/api-directory).
+Declare the exact installed ScriptoBello version from PyPI in requirements.txt. Vercel imports the WSGI callable; do not launch a persistent development server from a serverless function. Read the [Python runtime documentation](https://vercel.com/docs/functions/runtimes/python/api-directory).
 
-The [official development preview](https://scriptobello.vercel.app) uses its bundled repository checkout and the same WSGI API, with an approval gate and freshness check. [Download the standalone source](/scriptobello_web.py). The site has no generated HTML deployment directory; only the explicitly published source and data are downloadable.
+The [official development preview](https://scriptobello.vercel.app) uses the exact pinned PyPI package and the same WSGI API, with an approval gate and freshness check. [Download the standalone source](/scriptobello_web.py). The site has no generated HTML deployment directory; only the explicitly published source and data are downloadable.
 
 ## Static deployment
 

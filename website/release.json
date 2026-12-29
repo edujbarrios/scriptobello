@@ -1,7 +1,7 @@
 {
-  "approved_version": null,
+  "approved_version": "0.1.0",
   "public_preview_approved": true,
-  "pypi_verified": false,
+  "pypi_verified": true,
   "legal_reviewed": false,
   "public_site_approved": false
 }

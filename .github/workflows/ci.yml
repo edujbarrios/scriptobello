@@ -77,6 +77,11 @@ jobs:
           python -m website.runtime --check
           python -c "from api.index import app; assert callable(app)"
           python -c "from pathlib import Path; assert not Path('website/public').exists(); assert not list(Path('public').glob('**/*.html'))"
+      - name: Validate hosting with the exact PyPI distribution
+        run: |
+          python -m website.runtime --check --install-published
+          python -c "from api.index import app; from wsgiref.util import setup_testing_defaults; env={}; setup_testing_defaults(env); headers={}; result=app(env, lambda status, values: headers.update(values)); assert headers['X-ScriptoBello-Package'] == 'pypi'; assert result"
+
 
   quickstart-preview:
     runs-on: ubuntu-latest
