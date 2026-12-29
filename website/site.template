@@ -53,8 +53,19 @@ Documentation for **ScriptoBello @@VERSION@@**.
 
 @section Your first page
 
-@grid spacious
-@card 1. Write hello.py
+@grid
+@card 1. Install ScriptoBello
+Requires Python 3.11 or later.
+
+```bash
+pip install scriptobello
+```
+@button Installation guide | /start/ | secondary
+@end
+
+@card 2. Create hello.py
+Save this single Python document.
+
 ```python
 import scriptobello
 
@@ -65,15 +76,15 @@ import scriptobello
 Welcome to my website.
 ```
 @end
-@card 2. Run ScriptoBello
-Install from PyPI:
+
+@card 3. Run your website
+Run the command in the terminal:
 
 ```bash
-pip install scriptobello
-scriptobello hello.py
+python -m scriptobello hello.py
 ```
 
-@button Full installation guide | /start/ | secondary
+Open the local address it prints. Your site reloads as you save changes.
 @end
 @end
 
