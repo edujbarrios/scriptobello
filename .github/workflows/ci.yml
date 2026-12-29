@@ -47,6 +47,7 @@ jobs:
           python -m scriptobello examples/landing.py --check
           python -m scriptobello examples/package_docs.py --check
           python -m scriptobello examples/readme_website.py --check-links
+          python -m scriptobello examples/readme_quickstart.py --check-links
           python -m scriptobello examples/readme_docs.py --check-links
           python -m scriptobello examples/readme_advanced.py --check-links
           python -m scriptobello examples/components.py --check-links
@@ -68,6 +69,24 @@ jobs:
           python -m website.runtime --check
           python -c "from api.index import app; assert callable(app)"
           python -c "from pathlib import Path; assert not Path('website/public').exists(); assert not list(Path('public').glob('**/*.html'))"
+
+  quickstart-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python package and browser tools
+        run: |
+          python -m pip install -e . playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify the one-file Python quickstart and capture previews
+        run: python scripts/capture_quickstart.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quickstart-screenshots
+          path: docs/images/quickstart-*.png
 
   browser-and-package:
     runs-on: ubuntu-latest

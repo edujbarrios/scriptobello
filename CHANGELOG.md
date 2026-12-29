@@ -1,5 +1,12 @@
 # Changelog
 
+## Refined publishing UI and quickstart (unreleased)
+
+- Polish the visual hierarchy with a refreshed hero, heading rhythm, cards, buttons, metrics and chart panels.
+- Make the table of contents a native collapsible disclosure, with compact access above content on narrow layouts.
+- Add keyboard-focusable chart viewports, improved data-table disclosure and responsive navigation.
+- Introduce a short one-file quickstart combining sections, Markdown, Python metrics and a chart, with a matching live documentation example and real browser capture.
+
 ## In-memory development and HTTP polish (unreleased)
 
 - Replace temporary HTML live-preview builds with isolated Python subprocess snapshots transported entirely in memory, including opt-in source and data downloads. Keep the last valid application on rebuild failure.

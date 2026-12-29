@@ -28,7 +28,7 @@ and packaging quality checks rather than relying on earlier results.
 
 ## Before publishing 0.1.0
 
-- Regenerate and review the README screenshots using
+- Regenerate and review the quickstart screenshot using `python scripts/capture_quickstart.py` (Playwright/Chromium). For additional sample screenshots, use
   `python scripts/capture_readme.py` (requires Playwright, Chromium and
   Matplotlib). Run `python scripts/check_official_site.py` to refresh the official documentation screenshot too. The private GitHub README uses relative image paths; once the
   repository is public, verify the PyPI description with public absolute

@@ -25,6 +25,8 @@ class ChartTests(unittest.TestCase):
         self.assertEqual(html.count('<figure class="chart"'), 4)
         self.assertEqual(html.count('<svg xmlns='), 4)
         self.assertEqual(html.count('class="chart-data"'), 4)
+        self.assertEqual(html.count('role="region" aria-labelledby="chart-'), 4)
+        self.assertEqual(html.count('tabindex="0"'), 4)
         self.assertEqual(html.count('<td>2</td><td>5</td>'), 4)
         self.assertIn('class="chart-bar"', html)
         self.assertIn('class="chart-line"', html)

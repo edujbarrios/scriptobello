@@ -127,7 +127,8 @@ class Navigation:
         items = "".join(f'<li class="toc-level-{entry.level - base}"><a href="#{escape(entry.anchor)}">'
                         f'{escape(entry.label)}</a></li>' for entry in entries)
         label = escape(self.tr("On this page"), quote=True)
-        return f'<aside class="toc" aria-label="{label}"><h2>{label}</h2><ul>{items}</ul></aside>'
+        return (f'<aside class="toc" aria-label="{label}"><details class="toc-disclosure" open>'
+                f'<summary>{label}</summary><ul>{items}</ul></details></aside>')
 
 
 class _Sections(HTMLParser):

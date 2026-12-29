@@ -226,7 +226,7 @@ def _figure(kind, title, label, columns, rows, shapes, view_box, legend, nav):
              f'<table><thead><tr>{headings}</tr></thead><tbody>{table_rows}</tbody></table></details>')
     description = escape(nav.tr(label) + ": " + " / ".join(columns))
     return (f'<figure class="chart" data-kind="{kind}"><figcaption class="chart-title" id="{title_id}">{escape(title)}</figcaption>'
-            f'<div class="chart-viewport"><svg xmlns="http://www.w3.org/2000/svg" viewBox="{view_box}" role="img" aria-labelledby="{title_id}">'
+            f'<div class="chart-viewport" role="region" aria-labelledby="{title_id}" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="{view_box}" role="img" aria-labelledby="{title_id}">'
             f'<desc>{description}</desc>{shapes}</svg></div>{legend}{table}</figure>')
 
 
