@@ -24,6 +24,18 @@ class ReadmeTests(unittest.TestCase):
             self.assertIn(macro, source)
         self.assertIn(source, (ROOT / "website/scriptobello_web.py").read_text(encoding="utf-8"))
 
+    def test_install_create_run_order_matches_website(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertLess(readme.index("pip install scriptobello"), readme.index("**2. Create"))
+        self.assertLess(readme.index("**2. Create"), readme.index("**3. Run"))
+        homepage = (ROOT / "website/site.template").read_text(encoding="utf-8")
+        guide = (ROOT / "website/content/start.md").read_text(encoding="utf-8")
+        for text, create, run in ((homepage, "2. Create hello.py", "3. Run your website"),
+                                  (guide, "2. Create your first document", "3. Run your website")):
+            self.assertLess(text.index("pip install scriptobello"), text.index(create))
+            self.assertLess(text.index(create), text.index(run))
+            self.assertIn("python -m scriptobello hello.py", text)
+
     def test_all_readme_screenshots_are_present(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         images = re.findall(r"docs/images/[\w-]+\.png", readme)

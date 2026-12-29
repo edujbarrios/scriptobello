@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clarify the first-run experience: install, create one Python document, then run it. Simplify the README and synchronize the official quickstart.
+
 - Improve narrow-screen documentation navigation with a native, keyboard-accessible page menu and current page label.
 - Preserve semantic tables inside focusable scroll regions, with clearer headings and data rows.
 - Fix search reopening after Escape and accurately describe the truncated result list.
