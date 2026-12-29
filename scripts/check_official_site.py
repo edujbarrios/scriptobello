@@ -379,6 +379,13 @@ def main():
             assert_no_horizontal_overflow(mobile)
             mobile.goto(base + "data/#chart-gallery")
             expect(mobile.get_by_role("img", name="Monthly sales")).to_be_visible()
+            mobile.goto(base + "data/#one-file-quickstart")
+            for title in ("Share of quarterly sales", "Sales vs target"):
+                plot = mobile.get_by_role("img", name=title)
+                expect(plot).to_be_visible()
+                viewport = plot.locator("..")
+                pbox, vbox = plot.bounding_box(), viewport.bounding_box()
+                assert pbox and vbox and pbox["width"] <= vbox["width"] + 1
             assert_no_horizontal_overflow(mobile)
             response = mobile.goto(base + "missing-page/")
             assert response and response.status == 404

@@ -42,6 +42,14 @@ class ChartTests(unittest.TestCase):
                            ("bar", [{"X": "Jan", "Y": 1.5}]), ("bar", tiny * 3)):
             self.assertNotIn('data-compact="true"', self.render(f"@chart {kind} | rows | X | Y | Report", rows))
 
+    def test_donut_viewbox_has_no_unneeded_horizontal_padding(self):
+        rows = [{"X": "Jan", "Y": 18}, {"X": "Feb", "Y": 26}, {"X": "Mar", "Y": 34}]
+        html = self.render("@chart donut | rows | X | Y | Share", rows)
+        self.assertIn('viewBox="216 0 288 294"', html)
+        self.assertIn('23.1%', html)
+        self.assertIn('43.6%', html)
+        self.assertIn('>78</text>', html)
+
     def test_numeric_domains_and_escaping(self):
         for kind, rows in (
             ("bar", [{"X": "<tag>", "Y": -5}, {"X": "Positive", "Y": 12}]),

@@ -49,6 +49,19 @@ class ChartSeriesTests(unittest.TestCase):
         self.assertEqual(html.count('<td>Jan</td><td>5</td><td>-2</td>'), 2)
         self.assertNotIn("<b>", html)
 
+    def test_compact_line_charts_and_matching_legend_patterns(self):
+        rows = [{"X": "Jan", "A": 5, "B": 6}, {"X": "Feb", "A": 9, "B": 4}]
+        html = self.render("@chart-series line | rows | X | A, B | Trend", rows)
+        self.assertIn('data-compact="true"', html)
+        self.assertEqual(html.count('class="chart-line-swatch"'), 2)
+        self.assertIn('stroke-dasharray="8 4"', html)
+        self.assertIn('aria-hidden="true" focusable="false"', html)
+        dense = self.render("@chart-series line | rows | X | A, B | Trend", rows * 3)
+        self.assertNotIn('data-compact="true"', dense)
+        self.assertNotIn('data-compact="true"', self.render("@chart-series line | rows | X | A, B | Trend",
+                         [{"X": "A long label", "A": 5, "B": 6}]))
+        self.assertNotIn('class="chart-line-swatch"', self.render("@chart-series bar | rows | X | A, B | Bars", rows))
+
     def test_signed_stacked_intervals_and_domain(self):
         rows = [("Jan", (5., -2., 4., -3.), ("5", "-2", "4", "-3"))]
         segments, domain = _stack_segments(rows, False)

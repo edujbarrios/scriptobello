@@ -217,7 +217,7 @@ def _donut(rows):
         legend.append(f'<li><span class="chart-swatch" style="background:var(--{color})" aria-hidden="true"></span>{escape(row[0])} · {percent:.1f}%</li>')
         offset += percent
     items.append(f'<text x="360" y="152" text-anchor="middle" class="chart-total">{_fmt(total)}</text>')
-    return "".join(items), "0 0 720 294", '<ul class="chart-legend">' + "".join(legend) + "</ul>"
+    return "".join(items), "216 0 288 294", '<ul class="chart-legend">' + "".join(legend) + "</ul>"
 
 
 def _figure(kind, title, label, columns, rows, shapes, view_box, legend, nav, *, compact=False):
@@ -325,7 +325,15 @@ def series_chart(kind, value, x, series, title, nav):
     dashes = ("", "8 4", "3 4", "12 4 3 4", "2 3")
     for j, (name, color) in enumerate(zip(series, _COLORS)):
         paint = f"var(--{color})"
-        legend.append(f'<li><span class="chart-swatch" style="background:{paint}" aria-hidden="true"></span>{escape(name)}</li>')
+        if kind == "line":
+            # Use matching line patterns in the legend; the series are not
+            # identified by color alone (including in monochrome printing).
+            dash = f' stroke-dasharray="{dashes[j]}"' if dashes[j] else ""
+            swatch = (f'<svg class="chart-line-swatch" viewBox="0 0 28 12" aria-hidden="true" focusable="false">'
+                      f'<line x1="1" y1="6" x2="27" y2="6" stroke="{paint}" stroke-width="2.5"{dash}/></svg>')
+        else:
+            swatch = f'<span class="chart-swatch" style="background:{paint}" aria-hidden="true"></span>'
+        legend.append(f'<li>{swatch}<span>{escape(name)}</span></li>')
         if stacked:
             stack_width = min(70, width / n * .7)
             for row, xx, segments in zip(rows, centers, intervals):
@@ -352,6 +360,10 @@ def series_chart(kind, value, x, series, title, nav):
                 items.append(f'<circle class="chart-series-point" fill="{paint}" cx="{xx:.2f}" cy="{yy:.2f}" r="4.5">{title_text}</circle>')
     labels = {"bar": "Grouped bar chart", "line": "Multi-series line chart",
               "stacked": "Stacked bar chart", "stacked-percent": "100% stacked bar chart"}
+    compact = (kind == "line" and len(rows) <= 5 and len(series) <= 3 and len(x) <= 12
+               and all(len(row[0]) <= 6 and all(number.is_integer() and abs(number) <= 500
+                                               for number in row[1]) for row in rows))
     return _figure("series-" + kind, title, labels[kind],
                    (x, *series), [(row[0], *row[2]) for row in rows], "".join(items),
-                   "0 0 720 348", '<ul class="chart-legend">' + "".join(legend) + "</ul>", nav)
+                   "0 0 720 348", '<ul class="chart-legend">' + "".join(legend) + "</ul>", nav,
+                   compact=compact)
