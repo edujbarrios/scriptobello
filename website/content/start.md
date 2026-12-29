@@ -6,7 +6,7 @@ ScriptoBello requires Python 3.11 or later. Install it from PyPI:
 pip install scriptobello
 ```
 
-The standard package has no mandatory third-party runtime dependencies. [Check current availability](/).
+The standard package requires no third-party runtime dependencies.
 
 ### Optional: create a virtual environment
 
@@ -35,7 +35,7 @@ import scriptobello
 Welcome to my website.
 ```
 
-The .py file contains your website. Direct macros are interpreted by ScriptoBello, not CPython.
+Your website lives in this single .py file. ScriptoBello interprets direct macros; CPython alone does not.
 
 ## 3. Run your website
 
