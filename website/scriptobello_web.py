@@ -37,9 +37,9 @@ if scriptobello.__version__ != expected_version:
 
 Documentation for **ScriptoBello 0.1.1**.
 
-**Unreleased development preview.** This checkout includes changes not yet available from PyPI.
 
-**ScriptoBello 0.1.0 — initial public beta.** [Available on PyPI](https://pypi.org/project/scriptobello/0.1.0/). Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome. **DRAFT — public development preview.** Website legal review remains pending.
+
+**ScriptoBello 0.1.1 — public beta.** [Available on PyPI](https://pypi.org/project/scriptobello/0.1.1/). Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome. **DRAFT — public development preview.** Website legal review remains pending.
 
 @actions
 @button Get started | /start/

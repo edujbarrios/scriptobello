@@ -6,7 +6,7 @@ Write Python. Publish the web.
 
 ScriptoBello is a Python-native website and documentation generator. Write direct publication macros and prose, or write content as comments in an executable Python file. Mix in Python code and render its results on a website.
 
-**Status:** initial public beta, 0.1.0. Source code is MIT; official documentation is CC BY 4.0.
+**Status:** public beta, 0.1.1. Source code is MIT; official documentation is CC BY 4.0.
 
 ## Installation
 
