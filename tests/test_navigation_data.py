@@ -148,7 +148,7 @@ class NavigationDataTests(unittest.TestCase):
     def test_csv_formula_strings_and_headers_are_neutralized(self):
         self.write("@download-data data.csv | rows | Test\n")
         rows = [{"=Header": value, "Numeric": -2, "Literal": "ordinary"}
-                for value in ("=1+1", " +1", "-1", "@test", "\ttext", "\rtext", "\ntext", "Hello, world")]
+                for value in ("=1+1", " +1", "-1", "@test", "\ttext", "\rtext", "\ntext", " \ufeff \ufeff=1+1", " \ttext", "\ufeff\rtext", "Hello, world")]
         scriptobello.build(self.source, self.output, namespace={"rows": rows})
         with (self.output / "data.csv").open(newline="", encoding="utf-8") as file:
             data = list(csv.reader(file))

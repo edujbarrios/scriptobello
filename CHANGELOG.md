@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Harden CSV export against formula-like strings hidden behind repeated Unicode byte-order marks and leading whitespace.
+
+- Expand the AI agent schema with legal footer, SEO and data-download examples, including native Python comment syntax for compatible macros.
+
 - Improve the official homepage introduction and link readers to the API, authoring, agent resources, publishing guide and complete changelog.
 
 - Showcase a compact Python dashboard with copyright, computed metrics and three charts in the README, while retaining the simple website starter guide.

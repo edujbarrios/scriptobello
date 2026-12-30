@@ -31,8 +31,12 @@ def _csv_value(value):
     if type(value) is float and not math.isfinite(value):
         raise ValueError("CSV cells must contain finite numbers")
     # Spreadsheet applications can interpret text as executable formulas.
-    if isinstance(value, str) and (value.startswith(("\t", "\r", "\n")) or value.lstrip().lstrip("\ufeff").lstrip().startswith(("=", "+", "-", "@"))):
-        return "'" + value
+    if isinstance(value, str):
+        for char in value:
+            if char in "\t\r\n=+-@":
+                return "'" + value
+            if char != "\ufeff" and not char.isspace():
+                break
     return value
 
 
