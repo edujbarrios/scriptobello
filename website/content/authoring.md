@@ -36,6 +36,22 @@ Known internal links are rewritten to relative index.html paths for portable sta
 - `@timeline Title` contains one or more `@event Date | Title` blocks, each closed by `@end`; close the timeline too. Dates are text and events retain author order.
 - `@faq Title` contains `@question Question` blocks with answers and matching `@end`. Add `| open` to an individual question for an initially expanded answer. The native disclosure is keyboard accessible and needs no scripts.
 
+Development builds also support an exclusive accordion: open one panel at a time in browsers supporting native grouped disclosures. Older browsers retain independently expandable panels. Each group is independent, and nested headings remain linkable.
+
+```python
+@accordion Configuration
+@panel Basic options | open
+Use the defaults to get started.
+@end
+@panel Advanced options
+Adjust additional settings here.
+@end
+@end
+```
+
+The optional `| open` marker may occur on at most one panel in each accordion. The component works in static and native Python comment modes.
+
+
 See the [live responsive UI component gallery](#responsive-ui-components).
 
 ## Technical documentation

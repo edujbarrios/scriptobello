@@ -106,6 +106,37 @@ class ServerTests(unittest.TestCase):
         self.assertNotIn(b"<script>", result["body"])
         self.assertEqual(request(app, "/sitemap.xml")["status"], 404)
 
+    def test_page_noindex_sitemap_headers_and_cache(self):
+        self.write("""@base-url https://example.com/
+@page Home | /
+@hero Home
+@page Notes | /notes/
+@page-robots noindex
+@hero Notes
+@page Guide | /guide/
+@page-robots index
+@hero Guide
+""")
+        app = scriptobello.create_app(self.source, cache=True)
+        self.assertNotIn("X-Robots-Tag", request(app)["headers"])
+        for path in ("/notes/", "/notes/index.html", "/notes"):
+            for method in ("GET", "HEAD"):
+                response = request(app, path, method)
+                self.assertEqual(response["headers"]["X-Robots-Tag"], "noindex, nofollow")
+        result = request(app, "/notes/", HTTP_IF_NONE_MATCH="*")
+        self.assertEqual(result["status"], 304)
+        self.assertEqual(result["headers"]["X-Robots-Tag"], "noindex, nofollow")
+        sitemap = request(app, "/sitemap.xml")["body"]
+        self.assertIn(b"https://example.com/guide/", sitemap)
+        self.assertNotIn(b"https://example.com/notes/", sitemap)
+        info = scriptobello.inspect_document(self.source)
+        self.assertEqual([page["robots"] for page in info["pages"]], ["index", "noindex", "index"])
+        self.write("@base-url https://example.com/\n@page-robots noindex\n@hero Home")
+        self.assertEqual(request(scriptobello.create_app(self.source), "/sitemap.xml")["status"], 404)
+        self.write("@robots noindex\n@page-robots index\n@hero Home")
+        self.assertEqual(request(scriptobello.create_app(self.source))["headers"]["X-Robots-Tag"],
+                         "noindex, nofollow")
+
     def test_trusted_execution_once_and_explicit_namespace(self):
         marker = self.root / "marker.txt"
         self.write(f"""@hero Home

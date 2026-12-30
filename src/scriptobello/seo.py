@@ -54,15 +54,25 @@ def normalize_social_image(value: str) -> str:
     return value
 
 
+def page_title(document, page) -> str:
+    """Return the browser title, separate from visible navigation labels."""
+    return page.browser_title or f"{page.title} · {document.title}"
+
+
+def page_robots(document, page) -> str:
+    """A page can opt out of indexing, never override a site-wide opt-out."""
+    return "noindex" if document.robots == "noindex" or page.robots == "noindex" else "index"
+
+
 def metadata(document, page) -> str:
     """Build escaped page-specific metadata without remote requests."""
     seo = {**document.seo, **page.seo}
-    title = seo.get("seo-title", f"{page.title} · {document.title}")
+    title = seo.get("seo-title", page_title(document, page))
     description = seo.get("seo-description", page.description or document.description)
     result = []
     if description:
         result.append(f'<meta name="description" content="{escape(description, quote=True)}">')
-    if document.robots == "noindex":
+    if page_robots(document, page) == "noindex":
         result.append('<meta name="robots" content="noindex, nofollow">')
     if document.base_url:
         url = escape(canonical_url(document.base_url, page.path), quote=True)
@@ -82,7 +92,7 @@ def metadata(document, page) -> str:
 
 def publication_paths(document) -> set[str]:
     """Paths known to be exported alongside the pages."""
-    paths = {"sitemap.xml"} if document.base_url and document.robots != "noindex" else set()
+    paths = {"sitemap.xml"} if document.base_url and any(page_robots(document, page) == "index" for page in document.pages) else set()
     if document.download_source:
         paths.add(document.download_source)
     paths.update(document.data_exports)
@@ -95,6 +105,8 @@ def publication_files(document, namespace=None) -> dict[str, str | bytes]:
     if "sitemap.xml" in publication_paths(document):
         root = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for page in document.pages:
+            if page_robots(document, page) == "noindex":
+                continue
             item = ElementTree.SubElement(root, "url")
             ElementTree.SubElement(item, "loc").text = canonical_url(document.base_url, page.path)
             if page.updated:

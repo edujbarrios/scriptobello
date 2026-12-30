@@ -12,7 +12,7 @@ from .source import check_source, read_document
 from .starter import create_starter
 from .theme import palette
 from .audit import audit_site
-from .seo import publication_files, publication_paths
+from .seo import page_robots, page_title, publication_files, publication_paths
 from .server import create_app, _application, serve_app
 from .agents import diagnose_document, get_schema
 
@@ -207,6 +207,8 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
                 "hero_style": page.hero_style,
                 "section_style": page.section_style,
                 "seo_overrides": dict(page.seo),
+                "browser_title": page_title(document, page),
+                "robots": page_robots(document, page),
                 "heading_links": page.heading_links,
                 "updated": page.updated,
                 "explicit_anchors": sorted(page.explicit_ids),

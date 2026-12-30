@@ -117,6 +117,39 @@ More details.
         self.assertIn("<strong>answer</strong>", html)
         self.assertNotIn("<script>", html)
 
+    def test_accordion_names_are_unique_and_static(self):
+        html = self.render("""# @runtime static
+# @accordion Setup
+# @panel First <step> | open
+# @heading 3 | Install
+# **Content**
+# @end
+# @panel Second
+# More detail.
+# @end
+# @end
+# @accordion Other
+# @panel One
+# Other detail.
+# @end
+# @end
+""")["index.html"]
+        self.assertIn('<details class="accordion-panel" name="accordion-group" open>', html)
+        self.assertIn('<details class="accordion-panel" name="accordion-group">', html)
+        self.assertIn('<details class="accordion-panel" name="accordion-group-2">', html)
+        self.assertIn("First &lt;step&gt;", html)
+        self.assertIn('id="install"', html)
+        self.assertNotIn("<script", html)
+        for text in ("@accordion Empty\n@end", "@panel Orphan\nText\n@end",
+                     "@accordion Bad\nText\n@end",
+                     "@accordion Bad\n@panel Empty\n@end\n@end",
+                     "@accordion Bad\n@panel Wrong | closed\nText\n@end\n@end",
+                     "@accordion Bad\n@panel A | open\nText\n@end\n@panel B | open\nText\n@end\n@end"):
+            with self.subTest(text=text):
+                self.source.write_text(text, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    scriptobello.inspect_document(self.source)
+
     def test_structural_validation(self):
         for text in ("@event Today | Event\n@end", "@timeline Roadmap\nNot an event\n@end",
                      "@timeline Roadmap\n@end", "@timeline Test\n@event Date only\n@end\n@end",

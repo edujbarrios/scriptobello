@@ -33,7 +33,16 @@ First body.
 Second body.
 @end
 @end
+@accordion Configuration
+@panel Basic options | open
+Basic configuration.
+@end
+@panel Advanced options
+Advanced configuration.
+@end
+@end
 @page Docs | /docs/
+@page-browser-title Documentation test
 @section-style accent
 @section Unique documentation heading
 Searchable content.
@@ -47,6 +56,7 @@ READING_SPACE
 @section Final documentation section
 The end of the guide.
 @page Terms | /terms/ | hidden
+@page-robots noindex
 @section-style plain
 @section Terms of use
 Legal content.
@@ -98,6 +108,15 @@ def main():
                 assert first and second and abs(first["x"] - second["x"]) < 1
                 assert second["y"] >= first["y"] + first["height"]
                 assert_no_horizontal_overflow(page)
+                panels = page.locator(".accordion-panel")
+                expect(panels.nth(0)).to_have_attribute("open", "")
+                expect(panels.nth(1)).not_to_have_attribute("open", "")
+                advanced = panels.nth(1).locator("summary")
+                advanced.focus()
+                advanced.press("Enter")
+                expect(panels.nth(1)).to_have_attribute("open", "")
+                expect(panels.nth(0)).not_to_have_attribute("open", "")
+                assert_no_horizontal_overflow(page)
                 page.keyboard.press("Control+k")
                 search = page.get_by_role("searchbox", name="Search this site")
                 expect(search).to_be_focused()
@@ -127,6 +146,7 @@ def main():
                 page.keyboard.press("Enter")
                 heading = page.get_by_role("heading", name="Unique documentation heading")
                 expect(heading).to_be_visible()
+                expect(page).to_have_title("Documentation test")
                 expect(heading).to_have_css("border-inline-start-width", "3px")
                 expect(page.locator("main")).to_have_attribute("data-section-style", "accent")
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
@@ -149,6 +169,7 @@ def main():
                 footer.get_by_role("link", name="Terms").click()
                 expect(page.get_by_role("heading", name="Terms of use")).to_be_visible()
                 expect(page.locator("main")).to_have_attribute("data-section-style", "plain")
+                assert page.request.get(url + "terms/").headers["x-robots-tag"] == "noindex, nofollow"
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
                 expect(footer.get_by_role("link", name="Terms")).to_have_attribute("aria-current", "page")
                 page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Docs").click()

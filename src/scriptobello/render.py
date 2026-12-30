@@ -13,7 +13,7 @@ from .markup import inline, markdown, scrollable_table
 from .media import image, logo_source
 from .includes import markdown_include
 from .data import data_files
-from .seo import metadata, publication_paths
+from .seo import metadata, page_title, publication_paths
 from .navigation import TOC_JS, Navigation, heading_id_parts, page_url, plain, safe_url, search_entries
 from .search import SEARCH_JS, search_data, search_html
 from .controls import COPY_JS, TABS_JS, code_block
@@ -461,6 +461,20 @@ main[data-section-style="accent"]>:is(h2,.heading-line[data-level="2"],.document
   padding-inline-start:.85rem
 }
 
+/* Native, progressively enhanced exclusive disclosures. */
+.accordion{margin:1.75rem 0;min-width:0}
+.accordion-list{display:grid;gap:.45rem}
+.accordion-panel{border:1px solid var(--line);border-radius:.7rem;background:var(--surface);min-width:0;overflow-wrap:anywhere}
+.accordion-panel summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;list-style:none;padding:.85rem 1rem;min-height:44px;font-weight:650}
+.accordion-panel summary::-webkit-details-marker{display:none}
+.accordion-panel summary::after{content:"＋";color:var(--accent);flex:none;font-size:1.1rem}
+.accordion-panel[open] summary::after{content:"−"}
+.accordion-panel[open] summary{border-bottom:1px solid var(--line);color:var(--accent)}
+.accordion-panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:.65rem}
+.accordion-body{padding:1rem;min-width:0}
+.accordion-body>:first-child{margin-top:0}.accordion-body>:last-child{margin-bottom:0}
+main[data-text-align=justify]>.accordion>.accordion-list>.accordion-panel>.accordion-body>p{text-align:justify;text-align-last:start;hyphens:auto}
+
 
 """
 
@@ -713,6 +727,19 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 else:
                     body = f'<div class="faq-list">{body}</div>'
                 return f'<section class="{kind}">{label}{body}</section>'
+            if block.kind == "accordion":
+                title = inline(block.value, nav)
+                label = nav.heading(2, plain(title), title)
+                group = nav.unique_id("accordion-group")
+                panels = []
+                for child in block.children:
+                    name, _, option = child.value.partition("|")
+                    opened = " open" if option.strip() == "open" else ""
+                    content = "".join(render_block(item) for item in child.children)
+                    panels.append(f'<details class="accordion-panel" name="{group}"{opened}>'
+                                  f'<summary>{escape(name.strip())}</summary>'
+                                  f'<div class="accordion-body">{content}</div></details>')
+                return f'<section class="accordion">{label}<div class="accordion-list">{"".join(panels)}</div></section>'
             if block.kind == "event":
                 return timeline_event(block.value, lambda: "".join(render_block(child) for child in block.children), nav)
             if block.kind == "question":
@@ -979,7 +1006,7 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
                    if doc.back_to_top else "")
     return f"""<!doctype html>
 <html lang="{escape(doc.language, quote=True)}" data-theme="{doc.theme}" data-theme-key="{escape(doc.title, quote=True)}"{runtime_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}{favicon}{head_script}<style>{theme_css(doc.color)}{CSS}</style></head>
+<title>{escape(page_title(doc, page))}</title>{head_metadata}{favicon}{head_script}<style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{header_label}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a>{top_links}{nav_tools}</nav></header>
 <div class="{layout}">{side_links}<main id="main-content" tabindex="-1" data-text-align="{text_align}" data-section-style="{page.section_style}">{item.content}{pagination}{back_to_top}</main>{toc}</div><footer>{footer}</footer>
 {runtime_scripts}</body></html>"""

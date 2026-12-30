@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add native grouped accordion panels with exclusive disclosure, page-specific browser titles and page-level noindex controls across metadata, sitemap, HTTP headers and diagnostics.
+
 - Add page-specific section heading styles, responsive mobile reading gutters, and per-page SEO title, description and social image overrides.
 
 - Improve official documentation mobile reading margins and section headings; retain legal-review notices only in the relevant legal pages.
