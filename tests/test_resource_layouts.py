@@ -65,6 +65,24 @@ A regular banner.
         self.assertIn('class="content-banner" data-tone="neutral"', docs)
         self.assertEqual([p["density"] for p in scriptobello.inspect_document(self.source)["pages"]], ["compact", "comfortable"])
 
+    def test_component_titles_never_override_document_title(self):
+        pages = self.render("""@title My site
+@page Home | /
+@banner Banner label
+Text.
+@end
+@page Guide | /guide/
+@accordion Settings
+@panel Panel label
+Text.
+@end
+@end
+""")
+        self.assertEqual(scriptobello.inspect_document(self.source)["title"], "My site")
+        for html in pages.values():
+            self.assertIn("· My site</title>", html)
+            self.assertIn('>My site</a>', html)
+
     def test_native_comment_mode_and_schema(self):
         html = self.render("# @page-density compact\n# @banner Notice\n# Details.\n# @end\n# @link-list Links\n# @link-item Example | https://example.com\n# @end",
                            source_format="python")["index.html"]

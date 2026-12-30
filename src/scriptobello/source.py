@@ -264,12 +264,12 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if len(stack) >= 8:
                         raise ValueError("Layout nesting is limited to eight levels")
                     if name == "panel":
-                        title, sep, option = value.partition("|")
-                        if not title.strip() or (sep and option.strip() != "open"):
+                        panel_title, sep, option = value.partition("|")
+                        if not panel_title.strip() or (sep and option.strip() != "open"):
                             raise ValueError("@panel expects Title | open (optional)")
                     if name == "banner":
-                        title, sep, variant = value.partition("|")
-                        if not title.strip() or (sep and variant.strip() not in {"neutral", "accent"}):
+                        banner_title, sep, variant = value.partition("|")
+                        if not banner_title.strip() or (sep and variant.strip() not in {"neutral", "accent"}):
                             raise ValueError("@banner expects Title | neutral or accent (optional)")
                     if name == "split" and value not in {"", "equal", "left", "right"}:
                         raise ValueError("@split expects equal, left or right")
