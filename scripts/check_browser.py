@@ -47,7 +47,19 @@ Basic configuration.
 Advanced configuration.
 @end
 @end
+@link-list Helpful links
+@link-item Reference | /docs/ | Read documentation
+@link-item Terms | /terms/ | Legal information
+@end
+@banner Ready to continue? | accent
+Choose a destination.
+@actions
+@button Read documentation | /docs/
+@button Review terms | /terms/ | ghost
+@end
+@end
 @page Docs | /docs/
+@page-density compact
 @page-browser-title Documentation test
 @section-style accent
 @section Unique documentation heading
@@ -129,6 +141,17 @@ def main():
                 assert first and second and abs(first["x"] - second["x"]) < 1
                 assert second["y"] >= first["y"] + first["height"]
                 assert_no_horizontal_overflow(page)
+                resources = page.get_by_role("navigation", name="Helpful links")
+                reference = resources.get_by_role("link", name="Reference Read documentation")
+                expect(reference).to_have_attribute("href", "docs/index.html")
+                reference.focus()
+                expect(reference).to_be_focused()
+                assert reference.bounding_box()["height"] >= 44
+                banner = page.locator(".content-banner")
+                expect(banner).to_have_attribute("data-tone", "accent")
+                first_action = banner.get_by_role("link", name="Read documentation").bounding_box()
+                second_action = banner.get_by_role("link", name="Review terms").bounding_box()
+                assert first_action and second_action and abs(first_action["width"] - second_action["width"]) < 1 and second_action["y"] > first_action["y"]
                 panels = page.locator(".accordion-panel")
                 expect(panels.nth(0)).to_have_attribute("open", "")
                 expect(panels.nth(1)).not_to_have_attribute("open", "")
@@ -168,6 +191,7 @@ def main():
                 heading = page.get_by_role("heading", name="Unique documentation heading")
                 expect(heading).to_be_visible()
                 expect(page).to_have_title("Documentation test")
+                expect(page.locator("main")).to_have_attribute("data-density", "compact")
                 expect(heading).to_have_css("border-inline-start-width", "3px")
                 expect(page.locator("main")).to_have_attribute("data-section-style", "accent")
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")

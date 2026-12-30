@@ -20,6 +20,20 @@ def link_card(value, nav):
             f'<span class="link-card-arrow" aria-hidden="true">→</span></span>{description}</a>')
 
 
+def resource_link(value, nav):
+    """Render a compact, entirely clickable navigation row."""
+    parts = [part.strip() for part in value.split("|", 2)]
+    if len(parts) < 2 or not all(parts[:2]):
+        raise ValueError("Link item syntax: @link-item Label | URL | Optional description")
+    label, url = parts[:2]
+    href = nav.url(url)
+    description = (f'<span class="resource-link-description">{escape(parts[2])}</span>'
+                   if len(parts) == 3 and parts[2] else "")
+    return (f'<li><a class="resource-link" href="{escape(href, quote=True)}"{nav.download_attribute(href)}>'
+            f'<span class="resource-link-copy"><span class="resource-link-title">{escape(label)}</span>'
+            f'{description}</span><span class="resource-link-arrow" aria-hidden="true">→</span></a></li>')
+
+
 def profile(value, body, document, nav):
     """Present a person or team with optional portrait and nested content."""
     parts = [part.strip() for part in value.split("|")]
