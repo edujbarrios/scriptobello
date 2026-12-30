@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rewrite explicit generated `/route/index.html` links to portable relative paths, retaining queries and section fragments on nested pages.
+
 - Support safe angle-bracket autolinks and multi-backtick inline code spans, including literal pipes in Markdown table cells.
 
 - Highlight the current reading section in the table of contents on interactive pages, with native links retained in script-free mode.

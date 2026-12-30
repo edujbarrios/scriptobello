@@ -29,7 +29,11 @@ def safe_url(url: str, *, current: str = "/", routes: set[str] | None = None, as
         relative = posixpath.relpath(parsed.path.lstrip("/"), start=current.strip("/") or ".")
         return urlunsplit(("", "", relative, parsed.query, parsed.fragment))
     if routes is not None and not parsed.scheme and parsed.path.startswith("/"):
-        canonical = "/" + parsed.path.strip("/") + "/" if parsed.path.strip("/") else "/"
+        # Authors may link to a generated page by its directory URL or the
+        # explicit HTML filename. Both must remain portable in static exports
+        # opened from file:// or hosted below a path prefix.
+        target = parsed.path.removesuffix("index.html") if parsed.path.endswith("/index.html") else parsed.path
+        canonical = "/" + target.strip("/") + "/" if target.strip("/") else "/"
         if canonical in routes:
             relative = page_url(current, canonical)
             return urlunsplit(("", "", relative, parsed.query, parsed.fragment))

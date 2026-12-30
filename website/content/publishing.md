@@ -98,7 +98,7 @@ scriptobello web.py --check-links
 scriptobello web.py --build --strict --output public
 ```
 
-Deploy the generated directory to any static web host. Each page contains its styles and embedded local assets; interactive mode also includes browser scripts and a search index. Add `@runtime static` to omit every script. A Python server is not required in production. External images and links still depend on their providers.
+Deploy the generated directory to any static web host. Links to generated directory routes and explicit `/route/index.html` filenames are rewritten relatively, including their query strings and fragments, so exported sites also work below a subdirectory or from local files. Each page contains its styles and embedded local assets; interactive mode also includes browser scripts and a search index. Add `@runtime static` to omit every script. A Python server is not required in production. External images and links still depend on their providers.
 
 Use `--archive site.zip` to create a portable ZIP of rendered pages and opt-in assets. Links are always validated before export; existing archives are never overwritten. Identical rendered inputs produce identical archive bytes. From Python, use `scriptobello.export_zip(source, output, namespace=values)` to export without executing document code.
 
