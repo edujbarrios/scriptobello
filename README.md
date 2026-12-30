@@ -6,7 +6,7 @@ For humans and AI agents. Build websites, documentation and data reports with Py
 
 [Documentation](https://scriptobello.vercel.app) · [Examples](https://github.com/edujbarrios/scriptobello/tree/main/examples) · [PyPI](https://pypi.org/project/scriptobello/)
 
-## Quickstart
+## See it in action with an example
 
 **1. Install** (Python 3.11+)
 
@@ -53,15 +53,17 @@ Sales grew throughout the quarter.
 @footer Built with ScriptoBello
 ```
 
-**3. Run**
+![Rendered ScriptoBello dashboard with sales metrics, bar, donut and line charts, and copyright footer](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/readme-quickstart-desktop.png)
+
+**3. Run it yourself**
 
 ```bash
 python -m scriptobello report.py
 ```
 
-Open the local address in your terminal. The responsive report uses two metrics and three charts from one Python dataset; changes reload automatically.
+Open the local address shown in your terminal. Changes reload automatically.
 
-[Live expanded dashboard](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Dashboard source](https://github.com/edujbarrios/scriptobello/blob/main/examples/dashboard_quickstart.py) · [Expanded dashboard screenshot](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/quickstart-dark.png)
+[Live expanded dashboard](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Dashboard source](https://github.com/edujbarrios/scriptobello/blob/main/examples/dashboard_quickstart.py)
 
 ## Learn more
 
