@@ -210,6 +210,7 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
                 "hero_image": page.hero_image is not None,
                 "hero_actions": len(page.hero_actions),
                 "section_style": page.section_style,
+                "density": page.density,
                 "seo_overrides": dict(page.seo),
                 "browser_title": page_title(document, page),
                 "robots": page_robots(document, page),

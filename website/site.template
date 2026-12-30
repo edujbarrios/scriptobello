@@ -52,7 +52,10 @@ Documentation for **ScriptoBello @@VERSION@@**.
 
 @include content/release-status.md
 
+@banner Keep a local copy | neutral
+Download the complete Python source of this documentation to explore how ScriptoBello generates its own website.
 @button Download this document | /scriptobello_web.py | ghost
+@end
 
 @section What's new and where to find it
 
@@ -456,6 +459,38 @@ Yes. Use the build command to generate portable HTML.
 @end
 @end
 
+@subsection Compact navigation and banners
+
+These new development components provide alternatives to a card grid or a full hero.
+
+```python
+@link-list Useful resources
+@link-item Installation | /start/ | Create your first document.
+@link-item API reference | /api/ | Explore the public Python functions.
+@end
+
+@banner Ready to publish? | accent
+Validate your document before deployment.
+@actions
+@button Publishing guide | /publishing/
+@button Source on GitHub | https://github.com/edujbarrios/scriptobello | ghost
+@end
+@end
+```
+
+@link-list Useful resources
+@link-item Installation | /start/ | Create your first document.
+@link-item API reference | /api/ | Explore the public Python functions.
+@end
+
+@banner Ready to publish? | accent
+Validate your document before deployment.
+@actions
+@button Publishing guide | /publishing/
+@button Source on GitHub | https://github.com/edujbarrios/scriptobello | ghost
+@end
+@end
+
 @button Complete standalone UI example | https://github.com/edujbarrios/scriptobello/blob/main/examples/ui_components.py | secondary
 
 @page Data and documentation | /data/
@@ -731,6 +766,7 @@ Monthly sales rose throughout the quarter, exceeding the target in February and 
 @chart-series line | quick_sales | Month | Sales, Target | Sales vs target
 
 @page API reference | /api/
+@page-density compact
 @nav-group Reference
 @hero-style minimal
 @heading-links on

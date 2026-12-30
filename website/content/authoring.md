@@ -52,6 +52,14 @@ Adjust additional settings here.
 The optional `| open` marker may occur on at most one panel in each accordion. The component works in static and native Python comment modes.
 
 
+### Compact resource layouts (development)
+
+- `@link-list Title` creates a named navigation section. Add one or more `@link-item Label | URL | Optional description` rows, then close with `@end`. The entire row is focusable and clickable; labels and descriptions are escaped plain text. Internal links and opted-in downloads remain portable.
+- `@banner Title | neutral or accent` creates an inline content panel with an accessible heading. The tone defaults to neutral. Include Markdown, actions or other nested components and close with `@end`. Banner titles are plain text.
+- `@page-density compact` reduces spacing between sections, cards and grids without shrinking type or touch targets. Set it after `@page` (or before content in a one-page document). Other pages retain the comfortable default; `@page-density comfortable` explicitly selects that layout.
+
+All three features are available in the unreleased source preview and work in static or native Python comment mode.
+
 See the [live responsive UI component gallery](#responsive-ui-components).
 
 ## Technical documentation

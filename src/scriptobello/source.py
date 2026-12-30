@@ -49,6 +49,7 @@ class Page:
     toc_depth: int = 4
     text_align: str | None = None
     section_style: str = "line"
+    density: str = "comfortable"
     browser_title: str | None = None
     robots: str | None = None
     seo: dict[str, str] = field(default_factory=dict)
@@ -83,7 +84,7 @@ _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "lega
 _SEO = {"seo-title", "seo-description", "seo-image"}
 _PAGE_SEO = {"page-" + name for name in _SEO}
 _HERO_SETTINGS = {"hero-align", "hero-kicker", "hero-image", "hero-action"}
-_DIRECTIVES = _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS | {"title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "section-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
+_DIRECTIVES = _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS | {"banner", "link-list", "link-item", "page-density", "title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "section-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -170,7 +171,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     closed = stack.pop()
                     if closed.kind == "actions" and (not closed.children or any(child.kind not in {"button", "download-data"} for child in closed.children)):
                         raise ValueError("@actions must contain only @button or @download-data directives")
-                    group_children = {"tabs": "tab", "steps": "step", "timeline": "event", "faq": "question", "accordion": "panel", "split": "pane", "properties": "property", "checklist": "check"}
+                    group_children = {"tabs": "tab", "steps": "step", "timeline": "event", "faq": "question", "accordion": "panel", "split": "pane", "properties": "property", "checklist": "check", "link-list": "link-item"}
                     if closed.kind in group_children:
                         child_kind = group_children[closed.kind]
                         if not closed.children or any(child.kind != child_kind for child in closed.children):
@@ -189,6 +190,8 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         raise ValueError("@pane must contain content")
                     if closed.kind == "question" and not closed.children:
                         raise ValueError("@question must contain an answer")
+                    if closed.kind == "banner" and not closed.children:
+                        raise ValueError("@banner must contain content")
                     if closed.kind == "grid" and not closed.children:
                         raise ValueError("@grid must contain at least one component")
                 elif name == "code":
@@ -239,6 +242,14 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         raise ValueError("@check must be a direct child of @checklist")
                     check_parts(value)
                     add(Block(name, value, line))
+                elif name == "link-item":
+                    if not stack or stack[-1].kind != "link-list":
+                        raise ValueError("@link-item must be a direct child of @link-list")
+                    parts = [part.strip() for part in value.split("|", 2)]
+                    if len(parts) < 2 or not all(parts[:2]):
+                        raise ValueError("@link-item expects Label | URL | Optional description")
+                    safe_url(parts[1])
+                    add(Block(name, value, line))
                 elif name == "property":
                     if not stack or stack[-1].kind != "properties":
                         raise ValueError("@property must be a direct child of @properties")
@@ -246,7 +257,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if not sep or not term.strip() or not detail.strip():
                         raise ValueError("Property syntax: @property Name | Value")
                     add(Block(name, value, line))
-                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint", "grid", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "checklist"}:
+                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint", "grid", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "checklist", "banner", "link-list"}:
                     child_parents = {"tab": "tabs", "step": "steps", "event": "timeline", "question": "faq", "panel": "accordion", "pane": "split"}
                     if name in child_parents and (not stack or stack[-1].kind != child_parents[name]):
                         raise ValueError(f"@{name} must be a direct child of its parent layout")
@@ -256,6 +267,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         title, sep, option = value.partition("|")
                         if not title.strip() or (sep and option.strip() != "open"):
                             raise ValueError("@panel expects Title | open (optional)")
+                    if name == "banner":
+                        title, sep, variant = value.partition("|")
+                        if not title.strip() or (sep and variant.strip() not in {"neutral", "accent"}):
+                            raise ValueError("@banner expects Title | neutral or accent (optional)")
                     if name == "split" and value not in {"", "equal", "left", "right"}:
                         raise ValueError("@split expects equal, left or right")
                     if name == "grid" and value not in {"", "compact", "balanced", "spacious"}:
@@ -265,7 +280,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "section-style", "heading-links", "page-updated", "toc-depth", "text-align", "page-text-align", "back-to-top"} | _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "section-style", "page-density", "heading-links", "page-updated", "toc-depth", "text-align", "page-text-align", "back-to-top"} | _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -334,6 +349,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if len(current.hero_actions) >= 4:
                         raise ValueError("At most four @hero-action directives are allowed per page")
                     current.hero_actions.append(value)
+                elif name == "page-density":
+                    if value not in {"comfortable", "compact"}:
+                        raise ValueError("@page-density expects comfortable or compact")
+                    current.density = value
                 elif name == "section-style":
                     if value not in {"line", "plain", "accent"}:
                         raise ValueError("@section-style expects line, plain or accent")
@@ -444,7 +463,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
-                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.hero_align is not None or current.hero_kicker or current.hero_image or current.hero_actions or current.heading_links or current.updated is not None or current.toc_depth != 4 or current.text_align is not None or current.section_style != "line" or current.seo or current.browser_title is not None or current.robots is not None) and not current.blocks and not explicit_page:
+                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.hero_align is not None or current.hero_kicker or current.hero_image or current.hero_actions or current.heading_links or current.updated is not None or current.toc_depth != 4 or current.text_align is not None or current.section_style != "line" or current.density != "comfortable" or current.seo or current.browser_title is not None or current.robots is not None) and not current.blocks and not explicit_page:
                         raise ValueError("Place page settings after their @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)

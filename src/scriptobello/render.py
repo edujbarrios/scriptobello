@@ -23,7 +23,7 @@ from .theme import theme_css
 from .execution import OUTPUT_LIMIT, OUTPUTS_KEY
 from .charts import chart, series_chart
 from .technical import file_tree, endpoint, shortcut
-from .components import link_card, profile, timeline_event, question, property_row
+from .components import link_card, resource_link, profile, timeline_event, question, property_row
 from .diff import code_diff
 from .document_meta import breadcrumbs, date_note
 from .references import Footnotes
@@ -498,6 +498,36 @@ main[data-text-align=justify]>.accordion>.accordion-list>.accordion-panel>.accor
 @media(max-width:700px){.hero-with-image{grid-template-columns:minmax(0,1fr)}.hero-image{max-height:18rem}}
 @media(max-width:420px){.hero .hero-actions{align-items:stretch;flex-direction:column}.hero .hero-actions p{width:100%}.hero .hero-actions .button{width:100%}}
 @media print{.hero[data-style=spotlight]{background:transparent}.hero-actions{display:none!important}}
+
+/* Compact resource navigation and reusable content banners. */
+.content-banner{min-width:0;margin:1.75rem 0;padding:clamp(1.15rem,3vw,2rem);border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.content-banner[data-tone=accent]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface))}
+.content-banner>h2,.content-banner>.heading-line>h2,.resource-list>h2,.resource-list>.heading-line>h2{font-size:clamp(1.3rem,2.1vw,1.65rem);margin:0;line-height:1.25}
+.content-banner>.heading-line,.resource-list>.heading-line{margin:0}
+.banner-body{margin-top:.7rem;min-width:0}
+.banner-body>:first-child{margin-top:0}.banner-body>:last-child{margin-bottom:0}
+.banner-body .actions{margin-top:1rem}
+.banner-body .button{min-height:44px}
+.resource-list{min-width:0;margin:1.6rem 0}
+.resource-nav{display:block;max-width:none;padding:0;margin:.8rem 0 0}
+.resource-nav ul{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:.8rem;background:var(--surface)}
+.resource-nav li{margin:0;padding:0}
+.resource-nav li+li{border-top:1px solid var(--line)}
+.resource-link{display:flex;align-items:center;justify-content:space-between;gap:1rem;color:var(--ink);min-height:48px;min-width:0;padding:.85rem 1rem;border-radius:.65rem;overflow-wrap:anywhere;line-height:1.45}
+.resource-link-copy{display:grid;min-width:0;gap:.22rem}
+.resource-link-title{font-weight:680;color:var(--accent)}
+.resource-link-description{font-size:.9rem;font-weight:400;color:var(--muted)}
+.resource-link-arrow{flex:none;color:var(--accent);font-size:1.2rem}
+.resource-link:hover,.resource-link:focus-visible{background:var(--hero);text-decoration:none}
+.resource-link:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+main[data-density=compact]>:is(h2,.heading-line[data-level="2"],.document-heading[data-level="2"]){margin-top:1.65rem;padding-bottom:.45rem;margin-bottom:.65rem}
+main[data-density=compact]>:is(p,ul,ol):not(.hero-subtitle){margin-block:.65rem}
+main[data-density=compact] :is(.auto-grid,.columns,.gallery){gap:.75rem}
+main[data-density=compact] :is(.card,.metric,.profile,.link-card,.content-banner){padding:1rem}
+main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accordion,.table-scroll,.code-block){margin-block:1rem}
+@media(max-width:600px){.resource-link{padding:.75rem .85rem}.content-banner{padding:1.15rem}}
+@media(max-width:420px){.banner-body .actions{align-items:stretch;flex-direction:column}.banner-body .actions>p,.banner-body .actions .button{width:100%}}
+@media print{.content-banner{background:transparent}.resource-link-arrow{display:none}}
 """
 
 THEME_INIT = """
@@ -736,6 +766,17 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
             if block.kind == "grid":
                 size = block.value or "balanced"
                 return f'<div class="auto-grid" data-size="{size}">' + "".join(render_block(child) for child in block.children) + "</div>"
+            if block.kind == "banner":
+                title, _, variant = block.value.partition("|")
+                heading = nav.heading(2, title.strip())
+                body = "".join(render_block(child) for child in block.children)
+                return (f'<section class="content-banner" data-tone="{variant.strip() or "neutral"}">'
+                        f'{heading}<div class="banner-body">{body}</div></section>')
+            if block.kind == "link-list":
+                heading = nav.heading(2, block.value)
+                items = "".join(resource_link(child.value, nav) for child in block.children)
+                return (f'<section class="resource-list">{heading}<nav class="resource-nav" '
+                        f'aria-label="{escape(block.value, quote=True)}"><ul>{items}</ul></nav></section>')
             if block.kind == "link-card":
                 return link_card(block.value, nav)
             if block.kind == "profile":
@@ -1045,7 +1086,7 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
 <html lang="{escape(doc.language, quote=True)}" data-theme="{doc.theme}" data-theme-key="{escape(doc.title, quote=True)}"{runtime_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page_title(doc, page))}</title>{head_metadata}{favicon}{head_script}<style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{header_label}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a>{top_links}{nav_tools}</nav></header>
-<div class="{layout}">{side_links}<main id="main-content" tabindex="-1" data-text-align="{text_align}" data-section-style="{page.section_style}">{item.content}{pagination}{back_to_top}</main>{toc}</div><footer>{footer}</footer>
+<div class="{layout}">{side_links}<main id="main-content" tabindex="-1" data-text-align="{text_align}" data-section-style="{page.section_style}" data-density="{page.density}">{item.content}{pagination}{back_to_top}</main>{toc}</div><footer>{footer}</footer>
 {runtime_scripts}</body></html>"""
 
 
