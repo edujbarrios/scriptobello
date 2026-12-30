@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 from playwright.sync_api import expect, sync_playwright
-from browser_checks import assert_clipboard, assert_no_horizontal_overflow
+from browser_checks import assert_clipboard, assert_embedded_image, assert_no_horizontal_overflow
 
 
 SOURCE = """@title Browser demo
@@ -96,7 +96,7 @@ def main():
                 expect(hero.locator(".hero-kicker")).to_have_text("Browser test")
                 cover = hero.get_by_role("img", name="Example project cover")
                 expect(cover).to_be_visible()
-                assert cover.evaluate("(image) => image.complete && image.naturalWidth > 0")
+                assert_embedded_image(cover)
                 expect(hero.get_by_role("link", name="Open documentation")).to_have_attribute("href", "docs/index.html")
                 expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                 expect(page.get_by_role("button", name="Switch to light mode")).to_be_visible()
