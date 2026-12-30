@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 from playwright.sync_api import expect, sync_playwright
-from browser_checks import assert_clipboard, assert_no_horizontal_overflow
+from browser_checks import assert_clipboard, assert_embedded_image, assert_no_horizontal_overflow
 
 
 SOURCE = """@title Browser demo
@@ -15,6 +15,12 @@ SOURCE = """@title Browser demo
 @copyright 2026 | Example
 @footer-link Terms | /terms/
 @page Home | /
+@hero-style spotlight
+@hero-align center
+@hero-kicker Browser test
+@hero-image cover.png | Example project cover
+@hero-action Open documentation | /docs/
+@hero-action Legal information | /terms/ | ghost
 @hero Hello from ScriptoBello
 @python
 total = 42
@@ -69,6 +75,8 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         source = Path(directory) / "web.py"
         source.write_text(SOURCE, encoding="utf-8")
+        (source.parent / "cover.png").write_bytes(
+            (Path(__file__).resolve().parents[1] / "src/scriptobello/assets/logo.png").read_bytes())
         process = subprocess.Popen(
             [sys.executable, "-m", "scriptobello", str(source), "--port", "0"],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -83,6 +91,13 @@ def main():
                 page = context.new_page()
                 context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url.rstrip("/"))
                 page.goto(url)
+                hero = page.locator(".hero")
+                expect(hero).to_have_attribute("data-style", "spotlight")
+                expect(hero.locator(".hero-kicker")).to_have_text("Browser test")
+                cover = hero.get_by_role("img", name="Example project cover")
+                expect(cover).to_be_visible()
+                assert_embedded_image(cover)
+                expect(hero.get_by_role("link", name="Open documentation")).to_have_attribute("href", "docs/index.html")
                 expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                 expect(page.get_by_role("button", name="Switch to light mode")).to_be_visible()
                 page.get_by_role("button", name="Switch to light mode").click()
@@ -103,6 +118,12 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 reading = page.locator("main").bounding_box()
                 assert reading and reading["x"] >= 23 and 390 - reading["x"] - reading["width"] >= 23
+                image_bounds = cover.bounding_box()
+                copy_bounds = hero.locator(".hero-copy").bounding_box()
+                assert image_bounds and copy_bounds and image_bounds["y"] >= copy_bounds["y"] + copy_bounds["height"]
+                primary = hero.get_by_role("link", name="Open documentation").bounding_box()
+                ghost = hero.get_by_role("link", name="Legal information").bounding_box()
+                assert primary and ghost and abs(primary["width"] - ghost["width"]) < 1 and ghost["y"] > primary["y"]
                 first = page.locator(".columns .card").nth(0).bounding_box()
                 second = page.locator(".columns .card").nth(1).bounding_box()
                 assert first and second and abs(first["x"] - second["x"]) < 1

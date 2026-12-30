@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add spotlight heroes, page-specific hero alignment, plain-text eyebrow labels, portable calls to action, responsive hero images, and ghost buttons. Showcase the composed hero on the development documentation homepage.
+
 - Add native grouped accordion panels with exclusive disclosure, page-specific browser titles and page-level noindex controls across metadata, sitemap, HTTP headers and diagnostics.
 
 - Add page-specific section heading styles, responsive mobile reading gutters, and per-page SEO title, description and social image overrides.
