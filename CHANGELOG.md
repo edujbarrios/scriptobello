@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Support safe angle-bracket autolinks and multi-backtick inline code spans, including literal pipes in Markdown table cells.
+
 - Highlight the current reading section in the table of contents on interactive pages, with native links retained in script-free mode.
 
 ## 0.1.1 — library, UI and publishing improvements

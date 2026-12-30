@@ -155,7 +155,7 @@ scriptobello examples/portfolio.py --build
 
 ## Initial syntax
 
-In native mode, only top-level Python comment lines become content. Place a Markdown heading marker after the Python comment marker, e.g. `# ## Heading`. In native or direct mode, blank lines separate paragraphs. Headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code and fenced code blocks are supported. Raw HTML is escaped. This is a limited Markdown subset, not yet full Markdown.
+In native mode, only top-level Python comment lines become content. Place a Markdown heading marker after the Python comment marker, e.g. `# ## Heading`. In native or direct mode, blank lines separate paragraphs. Headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code and fenced code blocks are supported. Raw HTML is escaped. This is a limited Markdown subset, not yet full Markdown. Angle-bracket HTTP, HTTPS and mailto autolinks are supported; inline code supports matching runs of one to 32 backticks, including inside Markdown tables.
 
 | Directive | Purpose |
 | --- | --- |

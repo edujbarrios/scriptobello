@@ -74,7 +74,7 @@ The footer is shared by every page. Add optional rights and license labels with 
 
 ## Markdown and code
 
-Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced code gets language-specific syntax highlighting, a language label, a focusable code region for keyboard scrolling, and a copy button (or manual selection if clipboard access is unavailable). Python uses the standard-library tokenizer; other supported languages use lexical highlighting generated in Python, not an external frontend library. Unknown languages remain plain, escaped text. This is a limited Markdown subset, not full CommonMark.
+Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced code gets language-specific syntax highlighting, a language label, a focusable code region for keyboard scrolling, and a copy button (or manual selection if clipboard access is unavailable). Python uses the standard-library tokenizer; other supported languages use lexical highlighting generated in Python, not an external frontend library. Unknown languages remain plain, escaped text. This is a limited Markdown subset, not full CommonMark. Angle-bracket HTTP, HTTPS and mailto URLs become clickable links. Raw HTML and other schemes stay escaped. Inline code supports matching runs of one to 32 backticks, so a longer delimiter can contain literal backticks. Use padding spaces around a code span containing backticks at either edge.
 
 ### Supported languages
 
