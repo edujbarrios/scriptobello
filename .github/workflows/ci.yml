@@ -107,7 +107,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: quickstart-screenshots
-          path: docs/images/quickstart-*.png
+          path: |
+            docs/images/quickstart-*.png
+            website/screenshots/readme-quickstart-*.png
 
   browser-and-package:
     runs-on: ubuntu-latest

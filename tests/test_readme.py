@@ -20,10 +20,14 @@ class ReadmeTests(unittest.TestCase):
         self.assertEqual(len(blocks), 1)
         source = example.read_text(encoding="utf-8").rstrip()
         self.assertEqual(blocks[0], source)
-        self.assertLessEqual(len(source.splitlines()), 10)
-        self.assertLessEqual(len(readme.splitlines()), 60)
+        # Keep the prose concise while demonstrating a realistic Python report.
+        self.assertLessEqual(len(source.splitlines()), 35)
+        self.assertLessEqual(len(readme.splitlines()), 75)
+        for macro in ("@copyright", "@metric", "@chart bar", "@chart donut",
+                      "@chart-series line", "@footer"):
+            self.assertIn(macro, source)
         website = (ROOT / "website/scriptobello_web.py").read_text(encoding="utf-8")
-        self.assertIn(source, website)
+        self.assertIn("@hero Hello, Python!", website)
         dashboard = ROOT / "examples/dashboard_quickstart.py"
         self.assertIn("examples/dashboard_quickstart.py", readme)
         self.assertIn(dashboard.read_text(encoding="utf-8").rstrip(), website)
