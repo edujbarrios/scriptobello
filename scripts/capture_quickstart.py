@@ -43,7 +43,10 @@ def capture_readme_report(browser):
                 expect(page.locator(".footer-copyright")).to_have_text("© 2026 Example Studio")
                 expect(page.locator("footer")).to_contain_text("Built with ScriptoBello")
                 assert_no_horizontal_overflow(page)
-                page.screenshot(path=str(output / f"readme-quickstart-{name}.png"),
+                # The desktop capture is the intentional, tracked README image.
+                destination = OUTPUT if name == "desktop" else output
+                destination.mkdir(parents=True, exist_ok=True)
+                page.screenshot(path=str(destination / f"readme-quickstart-{name}.png"),
                                 full_page=True, animations="disabled")
                 page.close()
         finally:

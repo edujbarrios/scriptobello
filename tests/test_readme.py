@@ -47,8 +47,15 @@ class ReadmeTests(unittest.TestCase):
     def test_all_readme_screenshots_are_present(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         images = re.findall(r"docs/images/[\w-]+\.png", readme)
-        self.assertEqual(set(images), {"docs/images/quickstart-dark.png"})
-        for image in ("docs/images/quickstart-dark.png", "docs/images/quickstart-light.png",
+        self.assertEqual(set(images), {"docs/images/readme-quickstart-desktop.png"})
+        self.assertIn("## See it in action with an example", readme)
+        source = (ROOT / "examples/readme_quickstart.py").read_text(encoding="utf-8").rstrip()
+        code = f"```python\n{source}\n```\n\n"
+        self.assertRegex(readme.split(code, 1)[1],
+                         r"^!\[[^\]]+\]\(https://raw\.githubusercontent\.com/"
+                         r"edujbarrios/scriptobello/main/docs/images/readme-quickstart-desktop\.png\)"
+                         r"\n\n\*\*3\. Run it yourself\*\*")
+        for image in ("docs/images/readme-quickstart-desktop.png", "docs/images/quickstart-dark.png", "docs/images/quickstart-light.png",
                       "docs/images/quickstart-mobile.png"):
             with self.subTest(image=image):
                 data = (ROOT / image).read_bytes()
