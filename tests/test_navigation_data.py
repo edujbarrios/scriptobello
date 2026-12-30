@@ -57,6 +57,24 @@ class NavigationDataTests(unittest.TestCase):
         self.assertNotIn('rel="next"', pages["api/index.html"])
         self.assertEqual(scriptobello.validate(self.source), [])
 
+    def test_explicit_index_paths_are_portable_from_nested_pages(self):
+        self.write("""@page Home | /
+@section Homepage
+[Guide](/docs/guide/index.html#chapter)
+@page Guide | /docs/guide/
+@section Chapter
+[Home](/index.html?view=full&mode=read#homepage)
+[Same](/docs/guide/index.html#chapter)
+""")
+        pages = scriptobello.render_pages(self.source)
+        self.assertIn('href="docs/guide/index.html#chapter"', pages["index.html"])
+        guide = pages["docs/guide/index.html"]
+        self.assertIn('href="../../index.html?view=full&amp;mode=read#homepage"', guide)
+        self.assertIn('href="index.html#chapter"', guide)
+        self.assertEqual(scriptobello.validate(self.source), [])
+        self.write("@hero Home\n[Missing](/unpublished/index.html)")
+        self.assertTrue(scriptobello.validate(self.source))
+
     def test_mobile_navigation_is_native_and_has_current_page(self):
         self.write("""@title <Docs>
 @runtime static
