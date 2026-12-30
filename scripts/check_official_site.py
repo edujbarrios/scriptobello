@@ -20,6 +20,60 @@ class QuietHandler(WSGIRequestHandler):
         pass
 
 
+def assert_home_prose(page):
+    """Cover the release paragraph and workflow list on the actual home page."""
+    main = page.locator("main")
+    release = main.locator(":scope > p").filter(has_text="Available on PyPI")
+    expect(release).to_have_count(1)
+    expect(release).to_have_css("text-align", "justify")
+    # Auto is the browser's normal last-line alignment when text-align-last
+    # is not supported. Either way a short last line is never stretched.
+    expect(release).to_have_css("text-align-last", re.compile(r"^(start|auto)$"))
+    workflow = main.locator(":scope > ul > li")
+    expect(workflow).to_have_count(6)
+    for item in workflow.all():
+        expect(item).to_have_css("text-align", "justify")
+    expect(page.locator(".hero")).to_have_css("text-align", "center")
+    expect(page.locator(".card p").first).to_have_css("text-align", re.compile(r"^(start|left|-webkit-auto)$"))
+    expect(page.locator(".button").first).to_have_css("text-align", "center")
+    expect(page.get_by_role("heading", name="A publishing workflow built for Python")).to_have_css(
+        "text-align", re.compile(r"^(start|left|-webkit-auto)$"))
+
+
+def assert_mobile_back_to_top(page):
+    link = page.get_by_role("link", name="Back to top", exact=True)
+    link.tap()
+    expect(page).to_have_url(re.compile("#main-content$"))
+    expect(page.locator("main")).to_have_css("outline-style", "none")
+
+
+def check_iphone(playwright, base):
+    """Exercise iPhone-sized layout in WebKit, not only mobile Chromium."""
+    webkit = playwright.webkit.launch()
+    try:
+        device = dict(playwright.devices["iPhone 13 Mini"])
+        device.pop("default_browser_type", None)
+        device["viewport"] = {"width": 375, "height": 812}
+        phone = webkit.new_page(**device)
+        response = phone.goto(base)
+        assert response and response.ok
+        assert_home_prose(phone)
+        assert_no_horizontal_overflow(phone)
+        phone.screenshot(path=str(CAPTURES / "official-home-iphone.png"),
+                         full_page=True, scale="css", animations="disabled")
+        phone.locator("main > ul").screenshot(
+            path=str(CAPTURES / "official-workflow-iphone.png"), scale="css")
+        phone.locator("main > p").filter(has_text="Available on PyPI").screenshot(
+            path=str(CAPTURES / "official-intro-iphone.png"), scale="css")
+        assert_mobile_back_to_top(phone)
+        phone.get_by_role("button", name="Switch to light mode").tap()
+        expect(phone.locator("html")).to_have_attribute("data-theme", "light")
+        assert_home_prose(phone)
+        assert_no_horizontal_overflow(phone)
+    finally:
+        webkit.close()
+
+
 def main():
     sys.path.insert(0, str(ROOT))
     from website.runtime import create_official_app
@@ -45,6 +99,7 @@ def main():
             expect(page.locator(".brand")).to_have_text("ScriptoBello")
             expect(page.locator("main")).to_have_attribute("data-text-align", "justify")
             expect(page.locator("main > p").first).to_have_css("text-align", "justify")
+            assert_home_prose(page)
             expect(page.locator(".card p").first).to_have_css("text-align", "start")
             expect(page.locator("main > .callout > p").first).to_have_css("text-align", "justify")
             # With both navigation columns visible, the main reading area is
@@ -58,10 +113,22 @@ def main():
             assert_no_horizontal_overflow(page)
             page.set_viewport_size({"width": 1440, "height": 900})
             page.goto(base)
+            # Keyboard users still land on the main landmark, with a local
+            # focus cue instead of an outline around the whole scrolling page.
+            skip = page.get_by_role("link", name="Skip to content")
+            page.keyboard.press("Tab")
+            expect(skip).to_be_focused()
+            skip.press("Enter")
+            main = page.locator("main")
+            expect(main).to_be_focused()
+            expect(main).to_have_css("outline-style", "none")
+            expect(main.locator(":scope > :first-child")).to_have_css("outline-style", "solid")
+            page.goto(base)
             back_to_top = page.get_by_role("link", name="Back to top", exact=True)
             expect(back_to_top).to_have_attribute("href", "#main-content")
             back_to_top.click()
             expect(page).to_have_url(re.compile("#main-content$"))
+            expect(page.locator("main")).to_have_css("outline-style", "none")
             page.goto(base)
             expect(page.locator(".brand-logo")).to_be_visible()
             assert_embedded_image(page.locator(".brand-logo"))
@@ -340,8 +407,11 @@ def main():
             response = mobile.goto(base)
             assert response and response.ok
             expect(mobile.locator("html")).to_have_attribute("data-theme", "dark")
-            expect(mobile.locator("main > p").first).to_have_css("text-align", "start")
-            expect(mobile.locator("main > .callout > p").first).to_have_css("text-align", "start")
+            assert_home_prose(mobile)
+            expect(mobile.locator("main > p").first).to_have_css("text-align", "justify")
+            expect(mobile.locator("main > .callout > p").first).to_have_css("text-align", "justify")
+            assert_mobile_back_to_top(mobile)
+            mobile.goto(base)
             assert_no_horizontal_overflow(mobile)
             mobile_cards = mobile.locator(".link-card")
             assert mobile_cards.nth(1).bounding_box()["y"] > mobile_cards.first.bounding_box()["y"]
@@ -408,11 +478,12 @@ def main():
             assert_no_horizontal_overflow(mobile)
             mobile.screenshot(path=str(CAPTURES / "official-404-mobile.png"), animations="disabled")
             browser.close()
+            check_iphone(playwright, base)
     finally:
         server.shutdown()
         server.server_close()
         thread.join()
-    print("Official documentation: desktop, mobile, themes, generated API and legal footer passed.")
+    print("Official documentation: desktop, mobile Chromium and iPhone WebKit, themes, generated API and legal footer passed.")
 
 
 if __name__ == "__main__":

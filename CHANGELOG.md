@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix opt-in justification on narrow screens and ordinary Markdown lists, retaining normal last-line alignment and the existing layout. Remove the full-page focus outline while preserving keyboard focus cues for skip and back-to-top links.
+
 - Extend responsive prose justification to medium-width documentation columns and full-width explanatory blocks; simplify the README to a minimal getting-started example.
 
 - Rewrite explicit generated `/route/index.html` links to portable relative paths, retaining queries and section fragments on nested pages.

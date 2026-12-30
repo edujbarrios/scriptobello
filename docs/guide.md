@@ -397,7 +397,7 @@ Browser integration tests are written in Python with Playwright, including theme
 
 ```bash
 python -m pip install ".[dev]"
-python -m playwright install chromium
+python -m playwright install chromium webkit
 python scripts/check_browser.py
 python scripts/check_official_site.py
 ```
@@ -547,7 +547,7 @@ These macros write explicitly opted-in data into the root of the static site and
 
 Use `@file-tree paths | Package structure` with a Python list of relative path strings; trailing slashes identify directories. It does not read the filesystem. Use `@endpoint GET | /v1/projects/{id} | Retrieve a project` followed by Markdown or nested components and `@end` for inert HTTP documentation. The heading has an automatically generated section anchor. Add `@shortcut Ctrl+K | Search` for keyboard controls. See the [live example](https://scriptobello.vercel.app/authoring/#technical-documentation-components).
 
-Use `@text-align justify` to justify long-form prose where the content has sufficient width. The default is `@text-align start`; override either setting on individual pages with `@page-text-align start|justify`. Narrow layouts keep start alignment automatically. Headings, cards, tables, lists, code, and navigation retain their original alignment. `@back-to-top on` adds a native link to the beginning of each page's main content (off by default), including script-free sites.
+Use `@text-align justify` to justify paragraphs and ordinary Markdown list items on desktop and mobile. The last line remains start-aligned, with automatic language-aware hyphenation where supported. The default is `@text-align start`; override either setting on individual pages with `@page-text-align start|justify`. Headings, cards, tables, checklists, code blocks and navigation retain their original alignment. `@back-to-top on` adds a native link to the beginning of each page's main content (off by default), including script-free sites.
 
 Use `@width wide` after a page directive to expand the main content area for dashboards and tables. The default `@width normal` preserves previous layouts. All these components work with `@runtime static`.
 
