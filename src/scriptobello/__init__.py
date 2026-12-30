@@ -205,6 +205,8 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
                 "width": page.width,
                 "text_align": page.text_align or document.text_align,
                 "hero_style": page.hero_style,
+                "section_style": page.section_style,
+                "seo_overrides": dict(page.seo),
                 "heading_links": page.heading_links,
                 "updated": page.updated,
                 "explicit_anchors": sorted(page.explicit_ids),

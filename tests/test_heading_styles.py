@@ -85,11 +85,37 @@ class HeadingStylesTests(unittest.TestCase):
         self.assertNotIn("<script", pages["index.html"])
         self.assertFalse(_Links(pages["other/index.html"]).anchors)
 
+    def test_section_style_is_page_specific_and_native(self):
+        pages = self.render("""# @runtime static
+# @page Home | /
+# @section-style accent
+# @heading-links on
+# @section One
+# @page Other | /other/
+# @section-style plain
+# @heading 2 | Two | Context
+# @page Default | /default/
+# @section Three
+""", source_format="python")
+        for route, style, title in (("index.html", "accent", "One"),
+                                    ("other/index.html", "plain", "Two"),
+                                    ("default/index.html", "line", "Three")):
+            html = pages[route]
+            self.assertIn(f'data-section-style="{style}"', html)
+            self.assertIn(f'<h2 id="{title.lower()}">{title}</h2>', html)
+            self.assertNotIn("<script", html)
+        self.assertEqual([page["section_style"] for page in
+                          scriptobello.inspect_document(self.source)["pages"]],
+                         ["accent", "plain", "line"])
+        self.assertEqual(scriptobello.validate(self.source), [])
+
     def test_invalid_macros_have_source_line(self):
         for invalid in ("@hero-style wrong", "@heading-links maybe", "@heading 1 | No",
                         "@heading 3 | | Description", "@subsection | Description",
                         "@card Box\n@heading-links on\n@end",
-                        "@hero-style banner\n@page Home | /"):
+                        "@hero-style banner\n@page Home | /", "@section-style unknown",
+                        "@card Box\n@section-style accent\n@end",
+                        "@section-style plain\n@page Home | /"):
             with self.subTest(invalid=invalid):
                 self.source.write_text(invalid, encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, r"web.py:\d+:"):

@@ -34,6 +34,7 @@ Second body.
 @end
 @end
 @page Docs | /docs/
+@section-style accent
 @section Unique documentation heading
 Searchable content.
 
@@ -46,6 +47,7 @@ READING_SPACE
 @section Final documentation section
 The end of the guide.
 @page Terms | /terms/ | hidden
+@section-style plain
 @section Terms of use
 Legal content.
 """.replace("READING_SPACE", "\n\n".join([
@@ -89,6 +91,8 @@ def main():
                 assert_clipboard(page, 'print("Hello")')
                 # Responsive layout and keyboard search should work at narrow viewport.
                 page.set_viewport_size({"width": 390, "height": 844})
+                reading = page.locator("main").bounding_box()
+                assert reading and reading["x"] >= 23 and 390 - reading["x"] - reading["width"] >= 23
                 first = page.locator(".columns .card").nth(0).bounding_box()
                 second = page.locator(".columns .card").nth(1).bounding_box()
                 assert first and second and abs(first["x"] - second["x"]) < 1
@@ -121,7 +125,10 @@ def main():
                 page.keyboard.press("ArrowUp")
                 expect(search).to_be_focused()
                 page.keyboard.press("Enter")
-                expect(page.get_by_role("heading", name="Unique documentation heading")).to_be_visible()
+                heading = page.get_by_role("heading", name="Unique documentation heading")
+                expect(heading).to_be_visible()
+                expect(heading).to_have_css("border-inline-start-width", "3px")
+                expect(page.locator("main")).to_have_attribute("data-section-style", "accent")
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
                 expect(page.locator(".code-language")).to_have_text("JavaScript")
                 expect(page.locator(".syntax-keyword")).to_have_text("const")
@@ -141,6 +148,7 @@ def main():
                 expect(page.locator(".footer-copyright")).to_have_text("© 2026 Example")
                 footer.get_by_role("link", name="Terms").click()
                 expect(page.get_by_role("heading", name="Terms of use")).to_be_visible()
+                expect(page.locator("main")).to_have_attribute("data-section-style", "plain")
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
                 expect(footer.get_by_role("link", name="Terms")).to_have_attribute("aria-current", "page")
                 page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Docs").click()

@@ -10,8 +10,26 @@ from .source import _DIRECTIVES
 _QUICK_SYNTAX = {
     "title": "@title My site",
     "color": "@color #40E0D0",
+    "copyright": "@copyright 2026 | Your name",
+    "rights": "@rights All rights reserved",
+    "license": "@license MIT",
+    "terms": "@terms /terms/",
+    "privacy": "@privacy /privacy/",
+    "cookies": "@cookies /cookies/",
+    "legal": "@legal /legal/",
+    "contact": "@contact hello@example.com",
+    "footer-link": "@footer-link Source | https://example.com/project",
+    "base-url": "@base-url https://example.com/docs/",
+    "robots": "@robots noindex",
+    "seo-title": "@seo-title Documentation",
+    "seo-description": "@seo-description Learn how to use this project",
+    "download-data": "@download-data sales.csv | sales | Download sales",
     "hero": "@hero Title | Subtitle",
     "hero-style": "@hero-style minimal",
+    "section-style": "@section-style accent",
+    "page-seo-title": "@page-seo-title Installation guide",
+    "page-seo-description": "@page-seo-description Install and configure the library",
+    "page-seo-image": "@page-seo-image https://example.com/guide.png",
     "page": "@page Guide | /guide/",
     "section": "@section Overview",
     "subsection": "@subsection Details",
@@ -47,7 +65,8 @@ def get_schema() -> dict:
 
     Notes:
         No document is read or executed. Macro examples describe a subset of
-        the grammar; the source checker remains the authoritative validator.
+        the grammar; native-compatible examples also include comment syntax.
+        The source checker remains the authoritative validator.
     """
     import scriptobello
 
@@ -61,6 +80,8 @@ def get_schema() -> dict:
         "macros": [
             {"name": name, "directive": "@" + name,
              **({"example": _QUICK_SYNTAX[name]} if name in _QUICK_SYNTAX else {}),
+             **({"native_example": "\n".join("# " + line for line in _QUICK_SYNTAX[name].splitlines())}
+                if name in _QUICK_SYNTAX and name not in {"python", "exec", "code"} else {}),
              "formats": ["dsl"] if name in {"python", "exec", "code"} else ["dsl", "python"]}
             for name in sorted(_DIRECTIVES | {"python"})
         ],

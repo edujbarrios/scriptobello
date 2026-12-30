@@ -139,7 +139,7 @@ Use the actual public URL with `@base-url https://example.com/docs/` and give ea
 @seo-image https://example.com/preview.png
 ```
 
-These optional site-wide macros enable Open Graph previews without requiring a base URL, or customize the existing metadata when one is present. The SEO title leaves the browser title unchanged. The SEO description overrides all page descriptions; omit it to retain page-specific summaries. Images must use absolute HTTP(S) URLs without credentials or whitespace. No image is fetched by ScriptoBello.
+These optional site-wide macros enable Open Graph previews without requiring a base URL, or customize the existing metadata when one is present. The SEO title leaves the browser title unchanged. The SEO description overrides all page descriptions; omit it to retain page-specific summaries. Development builds support `@page-seo-title`, `@page-seo-description`, and `@page-seo-image` after the page directive to override site-wide social settings for that page only. The browser title remains unchanged; the image must be an absolute HTTP(S) URL. Images must use absolute HTTP(S) URLs without credentials or whitespace. No image is fetched by ScriptoBello.
 
 
 ### Explicit modification dates in a sitemap

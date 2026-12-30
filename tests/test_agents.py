@@ -34,6 +34,23 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout), schema)
         self.assertNotEqual(self.cli().returncode, 0)
 
+    def test_native_examples_and_legal_macro_discovery(self):
+        macros = {item["name"]: item for item in scriptobello.get_schema()["macros"]}
+        legal_names = ("copyright", "rights", "license", "terms", "privacy",
+                       "cookies", "legal", "contact", "footer-link")
+        for name in legal_names:
+            self.assertIn("example", macros[name])
+            self.assertIn("native_example", macros[name])
+        for item in macros.values():
+            if "example" in item and "python" in item["formats"]:
+                self.assertEqual(item["native_example"],
+                                 "\n".join("# " + line for line in item["example"].splitlines()))
+            else:
+                self.assertNotIn("native_example", item)
+        self.source.write_text("\n".join(macros[name]["native_example"] for name in legal_names)
+                               + "\n# @hero Native site\n", encoding="utf-8")
+        self.assertTrue(scriptobello.diagnose_document(self.source, source_format="python")["ok"])
+
     def test_diagnose_valid_does_not_execute(self):
         source = """@title Agent report
 @python
