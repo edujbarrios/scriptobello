@@ -263,20 +263,26 @@ main h1:target,main h2:target,main h3:target,main h4:target{color:var(--accent)}
 .chart .chart-legend .chart-line-swatch{width:1.75rem;height:.75rem;min-width:0;max-width:none;flex:none;margin:0}
 @media print{.chart-legend li{break-inside:avoid}}
 
-/* Prose alignment is opt-in. Keep short measures, code and UI labels readable. */
-main[data-text-align]{container-type:inline-size}
+/* Opt-in justification adjusts prose, not the page layout. It applies on mobile too. */
 main[data-text-align] > p:not(.lead,.date-note){text-align:start;text-wrap:pretty;max-inline-size:82ch}
-@container (min-width:30rem){
-  main[data-text-align=justify] > p:not(.lead,.date-note):not(:has(>.button)),
-  main[data-text-align=justify] > blockquote > p,
-  main[data-text-align=justify] > .tabs > .tab-panel > p,
-  main[data-text-align=justify] > .admonition > .admonition-body > p,
-  main[data-text-align=justify] > .callout > p,
-  main[data-text-align=justify] > .details > .details-body > p,
-  main[data-text-align=justify] > .faq-list > .faq-question > .faq-answer > p{
-    text-align:justify;text-align-last:start;text-justify:inter-word;hyphens:auto;text-wrap:wrap
-  }
+main[data-text-align=justify] > p:not(.lead,.date-note),
+main[data-text-align=justify] > :is(ul,ol):not([class]) li:not(.task-item),
+main[data-text-align=justify] > blockquote > p,
+main[data-text-align=justify] > .tabs > .tab-panel > p,
+main[data-text-align=justify] > .admonition > .admonition-body > p,
+main[data-text-align=justify] > .callout > p,
+main[data-text-align=justify] > .details > .details-body > p,
+main[data-text-align=justify] > .faq > .faq-list > .faq-question > .faq-answer > p{
+  text-align:justify;text-align-last:start;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;text-wrap:wrap
 }
+main[data-text-align=justify] > p:has(>.button),
+main[data-text-align=justify] > :is(ul,ol):not([class]) .task-item{text-align:start}
+main[data-text-align=justify] code{-webkit-hyphens:none;hyphens:none}
+/* Keep the main landmark focusable for skip/back-to-top links without a
+   browser-default outline around the entire document. Indicate keyboard
+   focus locally at the beginning of the main content instead. */
+main:focus{outline:none}
+main:focus-visible>:first-child{outline:2px solid var(--accent);outline-offset:3px}
 .back-to-top{display:flex;justify-content:flex-end;margin:2.2rem 0 0;padding-top:1rem;border-top:1px solid var(--line)}
 .back-to-top a{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.4rem .8rem;border:1px solid var(--line);border-radius:.55rem;color:var(--muted);font-size:.86rem;font-weight:650;text-align:start}
 .back-to-top a>span{color:var(--accent);font-size:1.05rem}
