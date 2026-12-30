@@ -266,11 +266,14 @@ main h1:target,main h2:target,main h3:target,main h4:target{color:var(--accent)}
 /* Prose alignment is opt-in. Keep short measures, code and UI labels readable. */
 main[data-text-align]{container-type:inline-size}
 main[data-text-align] > p:not(.lead,.date-note){text-align:start;text-wrap:pretty;max-inline-size:82ch}
-@container (min-width:40rem){
+@container (min-width:30rem){
   main[data-text-align=justify] > p:not(.lead,.date-note):not(:has(>.button)),
   main[data-text-align=justify] > blockquote > p,
   main[data-text-align=justify] > .tabs > .tab-panel > p,
-  main[data-text-align=justify] > .admonition > .admonition-body > p{
+  main[data-text-align=justify] > .admonition > .admonition-body > p,
+  main[data-text-align=justify] > .callout > p,
+  main[data-text-align=justify] > .details > .details-body > p,
+  main[data-text-align=justify] > .faq-list > .faq-question > .faq-answer > p{
     text-align:justify;text-align-last:start;text-justify:inter-word;hyphens:auto;text-wrap:wrap
   }
 }

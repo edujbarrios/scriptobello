@@ -1,4 +1,4 @@
-"""Keep the visual README examples in sync with their runnable files."""
+"""Keep the concise README and dashboard examples in sync with their runnable files."""
 from pathlib import Path
 import re
 import unittest
@@ -20,9 +20,13 @@ class ReadmeTests(unittest.TestCase):
         self.assertEqual(len(blocks), 1)
         source = example.read_text(encoding="utf-8").rstrip()
         self.assertEqual(blocks[0], source)
-        for macro in ("@section Overview", "@section Monthly activity", "@section Performance vs target", "@metric", "@chart bar", "@chart donut", "@chart-series line"):
-            self.assertIn(macro, source)
-        self.assertIn(source, (ROOT / "website/scriptobello_web.py").read_text(encoding="utf-8"))
+        self.assertLessEqual(len(source.splitlines()), 10)
+        self.assertLessEqual(len(readme.splitlines()), 60)
+        website = (ROOT / "website/scriptobello_web.py").read_text(encoding="utf-8")
+        self.assertIn(source, website)
+        dashboard = ROOT / "examples/dashboard_quickstart.py"
+        self.assertIn("examples/dashboard_quickstart.py", readme)
+        self.assertIn(dashboard.read_text(encoding="utf-8").rstrip(), website)
 
     def test_install_create_run_order_matches_website(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -39,10 +43,9 @@ class ReadmeTests(unittest.TestCase):
     def test_all_readme_screenshots_are_present(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         images = re.findall(r"docs/images/[\w-]+\.png", readme)
-        self.assertEqual(set(images), {"docs/images/quickstart-dark.png",
-                                       "docs/images/quickstart-light.png",
-                                       "docs/images/quickstart-mobile.png"})
-        for image in images:
+        self.assertEqual(set(images), {"docs/images/quickstart-dark.png"})
+        for image in ("docs/images/quickstart-dark.png", "docs/images/quickstart-light.png",
+                      "docs/images/quickstart-mobile.png"):
             with self.subTest(image=image):
                 data = (ROOT / image).read_bytes()
                 self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))

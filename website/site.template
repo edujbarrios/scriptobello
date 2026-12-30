@@ -104,7 +104,7 @@ Open the local address it prints. Your site reloads as you save changes.
 @callout tip | This documentation site is generated from one standalone scriptobello_web.py file.
 
 @actions
-@button Try the README example | /data/#one-file-quickstart
+@button Try the dashboard example | /data/#one-file-quickstart
 @button Deployment guide | /publishing/ | secondary
 @end
 
@@ -642,7 +642,7 @@ Replace the example records with your own Python data. Change the site color or 
 @button Complete report source | https://github.com/edujbarrios/scriptobello/blob/main/examples/readme_charts.py | secondary
 
 @section One-file quickstart
-The README example combines computed metrics with three chart types from one dataset. Save the Python document below, then run `python -m scriptobello web.py`.
+This dashboard example combines computed metrics with three chart types from one dataset. Save the Python document below, then run `python -m scriptobello web.py`.
 
 ```python
 import scriptobello
@@ -713,7 +713,6 @@ Monthly sales rose throughout the quarter, exceeding the target in February and 
 @chart-series line | quick_sales | Month | Sales, Target | Sales vs target
 
 @page API reference | /api/
-@page-text-align start
 @nav-group Reference
 @hero-style minimal
 @heading-links on
