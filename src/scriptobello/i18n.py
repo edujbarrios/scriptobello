@@ -41,6 +41,7 @@ _ES = {
     "Blocked": "Bloqueado",
     "{completed} of {total} completed": "{completed} de {total} completados",
     "Skip to content": "Saltar al contenido",
+    "Jump to section": "Ir a la sección",
     "On this page": "En esta página",
     "Footnotes": "Notas al pie",
     "Footnote {number}": "Nota al pie {number}",

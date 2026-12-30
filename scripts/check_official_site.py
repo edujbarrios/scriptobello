@@ -68,6 +68,10 @@ def check_iphone(playwright, base):
         response = phone.goto(base)
         assert response and response.ok
         assert_home_prose(phone)
+        shortcuts = phone.get_by_role("navigation", name="Jump to section")
+        first_step = shortcuts.get_by_role("link", name="Your first page", exact=True)
+        expect(first_step).to_have_attribute("href", "#your-first-page")
+        assert first_step.bounding_box()["height"] >= 44
         assert_mobile_reading_gutters(phone)
         assert_no_horizontal_overflow(phone)
         phone.screenshot(path=str(CAPTURES / "official-home-iphone.png"),

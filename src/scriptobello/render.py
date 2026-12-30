@@ -499,6 +499,20 @@ main[data-text-align=justify]>.accordion>.accordion-list>.accordion-panel>.accor
 @media(max-width:420px){.hero .hero-actions{align-items:stretch;flex-direction:column}.hero .hero-actions p{width:100%}.hero .hero-actions .button{width:100%}}
 @media print{.hero[data-style=spotlight]{background:transparent}.hero-actions{display:none!important}}
 
+/* Page-local section shortcuts and long-form reading. */
+@media screen{.layout.is-reading main{max-width:42rem}}
+nav.section-index{display:block;max-width:none;padding:0;margin:1.35rem 0}
+.section-index ul{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0}
+.section-index li{margin:0;min-width:0;max-width:100%}
+.section-index a{display:flex;align-items:center;min-height:44px;padding:.55rem .85rem;border:1px solid var(--line);border-radius:.65rem;background:var(--surface);font-size:.92rem;font-weight:600;line-height:1.4;overflow-wrap:anywhere;white-space:normal}
+.section-index a:hover,.section-index a:focus-visible{background:var(--hero);border-color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+.section-index[data-style=list] ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+.section-index[data-style=list] a{height:100%;justify-content:space-between;gap:.75rem}
+.section-index[data-style=list] a::after{content:"";flex:none;width:.45rem;height:.45rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+main :is(h2,h3,h4):target{scroll-margin-block-start:1.5rem;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.22em;text-decoration-thickness:2px}
+@media(max-width:480px){.section-index ul{display:grid;grid-template-columns:minmax(0,1fr)}}
+@media print{nav.section-index{display:none}main :is(h2,h3,h4):target{text-decoration:none}}
+
 /* Compact resource navigation and reusable content banners. */
 .content-banner{min-width:0;margin:1.75rem 0;padding:clamp(1.15rem,3vw,2rem);border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
 .content-banner[data-tone=accent]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface))}
@@ -643,6 +657,15 @@ class RenderedPage:
     page: Page
     nav: Navigation
     content: str
+    index_offset: int | None = None
+
+    def with_index(self) -> str:
+        # Keep generated navigation out of search excerpts and indexed terms.
+        if self.index_offset is None:
+            return self.content
+        style = next(block.value for block in self.page.blocks if block.kind == "section-index")
+        return (self.content[:self.index_offset] + self.nav.section_index(style)
+                + self.content[self.index_offset:])
 
 
 def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPage:
@@ -968,13 +991,18 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
         except ValueError as exc:
             raise ValueError(f"Line {block.line}: {exc}") from exc
 
-    content = [render_block(block) for block in page.blocks]
+    content = [None if block.kind == "section-index" else render_block(block) for block in page.blocks]
     if page_date and first_hero is None:
         # Keep a top-of-page breadcrumb trail first even without a hero.
         index = 1 if page.blocks and page.blocks[0].kind == "breadcrumbs" else 0
         content.insert(index, page_date)
     content.append(nav.notes.render(nav, inline))
-    return RenderedPage(page, nav, "".join(content))
+    offset = None
+    if None in content:
+        position = content.index(None)
+        offset = sum(len(part) for part in content[:position])
+        content.pop(position)
+    return RenderedPage(page, nav, "".join(content), offset)
 
 
 def legal_footer(doc: Document, nav: Navigation) -> str:
@@ -1038,6 +1066,8 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
         layout += " has-sidebar"
     if page.width == "wide":
         layout += " is-wide"
+    elif page.width == "reading":
+        layout += " is-reading"
     head_metadata = metadata(doc, page)
     brand_icon, favicon = "", ""
     if doc.logo:
@@ -1086,7 +1116,7 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
 <html lang="{escape(doc.language, quote=True)}" data-theme="{doc.theme}" data-theme-key="{escape(doc.title, quote=True)}"{runtime_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page_title(doc, page))}</title>{head_metadata}{favicon}{head_script}<style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{header_label}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a>{top_links}{nav_tools}</nav></header>
-<div class="{layout}">{side_links}<main id="main-content" tabindex="-1" data-text-align="{text_align}" data-section-style="{page.section_style}" data-density="{page.density}">{item.content}{pagination}{back_to_top}</main>{toc}</div><footer>{footer}</footer>
+<div class="{layout}">{side_links}<main id="main-content" tabindex="-1" data-text-align="{text_align}" data-section-style="{page.section_style}" data-density="{page.density}">{item.with_index()}{pagination}{back_to_top}</main>{toc}</div><footer>{footer}</footer>
 {runtime_scripts}</body></html>"""
 
 

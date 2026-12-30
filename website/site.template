@@ -52,6 +52,8 @@ Documentation for **ScriptoBello @@VERSION@@**.
 
 @include content/release-status.md
 
+@section-index list
+
 @banner Keep a local copy | neutral
 Download the complete Python source of this documentation to explore how ScriptoBello generates its own website.
 @button Download this document | /scriptobello_web.py | ghost
@@ -817,6 +819,7 @@ After reviewing the document and its dependencies as trusted, audit local links 
 @include content/publishing.md
 
 @page Release notes | /releases/
+@width reading
 @nav-group Project
 @hero-style minimal
 @heading-links on

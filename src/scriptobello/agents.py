@@ -31,6 +31,8 @@ _QUICK_SYNTAX = {
     "hero-image": "@hero-image cover.png | Screenshot of the project",
     "hero-action": "@hero-action Get started | /guide/ | primary",
     "section-style": "@section-style accent",
+    "section-index": "@section-index inline",
+    "width": "@width reading",
     "page-density": "@page-density compact",
     "banner": "@banner Ready to start? | accent\nRead the guide.\n@button Open guide | /guide/\n@end",
     "link-list": "@link-list Resources\n@link-item Guide | /guide/ | Installation instructions\n@end",

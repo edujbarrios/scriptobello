@@ -160,6 +160,18 @@ class Navigation:
     def url(self, url: str) -> str:
         return safe_url(url, current=self.current, routes=self.routes, assets=self.assets)
 
+    def section_index(self, style: str) -> str:
+        """Link to the resolved H2 anchors, including explicit and duplicate IDs."""
+        links = "".join(
+            f'<li><a href="#{escape(item.anchor, quote=True)}">{escape(item.label)}</a></li>'
+            for item in self.headings if item.level == 2 and item.label.strip()
+        )
+        if not links:
+            return ""
+        label = escape(self.tr("Jump to section"), quote=True)
+        return (f'<nav class="section-index" data-style="{escape(style, quote=True)}" aria-label="{label}">'
+                f'<ul>{links}</ul></nav>')
+
     def toc(self, depth: int = 4) -> str:
         entries = [item for item in self.headings if 2 <= item.level <= depth]
         if not entries:
