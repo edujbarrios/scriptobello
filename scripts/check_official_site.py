@@ -92,7 +92,7 @@ def main():
             response = page.goto(base)
             assert response and response.ok
             assert response.headers["x-scriptobello-runtime"] == "python"
-            expect(page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
+            expect(page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
             expect(page.locator(".hero")).to_have_attribute("data-style", "banner")
             assert "--seed:#40E0D0;" in page.locator("style").text_content()
@@ -159,9 +159,19 @@ def main():
             expect(steps.nth(1)).to_contain_text("import scriptobello")
             expect(steps.nth(2)).to_contain_text("python -m scriptobello hello.py")
             cards = page.locator(".link-card")
-            expect(cards).to_have_count(3)
+            expect(cards).to_have_count(7)
+            expect(page.get_by_role("heading", name="What's new and where to find it")).to_be_visible()
+            for title, destination in (
+                ("Python API", "api/index.html"),
+                ("Authoring reference", "authoring/index.html"),
+                ("AI agent resources", "agents/index.html"),
+                ("Publishing and validation", "publishing/index.html"),
+            ):
+                card = cards.filter(has_text=title)
+                expect(card).to_have_count(1)
+                expect(card).to_have_attribute("href", destination)
             assert abs(cards.nth(0).bounding_box()["y"] - cards.nth(1).bounding_box()["y"]) < 2
-            cards.first.focus()
+            cards.filter(has_text="Create a website").focus()
             page.keyboard.press("Enter")
             expect(page.get_by_role("heading", name="Authoring and components")).to_be_visible()
             page.goto(base)
@@ -204,7 +214,7 @@ def main():
             expect(page.locator('.hero .date-note[data-kind="page-updated"] time')).to_have_attribute("datetime", "2026-12-29")
             trail.get_by_role("link", name="Home", exact=True).focus()
             page.keyboard.press("Enter")
-            expect(page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
+            expect(page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
             page.goto(base + "authoring/#publication-dates-and-breadcrumbs")
             date_heading = page.get_by_role("heading", name="Publication dates and breadcrumbs", exact=True)
             expect(date_heading).to_be_visible()
@@ -363,7 +373,7 @@ def main():
             expect(fallback_page.get_by_role("navigation", name="Breadcrumb")).to_be_visible()
             expect(fallback_page.locator('.date-note[data-kind="updated"] time[datetime="2026-12-29"]')).to_have_count(2)
             fallback_page.get_by_role("navigation", name="Breadcrumb").get_by_role("link", name="Home").click()
-            expect(fallback_page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
+            expect(fallback_page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
             fallback_page.goto(base + "authoring/#heading-styles-and-section-links")
             fallback_page.get_by_role("link", name="Link to section: A readable subsection", exact=True).click()
             expect(fallback_page).to_have_url(re.compile("#a-readable-subsection$"))
@@ -401,7 +411,7 @@ def main():
             assert_no_horizontal_overflow(page)
             page.screenshot(path=str(CAPTURES / "official-404.png"), animations="disabled")
             page.get_by_role("link", name="Back to home").click()
-            expect(page.get_by_role("heading", name="Write Python. Publish the web.")).to_be_visible()
+            expect(page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
             assert not errors, errors
             mobile = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="light", is_mobile=True, has_touch=True)
             response = mobile.goto(base)
