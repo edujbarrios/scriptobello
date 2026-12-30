@@ -27,6 +27,25 @@ Metadata directives apply to the entire site.
 
 Known internal links are rewritten to relative index.html paths for portable static hosting. Heading anchors and a table of contents are generated automatically.
 
+## Section shortcuts and reading width
+
+In development builds, place `@section-index inline` where readers should see a row of shortcuts. Choose `@section-index list` for longer titles. Both layouts stack on narrow phones and work without JavaScript. The [homepage](/) shows the list layout.
+
+```python
+@width reading
+@toc off
+@hero Field notes
+@section-index inline
+@section Observations
+Record what you saw.
+@heading-id 2 | next | Next steps
+Plan the next visit.
+```
+
+The index uses every level-two heading on the page, including Markdown headings, in document order. It follows custom IDs and disambiguates repeated headings. It disappears when there are no matching headings. Use it once per page outside layout blocks. The sidebar table of contents remains independently configurable.
+
+For articles, `@width reading` limits the main column to 42 rem on screen. It keeps the existing phone gutters and leaves print layout unchanged. The [release notes](/releases/) use this setting.
+
 ## Responsive UI compositions
 
 - `@grid compact|balanced|spacious` creates an automatically wrapping grid (balanced by default). Each direct child block is a cell; close with `@end`.

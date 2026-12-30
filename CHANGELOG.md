@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add automatic section shortcuts in inline and list layouts, visible fragment targets and a narrower reading width for articles.
+
 - Add script-free compact resource navigation, neutral and accent content banners, and page-specific compact spacing. Showcase the components on the official documentation site.
 
 - Add spotlight heroes, page-specific hero alignment, plain-text eyebrow labels, portable calls to action, responsive hero images, and ghost buttons. Showcase the composed hero on the development documentation homepage.

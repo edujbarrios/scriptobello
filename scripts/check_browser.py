@@ -60,6 +60,8 @@ Choose a destination.
 @end
 @page Docs | /docs/
 @page-density compact
+@width reading
+@section-index inline
 @page-browser-title Documentation test
 @section-style accent
 @section Unique documentation heading
@@ -243,6 +245,10 @@ def main():
                 fallback.get_by_role("link", name="Docs").click()
                 expect(fallback.locator(".toc-disclosure").get_by_role("link", name="Final documentation section")).to_be_visible()
                 expect(fallback.locator(".toc-disclosure [aria-current]")).to_have_count(0)
+                shortcuts = fallback.get_by_role("navigation", name="Ir a la sección")
+                shortcuts.get_by_role("link", name="Final documentation section").click()
+                expect(fallback).to_have_url(re.compile("#final-documentation-section$"))
+                expect(fallback.locator("main h2:target")).to_have_text("Final documentation section")
                 noscript.close()
                 static = SOURCE.replace("@title Browser demo", "@title Browser demo\n@runtime static\n@theme light")
                 source.write_text(static, encoding="utf-8")
