@@ -218,7 +218,9 @@ Use a page-level setting immediately after its page directive (or before content
 - `@heading 2|3|4 | Title | Optional description` and `@subsection Title | Optional description` use real headings with stable unique anchors. The latter is a shortcut for level 3.
 - `@heading-links on` adds keyboard-focusable links beside level 2–4 headings, including Markdown and generated reference headings. Turn it off with `@heading-links off` (the default).
 
-Descriptions accept inline Markdown and appear in the search index, while only the heading title appears in the table of contents. All four directives work in native Python comment mode and without runtime scripts.
+Descriptions accept inline Markdown and appear in the search index, while only the heading title appears in the table of contents. These directives work in native Python comment mode and without runtime scripts.
+
+Development builds add a page-level section treatment: `@section-style line` (default divider), `@section-style plain` (no divider), or `@section-style accent` (a theme-colored vertical rule). The H2 headings, descriptions and anchors retain their semantics. Mobile pages also receive wider, responsive reading gutters.
 
 
 ## Section and page dates

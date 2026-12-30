@@ -32,11 +32,37 @@ class SEOTests(unittest.TestCase):
         self.assertIn('property="og:description" content="Specific"', html)
         self.assertIn('name="robots" content="noindex, nofollow"', html)
 
+    def test_page_social_overrides_and_fallbacks(self):
+        pages = self.render("""@title Library
+@seo-title Site preview
+@seo-description Default description
+@seo-image https://example.com/default.png
+@page Home | /
+@page-seo-title First & best
+@page-seo-description First "description"
+@page-seo-image https://example.com/first.png?a=1&b=2
+Hello
+@page Guide | /guide/
+Guide
+""")
+        home, guide = pages["index.html"], pages["guide/index.html"]
+        self.assertIn('property="og:title" content="First &amp; best"', home)
+        self.assertIn('name="description" content="First &quot;description&quot;"', home)
+        self.assertIn('property="og:image" content="https://example.com/first.png?a=1&amp;b=2"', home)
+        self.assertIn('<title>Home · Library</title>', home)
+        self.assertIn('property="og:title" content="Site preview"', guide)
+        self.assertIn('name="description" content="Default description"', guide)
+        self.assertIn('property="og:image" content="https://example.com/default.png"', guide)
+        native = self.render("# @page-seo-title Native\n# Hello", source_format="python")["index.html"]
+        self.assertIn('property="og:title" content="Native"', native)
+
     def test_invalid_image_and_duplicate(self):
         for directive in ("@seo-image javascript:alert(1)", "@seo-image /image.png",
                           "@seo-image https://user@example.com/a", "@seo-image https://example.com:bad/a",
                           "@seo-image https://example.com/a b",
-                          "@seo-title A\n@seo-title B", "@card A\n@seo-title B\n@end"):
+                          "@seo-title A\n@seo-title B", "@card A\n@seo-title B\n@end",
+                          "@page-seo-image /relative.png", "@page-seo-title A\n@page-seo-title B",
+                          "@card A\n@page-seo-title B\n@end", "@page-seo-title A\n@page Home | /"):
             with self.subTest(directive=directive), self.assertRaises(ValueError):
                 self.render(directive + "\nHello")
 

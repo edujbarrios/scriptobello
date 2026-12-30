@@ -2,7 +2,7 @@
 
 This is the maintained source for the official website. It is written using ScriptoBello itself: `scriptobello_web.py` contains the complete website, generated from `site.template`, the reusable Markdown fragments under `content/`, the changelog and the current library version, and the API page is generated from the installed package with `@autodoc scriptobello`. There is no separate frontend framework.
 
-**Public development preview approved.** The Git-connected Vercel project is live at https://scriptobello.vercel.app and automatically rebuilds on matching published main-branch updates. Unreleased code builds a separate branch preview; production stays on the last verified PyPI deployment. The deployed preview uses the verified, pinned PyPI package, draft wording and noindex metadata. The final website launch remains blocked until the legal documents are reviewed and launch is authorized.
+**Public development preview approved.** The Git-connected Vercel project is live at https://scriptobello.vercel.app and automatically rebuilds on matching published main-branch updates. Unreleased code builds a separate branch preview; production stays on the last verified PyPI deployment. The deployed preview uses the verified, pinned PyPI package, legal draft notices and noindex metadata. The final website launch remains blocked until the legal documents are reviewed and launch is authorized.
 
 ## Local development
 
@@ -14,7 +14,7 @@ python -m scriptobello website/scriptobello_web.py --serve
 python -m website.runtime --check --install-published
 ```
 
-Both commands prepare and check the web application in memory. Omit --serve for an isolated, in-memory live-reload preview. The runtime has branded error pages and optional private conditional caching. An optional static export is available via `python website/build.py` (not used by Vercel). Both the local preview and the approved Vercel development preview clearly label the draft content.
+Both commands prepare and check the web application in memory. Omit --serve for an isolated, in-memory live-reload preview. The runtime has branded error pages and optional private conditional caching. An optional static export is available via `python website/build.py` (not used by Vercel). Both the local preview and the approved Vercel development preview retain draft notices on the legal pages.
 
 Edit `site.template` for navigation and global settings and the corresponding Markdown file under `content/` for the text. Then regenerate the checked-in, portable entry point:
 
@@ -29,7 +29,7 @@ Run `python website/sync_docs.py --check` and `python -m scriptobello website/sc
 
 ## Vercel development preview
 
-The repository-root configuration in [vercel.json](../vercel.json) uses a native Python function at [api/index.py](../api/index.py). Its WSGI entry point uses the exact pinned PyPI package on Vercel, or the bundled checkout for local source tests, and exposes the approved document through `scriptobello.create_app(..., execute=True)`. The build command `python3 -m website.runtime --check --deployment` installs the pinned PyPI wheel for production or validates the checkout on branch previews, and validates the approval gate, source revision and local links without writing generated HTML. The function prepares a fresh snapshot in memory on cold start. Vercel routes requests to the Python function; the static output directory is intentionally empty so the repository is not served as static files. Only declared pages and explicitly opted-in downloads are public. The official theme remains cyan #40E0D0. The published library uses MIT and its official documentation uses CC BY 4.0.
+The repository-root configuration in [vercel.json](../vercel.json) uses a native Python function at [api/index.py](../api/index.py). Its WSGI entry point uses the exact pinned PyPI package on Vercel, or the bundled checkout for local source tests, and exposes the approved document through `scriptobello.create_app(..., execute=True)`. The build command `python3 -m website.runtime --check --deployment` installs the pinned PyPI wheel for production or validates the checkout on branch previews, and validates the approval gate, source revision and local links without writing generated HTML. The function prepares a fresh snapshot in memory on cold start. Vercel routes requests to the Python function; the static output directory is intentionally empty so the repository is not served as static files. Only declared pages and explicitly opted-in downloads are public. The official theme remains cyan #40E0D0. A small site-only reading-layout override in `website/presentation.py` improves mobile spacing while keeping the installed PyPI wheel unmodified. The published library uses MIT and its official documentation uses CC BY 4.0.
 
 ## Final documentation launch — only after PyPI publication
 

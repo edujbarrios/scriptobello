@@ -434,6 +434,34 @@ main>h2,main>.heading-line:has(>h2){padding-bottom:.5rem;border-bottom:1px solid
 @media(prefers-reduced-motion:reduce){.link-card{transition:none}}
 
 
+/* Responsive reading layout */
+main h2,main h3,main h4{ text-wrap:balance }
+.heading-line{align-items:flex-start;gap:.45rem}
+.heading-anchor{flex-shrink:0;align-self:flex-start;margin-top:.03em}
+main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{
+  padding-bottom:.8rem;margin-bottom:1.05rem
+}
+@media screen and (max-width:600px){
+  .layout{padding-inline:clamp(1.25rem,6.4vw,1.75rem)}
+  header>nav{padding-inline:clamp(1.25rem,6.4vw,1.75rem)}
+  main>.heading-line:has(>h2),main>h2,main>.document-heading[data-level="2"]{
+    margin-top:2.1rem;line-height:1.26
+  }
+  main>.heading-line:first-child,main>h2:first-child,main>.document-heading:first-child{margin-top:0}
+  .heading-anchor{min-width:2.25rem;min-height:2.25rem}
+  main h2,main h3,main h4{scroll-margin-top:1.5rem}
+}
+
+/* Page-specific H2 treatments preserve semantic headings and anchors. */
+main[data-section-style="plain"]>:is(h2,.heading-line[data-level="2"],.document-heading[data-level="2"]){
+  border:0;padding-bottom:0
+}
+main[data-section-style="accent"]>:is(h2,.heading-line[data-level="2"],.document-heading[data-level="2"]){
+  border:0;border-inline-start:3px solid var(--accent);padding-block:.15rem;
+  padding-inline-start:.85rem
+}
+
+
 """
 
 THEME_INIT = """
@@ -953,7 +981,7 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
 <html lang="{escape(doc.language, quote=True)}" data-theme="{doc.theme}" data-theme-key="{escape(doc.title, quote=True)}"{runtime_attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} · {escape(doc.title)}</title>{head_metadata}{favicon}{head_script}<style>{theme_css(doc.color)}{CSS}</style></head>
 <body><a class="skip-link" href="#main-content">{tr("Skip to content")}</a><header><nav aria-label="{header_label}"><a class="brand" href="{escape(page_url(page.path, "/"), quote=True)}">{brand_icon}{escape(doc.title)}</a>{top_links}{nav_tools}</nav></header>
-<div class="{layout}">{side_links}<main id="main-content" tabindex="-1" data-text-align="{text_align}">{item.content}{pagination}{back_to_top}</main>{toc}</div><footer>{footer}</footer>
+<div class="{layout}">{side_links}<main id="main-content" tabindex="-1" data-text-align="{text_align}" data-section-style="{page.section_style}">{item.content}{pagination}{back_to_top}</main>{toc}</div><footer>{footer}</footer>
 {runtime_scripts}</body></html>"""
 
 

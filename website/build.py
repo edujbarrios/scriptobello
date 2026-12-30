@@ -61,8 +61,8 @@ def hosting_mode(root: Path = ROOT, *, verify_installed=False) -> str:
         raise ValueError("Public development preview has not been approved")
     source = (root / "scriptobello_web.py").read_text(encoding="utf-8")
     if ("@robots noindex" not in source.split("@page Home | /", 1)[0].splitlines()
-            or "DRAFT — public development preview" not in source):
-        raise ValueError("A public development preview must be marked as a draft and noindex")
+            or "DRAFT — for review before the final release." not in source):
+        raise ValueError("A public development preview must retain legal draft notices and noindex")
     if verify_installed:
         # The development build must use the exact checked-out, editable package.
         distribution = importlib.metadata.distribution("scriptobello")

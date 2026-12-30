@@ -10,6 +10,7 @@ import subprocess
 from .build import hosting_mode, pinned_version, verify_release
 from .sync_docs import generate
 from .deployment import matches_published
+from .presentation import reading_layout
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBSITE = ROOT / "website"
@@ -90,7 +91,7 @@ def create_official_app(*, published=None):
     if document.read_text(encoding="utf-8") != generate(ROOT):
         raise ValueError("Official documentation is stale; run python website/sync_docs.py")
     app = scriptobello.create_app(document, execute=True)
-    application = _agent_resources(app, scriptobello, preview=mode == "preview", published=published)
+    application = _agent_resources(reading_layout(app), scriptobello, preview=mode == "preview", published=published)
     def dispatch(environ, start_response):
         def respond(status, headers, exc_info=None):
             headers = [*headers, ("X-ScriptoBello-Package", "pypi" if published else "checkout")]

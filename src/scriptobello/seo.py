@@ -56,8 +56,9 @@ def normalize_social_image(value: str) -> str:
 
 def metadata(document, page) -> str:
     """Build escaped page-specific metadata without remote requests."""
-    title = document.seo.get("seo-title", f"{page.title} · {document.title}")
-    description = document.seo.get("seo-description", page.description or document.description)
+    seo = {**document.seo, **page.seo}
+    title = seo.get("seo-title", f"{page.title} · {document.title}")
+    description = seo.get("seo-description", page.description or document.description)
     result = []
     if description:
         result.append(f'<meta name="description" content="{escape(description, quote=True)}">')
@@ -66,15 +67,15 @@ def metadata(document, page) -> str:
     if document.base_url:
         url = escape(canonical_url(document.base_url, page.path), quote=True)
         result.append(f'<link rel="canonical" href="{url}">')
-    if document.base_url or document.seo:
+    if document.base_url or seo:
         result.extend(('<meta property="og:type" content="website">',
                        f'<meta property="og:title" content="{escape(title, quote=True)}">'))
         if document.base_url:
             result.append(f'<meta property="og:url" content="{url}">')
         if description:
             result.append(f'<meta property="og:description" content="{escape(description, quote=True)}">')
-        if "seo-image" in document.seo:
-            image = escape(document.seo["seo-image"], quote=True)
+        if "seo-image" in seo:
+            image = escape(seo["seo-image"], quote=True)
             result.append(f'<meta property="og:image" content="{image}">')
     return "".join(result)
 

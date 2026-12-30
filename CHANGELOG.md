@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add page-specific section heading styles, responsive mobile reading gutters, and per-page SEO title, description and social image overrides.
+
+- Improve official documentation mobile reading margins and section headings; retain legal-review notices only in the relevant legal pages.
+
 - Harden CSV export against formula-like strings hidden behind repeated Unicode byte-order marks and leading whitespace.
 
 - Expand the AI agent schema with legal footer, SEO and data-download examples, including native Python comment syntax for compatible macros.
