@@ -1,15 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — responsive reading, navigation and Markdown fixes
 
-- Fix opt-in justification on narrow screens and ordinary Markdown lists, retaining normal last-line alignment and the existing layout. Remove the full-page focus outline while preserving keyboard focus cues for skip and back-to-top links.
-
-- Extend responsive prose justification to medium-width documentation columns and full-width explanatory blocks; simplify the README to a minimal getting-started example.
-
+- Justify opt-in prose and ordinary Markdown list items on desktop and mobile, with normal final-line alignment and language-aware hyphenation; keep the existing layout and UI alignment.
+- Remove the full-page focus outline without losing keyboard focus cues for skip and back-to-top links. Verify the official site in Chromium and iPhone-sized WebKit.
+- Simplify the README to a minimal getting-started example; retain the complete interactive dashboard as a separate example.
 - Rewrite explicit generated `/route/index.html` links to portable relative paths, retaining queries and section fragments on nested pages.
-
 - Support safe angle-bracket autolinks and multi-backtick inline code spans, including literal pipes in Markdown table cells.
-
 - Highlight the current reading section in the table of contents on interactive pages, with native links retained in script-free mode.
 
 ## 0.1.1 — library, UI and publishing improvements
