@@ -1,4 +1,4 @@
-Section headings appear in a collapsible **On this page** navigation panel when the page table of contents is enabled. It works with keyboard controls and without browser scripts.
+Section headings appear in a collapsible **On this page** navigation panel when the page table of contents is enabled. It works with keyboard controls and without browser scripts. In interactive pages the panel highlights the section you are reading, without changing your scroll position or URL.
 
 ## Site settings and navigation
 

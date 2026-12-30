@@ -14,7 +14,7 @@ from .media import image, logo_source
 from .includes import markdown_include
 from .data import data_files
 from .seo import metadata, publication_paths
-from .navigation import Navigation, heading_id_parts, page_url, plain, safe_url, search_entries
+from .navigation import TOC_JS, Navigation, heading_id_parts, page_url, plain, safe_url, search_entries
 from .search import SEARCH_JS, search_data, search_html
 from .controls import COPY_JS, TABS_JS, code_block
 from .highlight import highlight_code
@@ -327,6 +327,7 @@ main>h4,main>.heading-line[data-level="4"],main>.document-heading[data-level="4"
 .heading-line:has(>h2:target),.heading-line:has(>h3:target),.heading-line:has(>h4:target){color:var(--accent)}
 .toc-disclosure li>a{line-height:1.4;padding:.4rem .5rem}
 .toc-disclosure li>a:hover,.toc-disclosure li>a:focus-visible{color:var(--accent)}
+.toc-disclosure li>a[aria-current=location]{color:var(--accent);background:var(--hero);box-shadow:inset 3px 0 var(--accent);font-weight:700}
 .side-nav a{line-height:1.45}
 .card,.link-card,.metric{box-shadow:0 2px 10px #00000008}
 .card>p,.link-card-description{line-height:1.6}
@@ -911,6 +912,8 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
                       f'<script id="site-search-runtime">{SEARCH_JS}</script>') if entries else ""
     nav_tools = f"""<div class="nav-tools">{search_control}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div>""" if interactive else ""
     runtime_scripts = f"""<script>{THEME_TOGGLE}</script>{search_scripts}<script id="code-copy-runtime">{COPY_JS}</script><script id="tabs-runtime">{TABS_JS}</script>""" if interactive else ""
+    if interactive and toc:
+        runtime_scripts += f'<script id="toc-runtime">{TOC_JS}</script>'
     head_script = f"<script>{THEME_INIT}</script>" if interactive else "" 
     if not interactive:
         head_script = '''<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'">'''

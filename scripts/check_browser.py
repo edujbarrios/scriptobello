@@ -41,10 +41,16 @@ Extra context for a documentation section. Extra context for a documentation sec
 ```javascript
 const result = "Hello";
 ```
+
+READING_SPACE
+@section Final documentation section
+The end of the guide.
 @page Terms | /terms/ | hidden
 @section Terms of use
 Legal content.
-"""
+""".replace("READING_SPACE", "\n\n".join([
+    "This paragraph supplies reading space for the table of contents check. " * 8
+] * 10))
 
 
 def main():
@@ -122,6 +128,14 @@ def main():
                 page.get_by_role("button", name="Copy code").click()
                 expect(page.get_by_role("button", name="Copied!")).to_be_visible()
                 assert_clipboard(page, 'const result = "Hello";')
+                page.set_viewport_size({"width": 1280, "height": 800})
+                toc = page.locator(".toc-disclosure")
+                expect(toc.get_by_role("link", name="Unique documentation heading")).to_have_attribute("aria-current", "location")
+                toc.get_by_role("link", name="Final documentation section").click()
+                expect(toc.get_by_role("link", name="Final documentation section")).to_have_attribute("aria-current", "location")
+                expect(toc.get_by_role("link", name="Unique documentation heading")).not_to_have_attribute("aria-current", "location")
+                page.keyboard.press("Control+Home")
+                expect(toc.get_by_role("link", name="Unique documentation heading")).to_have_attribute("aria-current", "location")
                 footer = page.get_by_role("navigation", name="Footer navigation")
                 expect(page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="Terms")).to_have_count(0)
                 expect(page.locator(".footer-copyright")).to_have_text("© 2026 Example")
@@ -152,6 +166,9 @@ def main():
                 expect(fallback.locator("html")).to_have_attribute("data-theme", "dark")
                 expect(fallback.locator("#theme-toggle")).not_to_be_visible()
                 expect(fallback.get_by_role("link", name="Docs")).to_be_visible()
+                fallback.get_by_role("link", name="Docs").click()
+                expect(fallback.locator(".toc-disclosure").get_by_role("link", name="Final documentation section")).to_be_visible()
+                expect(fallback.locator(".toc-disclosure [aria-current]")).to_have_count(0)
                 noscript.close()
                 static = SOURCE.replace("@title Browser demo", "@title Browser demo\n@runtime static\n@theme light")
                 source.write_text(static, encoding="utf-8")
