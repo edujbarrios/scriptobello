@@ -10,7 +10,7 @@ from html import escape
 from .source import Document, Page
 from .autodoc import autodoc, autodoc_package
 from .markup import inline, markdown, scrollable_table
-from .media import image, logo_source
+from .media import image, image_source, logo_source
 from .includes import markdown_include
 from .data import data_files
 from .seo import metadata, page_title, publication_paths
@@ -476,6 +476,28 @@ main[data-section-style="accent"]>:is(h2,.heading-line[data-level="2"],.document
 main[data-text-align=justify]>.accordion>.accordion-list>.accordion-panel>.accordion-body>p{text-align:justify;text-align-last:start;hyphens:auto}
 
 
+
+/* Hero composition and action hierarchy. */
+.hero[data-style=spotlight]{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 68%),var(--surface);padding:clamp(1.75rem,5vw,4rem)}
+.hero[data-style=spotlight]::before{inset:0 12% auto;width:auto;height:3px;border-radius:0 0 4px 4px}
+.hero-kicker{font-size:.84rem;font-weight:750;color:var(--accent);letter-spacing:.045em;line-height:1.4;margin:0 0 .85rem;overflow-wrap:anywhere}
+.hero .hero-actions{margin:1.5rem 0 0;gap:.65rem}
+.hero .hero-actions .button{min-height:44px}
+.button-ghost{background:transparent;color:var(--accent);border-color:transparent;text-decoration:underline;text-underline-offset:.2em}
+.button-ghost:hover{background:var(--hero);box-shadow:none;text-decoration:underline}
+.hero[data-style=banner] .hero-actions,.hero[data-align=center] .hero-actions{justify-content:center}
+.hero[data-align=center]{text-align:center}
+.hero[data-align=center] h1,.hero[data-align=center] .hero-subtitle{margin-inline:auto}
+.hero[data-align=center] .date-note{justify-content:center}
+.hero[data-align=start]{text-align:start}
+.hero[data-align=start] h1,.hero[data-align=start] .hero-subtitle{margin-inline:0}
+.hero[data-align=start] .hero-actions,.hero[data-align=start] .date-note{justify-content:flex-start}
+.hero-with-image{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(1.4rem,3vw,2.4rem)}
+.hero-copy{min-width:0}
+.hero-image{display:block;width:100%;height:auto;max-height:24rem;object-fit:contain;border-radius:.8rem;min-width:0}
+@media(max-width:700px){.hero-with-image{grid-template-columns:minmax(0,1fr)}.hero-image{max-height:18rem}}
+@media(max-width:420px){.hero .hero-actions{align-items:stretch;flex-direction:column}.hero .hero-actions p{width:100%}.hero .hero-actions .button{width:100%}}
+@media print{.hero[data-style=spotlight]{background:transparent}.hero-actions{display:none!important}}
 """
 
 THEME_INIT = """
@@ -514,18 +536,19 @@ THEME_TOGGLE = """
 """
 
 
-def button(value: str, nav: Navigation | None = None) -> str:
+def button(value: str, nav: Navigation | None = None, *, plain_label: bool = False) -> str:
     pieces = [part.strip() for part in value.split("|")]
     if len(pieces) not in (2, 3) or not all(pieces):
-        raise ValueError("Button syntax: @button Label | URL | primary or secondary (optional)")
+        raise ValueError("Button syntax: @button Label | URL | primary, secondary or ghost (optional)")
     label, url = pieces[:2]
     variant = pieces[2] if len(pieces) == 3 else "primary"
-    if variant not in {"primary", "secondary"}:
-        raise ValueError("Button variant must be primary or secondary")
+    if variant not in {"primary", "secondary", "ghost"}:
+        raise ValueError("Button variant must be primary, secondary or ghost")
     url = nav.url(url) if nav else safe_url(url)
     download = nav.download_attribute(url) if nav else ""
-    classes = "button button-secondary" if variant == "secondary" else "button"
-    return f'<p><a class="{classes}" href="{escape(url, quote=True)}"{download}>{inline(label, nav)}</a></p>'
+    classes = "button" if variant == "primary" else f"button button-{variant}"
+    text = escape(label) if plain_label else inline(label, nav)
+    return f'<p><a class="{classes}" href="{escape(url, quote=True)}"{download}>{text}</a></p>'
 
 
 _CALLOUT_KINDS = {"note", "tip", "info", "warning", "important", "caution"}
@@ -828,8 +851,22 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 heading = nav.heading(1 if block.kind == "hero" else 2, plain(rendered), rendered)
                 sub = f'<p class="hero-subtitle">{inline(subtitle.strip(), nav)}</p>' if subtitle.strip() else ""
                 hero_style = f' data-style="{page.hero_style}"' if page.hero_style != "panel" else ""
-                return (f'<section class="hero"{hero_style}>{heading}{sub}'
-                        f'{page_date if block is first_hero else ""}</section>') if block.kind == "hero" else heading
+                if block.kind != "hero":
+                    return heading
+                if block is not first_hero:
+                    return f'<section class="hero"{hero_style}>{heading}{sub}</section>'
+                align = f' data-align="{page.hero_align}"' if page.hero_align else ""
+                kicker = f'<p class="hero-kicker">{escape(page.hero_kicker)}</p>' if page.hero_kicker else ""
+                actions = ('<div class="actions hero-actions">' +
+                           "".join(button(value, nav, plain_label=True) for value in page.hero_actions) +
+                           '</div>') if page.hero_actions else ""
+                if page.hero_image:
+                    path, alt = page.hero_image
+                    src = escape(image_source(path, doc.source), quote=True)
+                    media = f'<img class="hero-image" src="{src}" alt="{escape(alt, quote=True)}" decoding="async" fetchpriority="high">'
+                    return (f'<section class="hero hero-with-image"{hero_style}{align}>'
+                            f'<div class="hero-copy">{kicker}{heading}{sub}{page_date}{actions}</div>{media}</section>')
+                return f'<section class="hero"{hero_style}{align}>{kicker}{heading}{sub}{page_date}{actions}</section>'
             if block.kind in {"heading", "subsection", "heading-id"}:
                 anchor = None
                 if block.kind == "heading-id":

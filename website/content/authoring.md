@@ -231,6 +231,32 @@ Use a page-level setting immediately after its page directive (or before content
 - **panel** (default): theme-aware visual panel.
 - **minimal**: understated documentation title and fine divider.
 - **banner**: centered presentation with the same automatic palette.
+- **spotlight** (development): a spacious, accent-lit presentation with a subtle top rule.
+
+### Rich hero composition (development)
+
+The first top-level hero on a page can include a short eyebrow label, an optional image and up to four calls to action. These settings are page-specific; on mobile, the image stacks below the content and buttons become full-width on narrow phones.
+
+```python
+@page Home | /
+@hero-style spotlight
+@hero-align center
+@hero-kicker Python-native documentation
+@hero-action Get started | /guide/ | primary
+@hero-action Source | https://example.com/project | secondary
+@hero-action Learn more | #overview | ghost
+@hero-image cover.png | Screenshot of the project
+@hero Build with Python | Publish your project from a single file.
+@section Overview
+Project overview.
+@page Guide | /guide/
+@hero Installation guide
+```
+
+Use `@hero-align start|center` to override the style's default alignment. `@hero-kicker` and action labels are plain text. `@hero-image` accepts a document-relative PNG, JPEG, GIF, WebP or AVIF (embedded locally) or an HTTP(S) URL, with required alternative text. No image is fetched by Python. Omit the image for a text-only hero. The optional **ghost** variant is also available on ordinary `@button` links for lower-priority actions. These features require the unreleased source checkout and work without JavaScript.
+
+### Heading styles and anchors
+
 - `@heading 2|3|4 | Title | Optional description` and `@subsection Title | Optional description` use real headings with stable unique anchors. The latter is a shortcut for level 3.
 - `@heading-links on` adds keyboard-focusable links beside level 2–4 headings, including Markdown and generated reference headings. Turn it off with `@heading-links off` (the default).
 
