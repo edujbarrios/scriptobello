@@ -1400,6 +1400,10 @@ Use `@page-updated 2026-12-29` for a page whose content was modified on that dat
 @hero-style minimal
 @heading-links on
 @hero Release history
+## Unreleased
+
+- Showcase a compact Python dashboard with copyright, computed metrics and three charts in the README, while retaining the simple website starter guide.
+
 ## 0.1.2 — responsive reading, navigation and Markdown fixes
 
 - Justify opt-in prose and ordinary Markdown list items on desktop and mobile, with normal final-line alignment and language-aware hyphenation; keep the existing layout and UI alignment.
