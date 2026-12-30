@@ -1,6 +1,7 @@
 """Escaped, dependency-free Markdown subset used by ScriptoBello."""
 from html import escape
 import re
+from urllib.parse import urlsplit
 
 from .fences import fence_length
 from .navigation import Navigation, plain, safe_url
@@ -8,14 +9,26 @@ from .highlight import highlight_code
 from .controls import code_block
 from .references import NOTE_REFERENCE, NOTE_TOKEN
 
-_INLINE = re.compile(r"(`[^`\n]+`|\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*|~~[^~\n]+~~|" + NOTE_TOKEN + r")")
+# Match complete delimiter runs so longer inline spans can contain literal backticks.
+_CODE_PATTERN = r"(?<!`)(?P<ticks>`{1,32})(?!`)(?P<code>[^\n]+?)(?<!`)(?P=ticks)(?!`)"
+_AUTO_PATTERN = r"<(?i:https?://|mailto:)[^\s<>]+>"
+_INLINE = re.compile(_CODE_PATTERN + r"|\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*\n]+\*\*|(?<!\*)\*[^*\n]+\*|~~[^~\n]+~~|" + _AUTO_PATTERN + "|" + NOTE_TOKEN)
+_CODE_SPAN = re.compile(_CODE_PATTERN)
 
 
 def inline(value: str, nav: Navigation | None = None, *, notes: bool = False) -> str:
     rendered = []
-    for part in _INLINE.split(value):
-        if part.startswith("`") and part.endswith("`") and len(part) > 2:
-            rendered.append("<code>" + escape(part[1:-1]) + "</code>")
+    end = 0
+    for token in _INLINE.finditer(value):
+        rendered.append(escape(value[end:token.start()]))
+        end = token.end()
+        part = token.group()
+        if token.group("ticks"):
+            content = token.group("code")
+            # Padded spans allow literal backticks at either edge.
+            if content.startswith(" ") and content.endswith(" ") and content.strip(" "):
+                content = content[1:-1]
+            rendered.append("<code>" + escape(content) + "</code>")
         elif part.startswith("**") and part.endswith("**") and len(part) > 4:
             rendered.append("<strong>" + escape(part[2:-2]) + "</strong>")
         elif part.startswith("~~") and part.endswith("~~") and len(part) > 4:
@@ -27,12 +40,22 @@ def inline(value: str, nav: Navigation | None = None, *, notes: bool = False) ->
                 rendered.append(f'<a href="{escape(url, quote=True)}"{download}>{escape(match[1])}</a>')
             except ValueError:
                 rendered.append(escape(part))
+        elif re.fullmatch(_AUTO_PATTERN, part):
+            try:
+                url = nav.url(part[1:-1]) if nav else safe_url(part[1:-1])
+                parsed = urlsplit(url)
+                if parsed.scheme in {"http", "https"} and not parsed.netloc:
+                    raise ValueError("Autolink requires a host")
+                rendered.append(f'<a href="{escape(url, quote=True)}">{escape(part[1:-1])}</a>')
+            except ValueError:
+                rendered.append(escape(part))
         elif notes and nav is not None and nav.notes is not None and (match := re.fullmatch(NOTE_REFERENCE, part)):
             rendered.append(nav.notes.reference(match[1], nav))
         elif part.startswith("*") and part.endswith("*") and len(part) > 2:
             rendered.append("<em>" + escape(part[1:-1]) + "</em>")
         else:
             rendered.append(escape(part))
+    rendered.append(escape(value[end:]))
     return "".join(rendered)
 
 
@@ -42,18 +65,21 @@ def _pipe_cells(line: str) -> list[str] | None:
     if not line.startswith("|") or not line.endswith("|"):
         return None
     cells, cell = [], []
-    code = False
     inner = line[1:-1]
+    spans = {match.start(): match for match in _CODE_SPAN.finditer(inner)}
     i = 0
     while i < len(inner):
+        if i in spans:
+            match = spans[i]
+            cell.append(match.group())
+            i = match.end()
+            continue
         char = inner[i]
         if char == "\\" and i + 1 < len(inner) and inner[i + 1] in {"|", "\\"}:
             cell.append(inner[i + 1])
             i += 2
             continue
-        if char == chr(96):
-            code = not code
-        if char == "|" and not code:
+        if char == "|":
             cells.append("".join(cell).strip())
             cell = []
         else:
