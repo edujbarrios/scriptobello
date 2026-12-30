@@ -1,4 +1,4 @@
-"""Capture the runnable README quickstart using the actual Python HTTP server."""
+"""Capture the runnable dashboard quickstart using the actual Python HTTP server."""
 import os
 from pathlib import Path
 from threading import Thread
@@ -19,7 +19,7 @@ class QuietHandler(WSGIRequestHandler):
 
 def capture():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    app = scriptobello.create_app(ROOT / "examples/readme_quickstart.py", execute=True)
+    app = scriptobello.create_app(ROOT / "examples/dashboard_quickstart.py", execute=True)
     with make_server("127.0.0.1", 0, app, handler_class=QuietHandler) as server:
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()

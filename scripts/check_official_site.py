@@ -46,6 +46,18 @@ def main():
             expect(page.locator("main")).to_have_attribute("data-text-align", "justify")
             expect(page.locator("main > p").first).to_have_css("text-align", "justify")
             expect(page.locator(".card p").first).to_have_css("text-align", "start")
+            expect(page.locator("main > .callout > p").first).to_have_css("text-align", "justify")
+            # With both navigation columns visible, the main reading area is
+            # narrower than the former 40rem threshold but still comfortably readable.
+            page.set_viewport_size({"width": 1100, "height": 900})
+            page.goto(base + "start/")
+            measure = page.locator("main").bounding_box()["width"]
+            assert 480 <= measure < 640, measure
+            expect(page.locator("main > p").first).to_have_css("text-align", "justify")
+            expect(page.locator(".code-block pre").first).to_have_css("text-align", "start")
+            assert_no_horizontal_overflow(page)
+            page.set_viewport_size({"width": 1440, "height": 900})
+            page.goto(base)
             back_to_top = page.get_by_role("link", name="Back to top", exact=True)
             expect(back_to_top).to_have_attribute("href", "#main-content")
             back_to_top.click()
@@ -93,8 +105,10 @@ def main():
             page.screenshot(path=str(CAPTURES / "official-home-light.png"), full_page=True, animations="disabled")
             page.get_by_role("navigation", name="Main navigation").get_by_role("link", name="API reference").click()
             expect(page.get_by_role("heading", name="Public Python API")).to_be_visible()
-            expect(page.locator("main")).to_have_attribute("data-text-align", "start")
+            expect(page.locator("main")).to_have_attribute("data-text-align", "justify")
+            expect(page.locator("main > p").first).to_have_css("text-align", "justify")
             expect(page.locator(".api-signature").first).to_be_visible()
+            expect(page.locator(".api-signature").first).to_have_css("text-align", "start")
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
             page.screenshot(path=str(CAPTURES / "official-api.png"), animations="disabled")
             page.goto(base + "agents/")
@@ -327,6 +341,7 @@ def main():
             assert response and response.ok
             expect(mobile.locator("html")).to_have_attribute("data-theme", "dark")
             expect(mobile.locator("main > p").first).to_have_css("text-align", "start")
+            expect(mobile.locator("main > .callout > p").first).to_have_css("text-align", "start")
             assert_no_horizontal_overflow(mobile)
             mobile_cards = mobile.locator(".link-card")
             assert mobile_cards.nth(1).bounding_box()["y"] > mobile_cards.first.bounding_box()["y"]

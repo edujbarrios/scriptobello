@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Extend responsive prose justification to medium-width documentation columns and full-width explanatory blocks; simplify the README to a minimal getting-started example.
+
 - Rewrite explicit generated `/route/index.html` links to portable relative paths, retaining queries and section fragments on nested pages.
 
 - Support safe angle-bracket autolinks and multi-backtick inline code spans, including literal pipes in Markdown table cells.
