@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improve the official homepage introduction and link readers to the API, authoring, agent resources, publishing guide and complete changelog.
+
 - Showcase a compact Python dashboard with copyright, computed metrics and three charts in the README, while retaining the simple website starter guide.
 
 ## 0.1.2 — responsive reading, navigation and Markdown fixes

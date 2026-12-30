@@ -33,7 +33,13 @@ if scriptobello.__version__ != expected_version:
 @toc off
 @width wide
 @hero-style banner
-@hero Write Python. Publish the web. | Turn one Python file into a website, documentation site or data report. For humans and AI agents.
+@hero From Python to the web. | Build documentation, websites and reproducible data reports without maintaining a separate frontend.
+
+ScriptoBello is a Python-native publishing library for developers, researchers, educators and AI agents. Combine Markdown prose, declarative macros and Python computations in one document, then preview it locally or publish it as portable HTML.
+
+Use it to explain a Python package with generated API references, share a report with charts and downloadable data, or create a multi-page project website. The same source keeps explanations, examples and computed results together.
+
+Direct macros are interpreted by ScriptoBello, not CPython. Native Python comment mode is available when you need an ordinary executable Python file. Only execute documents you trust.
 
 Documentation for **ScriptoBello @@VERSION@@**.
 
@@ -45,6 +51,17 @@ Documentation for **ScriptoBello @@VERSION@@**.
 @button Get started | /start/
 @button For humans and AI agents | /agents/ | secondary
 @button Download this document | /scriptobello_web.py | secondary
+@end
+
+@section What's new and where to find it
+
+Follow the [complete changelog](https://github.com/edujbarrios/scriptobello/blob/main/CHANGELOG.md) for released and unreleased changes. Development previews can include features not yet available in the published PyPI package.
+
+@grid compact
+@link-card Python API | /api/ | Inspect public functions, signatures and docstrings.
+@link-card Authoring reference | /authoring/ | Find macro syntax and live component examples.
+@link-card AI agent resources | /agents/ | Discover the version-matched schema, diagnostics and authoring workflow.
+@link-card Publishing and validation | /publishing/ | Check links, preview changes and publish portable sites.
 @end
 
 @section Explore the library
