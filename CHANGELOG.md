@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improve official documentation mobile reading margins and section headings; retain legal-review notices only in the relevant legal pages.
+
 - Improve the official homepage introduction and link readers to the API, authoring, agent resources, publishing guide and complete changelog.
 
 - Showcase a compact Python dashboard with copyright, computed metrics and three charts in the README, while retaining the simple website starter guide.

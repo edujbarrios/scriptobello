@@ -40,6 +40,16 @@ def assert_home_prose(page):
         "text-align", re.compile(r"^(start|left|-webkit-auto)$"))
 
 
+def assert_mobile_reading_gutters(page):
+    main = page.locator("main")
+    bounds = main.bounding_box()
+    viewport = page.viewport_size["width"]
+    minimum = max(20, viewport * .06)
+    assert bounds and bounds["x"] >= minimum - 1, bounds
+    assert viewport - bounds["x"] - bounds["width"] >= minimum - 1, bounds
+    assert_no_horizontal_overflow(page)
+
+
 def assert_mobile_back_to_top(page):
     link = page.get_by_role("link", name="Back to top", exact=True)
     link.tap()
@@ -58,6 +68,7 @@ def check_iphone(playwright, base):
         response = phone.goto(base)
         assert response and response.ok
         assert_home_prose(phone)
+        assert_mobile_reading_gutters(phone)
         assert_no_horizontal_overflow(phone)
         phone.screenshot(path=str(CAPTURES / "official-home-iphone.png"),
                          full_page=True, scale="css", animations="disabled")
@@ -69,6 +80,7 @@ def check_iphone(playwright, base):
         phone.get_by_role("button", name="Switch to light mode").tap()
         expect(phone.locator("html")).to_have_attribute("data-theme", "light")
         assert_home_prose(phone)
+        assert_mobile_reading_gutters(phone)
         assert_no_horizontal_overflow(phone)
     finally:
         webkit.close()
@@ -94,6 +106,7 @@ def main():
             assert response.headers["x-scriptobello-runtime"] == "python"
             expect(page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+            assert "Website legal review remains pending." not in page.locator("main").inner_text()
             expect(page.locator(".hero")).to_have_attribute("data-style", "banner")
             assert "--seed:#40E0D0;" in page.locator("style").text_content()
             expect(page.locator(".brand")).to_have_text("ScriptoBello")
@@ -418,6 +431,7 @@ def main():
             assert response and response.ok
             expect(mobile.locator("html")).to_have_attribute("data-theme", "dark")
             assert_home_prose(mobile)
+            assert_mobile_reading_gutters(mobile)
             expect(mobile.locator("main > p").first).to_have_css("text-align", "justify")
             expect(mobile.locator("main > .callout > p").first).to_have_css("text-align", "justify")
             assert_mobile_back_to_top(mobile)
@@ -437,6 +451,7 @@ def main():
             expect(mobile_nav).not_to_have_attribute("open", "")
             assert_no_horizontal_overflow(mobile)
             mobile.goto(base + "authoring/")
+            assert_mobile_reading_gutters(mobile)
             expect(mobile.get_by_role("navigation", name="Breadcrumb")).to_be_visible()
             expect(mobile.locator('.hero .date-note time')).to_have_attribute("datetime", "2026-12-29")
             assert_no_horizontal_overflow(mobile)

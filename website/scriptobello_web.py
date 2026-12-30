@@ -45,7 +45,7 @@ Documentation for **ScriptoBello 0.1.2**.
 
 
 
-**ScriptoBello 0.1.2 — public beta.** [Available on PyPI](https://pypi.org/project/scriptobello/0.1.2/). Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome. **DRAFT — public development preview.** Website legal review remains pending.
+**ScriptoBello 0.1.2 — public beta.** [Available on PyPI](https://pypi.org/project/scriptobello/0.1.2/). Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome.
 
 @actions
 @button Get started | /start/
@@ -1418,6 +1418,8 @@ Use `@page-updated 2026-12-29` for a page whose content was modified on that dat
 @heading-links on
 @hero Release history
 ## Unreleased
+
+- Improve official documentation mobile reading margins and section headings; retain legal-review notices only in the relevant legal pages.
 
 - Improve the official homepage introduction and link readers to the API, authoring, agent resources, publishing guide and complete changelog.
 

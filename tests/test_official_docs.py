@@ -168,7 +168,9 @@ class OfficialDocumentationTests(unittest.TestCase):
                 self.assertIn('class="footer-links"', html)
             home = (target / "index.html").read_text(encoding="utf-8")
             self.assertIn('content="noindex, nofollow"', home)
-            self.assertIn("DRAFT — public development preview", home)
+            self.assertNotIn("DRAFT — public development preview", home)
+            self.assertNotIn("Website legal review remains pending.", home)
+            self.assertIn("DRAFT — for review before the final release.", (target / "terms/index.html").read_text(encoding="utf-8"))
             self.assertFalse((target / "sitemap.xml").exists())
             self.assertIn("build", (target / "api/index.html").read_text(encoding="utf-8"))
             data = (target / "data/index.html").read_text(encoding="utf-8")
@@ -181,6 +183,30 @@ class OfficialDocumentationTests(unittest.TestCase):
             self.assertIn('class="side-nav"', data)
             self.assertIn("Official documentation and legal footer",
                           (target / "releases/index.html").read_text(encoding="utf-8"))
+
+    def test_official_reading_style_preserves_http_metadata_and_downloads(self):
+        from website.runtime import create_official_app
+        app = create_official_app(published=False)
+
+        def fetch(path, method="GET"):
+            response = []
+            body = b"".join(app({"PATH_INFO": path, "REQUEST_METHOD": method},
+                                lambda status, headers: response.extend([status, dict(headers)])))
+            return *response, body
+
+        status, headers, body = fetch("/")
+        self.assertEqual(status, "200 OK")
+        self.assertIn(b"Official documentation reading layout", body)
+        self.assertNotIn(b"Website legal review remains pending.", body)
+        self.assertEqual(int(headers["Content-Length"]), len(body))
+        head_status, head_headers, head_body = fetch("/", "HEAD")
+        self.assertEqual((head_status, head_headers, head_body), (status, headers, b""))
+        status, headers, source = fetch("/scriptobello_web.py")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(source, (WEBSITE / "scriptobello_web.py").read_bytes())
+        self.assertEqual(int(headers["Content-Length"]), len(source))
+        self.assertNotIn(b"Official documentation reading layout", fetch("/schema.json")[2])
+        self.assertIn(b"Official documentation reading layout", fetch("/missing/")[2])
 
     def test_release_gate_fails_closed(self):
         with self.assertRaises(ValueError):
@@ -215,10 +241,10 @@ class OfficialDocumentationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 RELEASE["hosting_mode"](root)
             status.write_text(json.dumps({"public_preview_approved": True}))
-            doc.write_text("DRAFT — public development preview", encoding="utf-8")
+            doc.write_text("DRAFT — for review before the final release.", encoding="utf-8")
             with self.assertRaises(ValueError):
                 RELEASE["hosting_mode"](root)
-            doc.write_text("@robots noindex\nDRAFT — public development preview", encoding="utf-8")
+            doc.write_text("@robots noindex\nDRAFT — for review before the final release.", encoding="utf-8")
             self.assertEqual(RELEASE["hosting_mode"](root), "preview")
             # An incomplete final launch must fail instead of silently falling back to preview.
             status.write_text(json.dumps({"public_preview_approved": True, "public_site_approved": True}))
