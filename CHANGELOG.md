@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Highlight the current reading section in the table of contents on interactive pages, with native links retained in script-free mode.
+
 ## 0.1.1 — library, UI and publishing improvements
 
 - Make repeated static builds incremental: leave byte-identical pages, download assets and the manifest untouched while retaining ownership and stale-file safeguards.

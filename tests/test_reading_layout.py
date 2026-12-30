@@ -57,6 +57,17 @@ Text.
         self.assertNotIn("<script", html)
         self.assertEqual(scriptobello.validate(self.source), [])
 
+    def test_reading_location_runtime_is_optional_and_reserves_id(self):
+        for directive, present in (("", True), ("@runtime static\n", False), ("@toc off\n", False)):
+            with self.subTest(directive=directive):
+                self.write(directive + "@section Toc runtime\nText.\n@section Overview\nMore text.")
+                html = scriptobello.render_pages(self.source)["index.html"]
+                self.assertEqual('id="toc-runtime"' in html, present)
+                self.assertIn('id="toc-runtime-2"', html)
+                self.assertEqual(scriptobello.validate(self.source), [])
+        self.write("@hero Home")
+        self.assertNotIn('id="toc-runtime"', scriptobello.render_pages(self.source)["index.html"])
+
     def test_invalid_layout_settings(self):
         for text in ("@text-align center", "@page-text-align right", "@back-to-top maybe",
                      "@card Card\n@text-align justify\n@end",

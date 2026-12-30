@@ -68,7 +68,7 @@ class Heading:
 _RESERVED_IDS = {"main-content", "theme-toggle", "site-search", "site-search-input",
                  "site-search-results", "site-search-status", "site-search-list",
                  "site-search-data", "site-search-runtime", "code-copy-runtime",
-                 "scriptobello-live-reload", "tabs-runtime"}
+                 "scriptobello-live-reload", "tabs-runtime", "toc-runtime"}
 
 
 
@@ -222,3 +222,54 @@ def search_entries(path: str, title: str, html: str) -> list[dict]:
     parser = _Sections(path, title)
     parser.feed(html)
     return parser.finish()
+
+
+# Progressive reading-location tracking. Native fragment links remain usable
+# when scripts are disabled, and no scrolling or history entries are imposed.
+TOC_JS = """
+(() => {
+    const links = Array.from(document.querySelectorAll(".toc-disclosure a[href^='#']"));
+    const headings = links.map(link => ({
+        link, heading: document.getElementById(link.getAttribute("href").slice(1))
+    })).filter(item => item.heading);
+    if (!headings.length) return;
+    let active = null;
+    let pending = false;
+    function update() {
+        pending = false;
+        const threshold = Math.min(120, window.innerHeight * .25);
+        const visible = headings.filter(({heading}) => heading.getClientRects().length &&
+            !heading.closest("[hidden], details:not([open])") && heading.getBoundingClientRect().height > 0);
+        const root = document.scrollingElement;
+        const atBottom = root.scrollHeight > root.clientHeight + 2 &&
+            root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
+        let item = null;
+        for (const candidate of visible) {
+            const top = candidate.heading.getBoundingClientRect().top;
+            if (top <= threshold || atBottom) item = candidate;
+        }
+        if (!item && visible.length && visible[0].heading.getBoundingClientRect().top < window.innerHeight)
+            item = visible[0];
+        if (item === active) return;
+        if (active) active.link.removeAttribute("aria-current");
+        if (item) item.link.setAttribute("aria-current", "location");
+        active = item;
+    }
+    function schedule() {
+        if (!pending) {
+            pending = true;
+            window.requestAnimationFrame(update);
+        }
+    }
+    window.addEventListener("scroll", schedule, {passive: true});
+    window.addEventListener("resize", schedule, {passive: true});
+    window.addEventListener("hashchange", schedule);
+    window.addEventListener("load", schedule);
+    // Tabs and native disclosures can change which headings are visible.
+    const main = document.getElementById("main-content");
+    if (main) new MutationObserver(schedule).observe(main, {
+        subtree: true, attributes: true, attributeFilter: ["hidden", "open"]
+    });
+    schedule();
+})();
+"""
