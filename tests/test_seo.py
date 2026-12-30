@@ -56,13 +56,40 @@ Guide
         native = self.render("# @page-seo-title Native\n# Hello", source_format="python")["index.html"]
         self.assertIn('property="og:title" content="Native"', native)
 
+    def test_browser_titles_and_indexing_are_independent(self):
+        pages = self.render("""@title Library
+@base-url https://example.com/
+@page Home | /
+@page-browser-title Start & learn
+Home
+@page Draft | /draft/
+@page-robots noindex
+@page-browser-title A "draft"
+@page-seo-title Social draft
+Draft
+""")
+        home, draft = pages["index.html"], pages["draft/index.html"]
+        self.assertIn("<title>Start &amp; learn</title>", home)
+        self.assertIn('property="og:title" content="Start &amp; learn"', home)
+        self.assertNotIn('name="robots"', home)
+        self.assertIn('<title>A "draft"</title>', draft.replace("&quot;", '"'))
+        self.assertIn('property="og:title" content="Social draft"', draft)
+        self.assertIn('name="robots" content="noindex, nofollow"', draft)
+        self.assertIn('>Draft</a>', home)
+        native = self.render("# @robots noindex\n# @page-robots index\n# Hi",
+                             source_format="python")["index.html"]
+        self.assertIn('name="robots" content="noindex, nofollow"', native)
+
     def test_invalid_image_and_duplicate(self):
         for directive in ("@seo-image javascript:alert(1)", "@seo-image /image.png",
                           "@seo-image https://user@example.com/a", "@seo-image https://example.com:bad/a",
                           "@seo-image https://example.com/a b",
                           "@seo-title A\n@seo-title B", "@card A\n@seo-title B\n@end",
                           "@page-seo-image /relative.png", "@page-seo-title A\n@page-seo-title B",
-                          "@card A\n@page-seo-title B\n@end", "@page-seo-title A\n@page Home | /"):
+                          "@card A\n@page-seo-title B\n@end", "@page-seo-title A\n@page Home | /",
+                          "@page-robots maybe", "@page-robots index\n@page-robots noindex",
+                          "@page-browser-title A\n@page-browser-title B",
+                          "@card A\n@page-robots noindex\n@end", "@page-browser-title A\n@page Home | /"):
             with self.subTest(directive=directive), self.assertRaises(ValueError):
                 self.render(directive + "\nHello")
 

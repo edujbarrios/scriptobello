@@ -13,7 +13,7 @@ from wsgiref.simple_server import make_server
 from .audit import audit_site
 from .execution import execute_document
 from .render import render_site
-from .seo import publication_files, publication_paths
+from .seo import page_robots, publication_files, publication_paths
 from .source import check_source, read_document
 from .theme import theme_css
 from .i18n import translate
@@ -61,6 +61,7 @@ def _snapshot(document, namespace, *, strict=True):
 
     return {
         "pages": pages, "assets": assets, "robots": document.robots,
+        "noindex_pages": [page.path for page in document.pages if page_robots(document, page) == "noindex"],
         "title": document.title, "color": document.color, "theme": document.theme,
         "language": document.language, "runtime": document.runtime,
     }
@@ -86,11 +87,16 @@ def _error_page(status, snapshot, prefix):
 def _application_from_snapshot(snapshot, *, cache=False):
     pages, assets = snapshot["pages"], snapshot["assets"]
     routes, redirects = {}, {}
+    noindex_routes = set()
     for route, html in pages:
         resource = _Resource(_bytes(html), "text/html; charset=utf-8")
         canonical = "/" + route + "/" if route else "/"
         routes[canonical] = resource
         routes[canonical + "index.html"] = resource
+        if canonical in snapshot["noindex_pages"]:
+            noindex_routes.update({canonical, canonical + "index.html"})
+            if route:
+                noindex_routes.add(canonical.rstrip("/"))
         if route:
             redirects[canonical.rstrip("/")] = canonical
     content_types = {
@@ -117,7 +123,8 @@ def _application_from_snapshot(snapshot, *, cache=False):
                    ("Referrer-Policy", "strict-origin-when-cross-origin"),
                    ("Cache-Control", "no-store"),
                    ("X-ScriptoBello-Runtime", "python")]
-        if robots == "noindex":
+        noindex = robots == "noindex" or path in noindex_routes
+        if noindex:
             headers.append(("X-Robots-Tag", "noindex, nofollow"))
         prefix = environ.get("SCRIPT_NAME", "").rstrip("/")
         # Never construct a protocol-relative redirect or inject unquoted path data.
@@ -145,20 +152,20 @@ def _application_from_snapshot(snapshot, *, cache=False):
                 validators = environ.get("HTTP_IF_NONE_MATCH", "").strip()
                 if validators == "*" or any(token.strip().removeprefix("W/") == etag
                                              for token in validators.split(",")):
-                    if resource.filename and robots != "noindex":
+                    if resource.filename and not noindex:
                         headers.append(("X-Robots-Tag", "noindex, nofollow"))
                     start_response("304 Not Modified", headers)
                     return []
         else:
             status = HTTPStatus.NOT_FOUND
             resource = _error_page(status, snapshot, prefix)
-        if status in {HTTPStatus.NOT_FOUND, HTTPStatus.METHOD_NOT_ALLOWED} and robots != "noindex":
+        if status in {HTTPStatus.NOT_FOUND, HTTPStatus.METHOD_NOT_ALLOWED} and not noindex:
             headers.append(("X-Robots-Tag", "noindex, nofollow"))
         headers.extend([("Content-Type", resource.content_type),
                         ("Content-Length", str(len(resource.body)))])
         if resource.filename:
             headers.append(("Content-Disposition", f'attachment; filename="{resource.filename}"'))
-            if robots != "noindex":
+            if not noindex:
                 headers.append(("X-Robots-Tag", "noindex, nofollow"))
         start_response(f"{status.value} {status.phrase}", headers)
         return [] if method == "HEAD" else [resource.body]
