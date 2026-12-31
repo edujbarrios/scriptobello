@@ -812,6 +812,38 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
   .search-panel mark{color:HighlightText;background:Highlight}
   .search-panel a:focus-visible,.breadcrumbs a:focus-visible{outline-color:Highlight}
 }
+
+/* Notebook-style executable reports and readable source examples. */
+@media screen{
+  .execution-cell{border-radius:1rem;margin-block:1.6rem}
+  .execution-cell:focus-within{border-color:var(--accent)}
+  .code-toolbar{padding:.55rem .9rem;gap:.65rem}
+  .code-title{align-items:center}
+  .code-filename{font-size:.8rem;color:var(--ink)}
+  .code-language{letter-spacing:.045em}
+  .code-actions button{min-height:44px;min-width:44px}
+  .code-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .code-block pre{line-height:1.75;overscroll-behavior-inline:contain;scroll-padding-inline:1rem}
+  .output-label{padding:.65rem 1rem;letter-spacing:.035em;background:var(--hero);overflow-wrap:anywhere}
+  .text-output pre{line-height:1.65;padding:1rem 1.15rem;font-variant-numeric:tabular-nums}
+  .execution-cell .text-output{border-block-start:2px solid var(--line)}
+}
+@media screen and (max-width:480px){
+  .code-toolbar{padding:.5rem .65rem}
+  .code-actions{gap:.3rem}
+  .code-actions button{padding-inline:.5rem}
+  .text-output pre{padding:.8rem .85rem}
+}
+@media (forced-colors:active){
+  .execution-cell:focus-within,.code-actions button:focus-visible{border-color:Highlight;outline-color:Highlight}
+  .code-actions .wrap-code[aria-pressed=true],.copy-code[data-success=true]{outline:2px solid Highlight;outline-offset:-2px}
+}
+@media print{
+  .execution-cell{break-inside:auto}
+  .execution-cell .code-block,.execution-cell .text-output{break-inside:auto}
+  .code-toolbar,.output-label{break-after:avoid;background:transparent}
+  .text-output pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
+}
 """
 
 THEME_INIT = """
