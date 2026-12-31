@@ -4,6 +4,40 @@
 # in the library itself for the next release.
 READING_CSS = """
 /* Official documentation reading layout */
+/* One desktop frame for the brand, sidebar and document. */
+@media screen {
+  header>nav,.layout.has-sidebar{max-width:88rem}
+  main:has(>.hero #from-python-to-the-web){--home-gap:clamp(1rem,2vw,1.65rem)}
+  main:has(>.hero #from-python-to-the-web)>.hero{
+    margin-bottom:var(--home-gap);padding-block:clamp(2rem,3.8vw,3.4rem);
+    background:var(--surface);
+    background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 74%),var(--surface)
+  }
+  .hero:has(#from-python-to-the-web) h1{
+    line-height:1.15;letter-spacing:-.025em;font-size:clamp(1.85rem,4vw,3.45rem);font-weight:750
+  }
+  .hero:has(#from-python-to-the-web) .hero-subtitle{
+    margin:.85rem auto 0;color:var(--ink);color:color-mix(in srgb,var(--ink) 85%,var(--muted));
+    max-width:48ch;text-wrap:balance;line-height:1.55;hyphens:none
+  }
+  main:has(>.hero #from-python-to-the-web)>.actions{justify-content:center;margin-block:var(--home-gap)}
+  main:has(>.hero #from-python-to-the-web)>.split-layout{align-items:stretch;margin-block:var(--home-gap)}
+  main>.split-layout:has(#how-it-works) .split-pane{padding:clamp(1.15rem,2vw,1.65rem);line-height:1.6}
+  main>.split-layout:has(#how-it-works) h3{margin:0 0 .65rem;letter-spacing:-.015em;font-size:1.22rem}
+  main>.split-layout:has(#how-it-works) p{margin:0;text-align:start;hyphens:none}
+  main>.split-layout:has(#how-it-works) p+p{margin-top:.7rem}
+  main>.split-layout:has(#how-it-works) .split-pane:last-child{background:var(--hero)}
+  @media(min-width:1001px){
+    .side-nav{font-size:.95rem;line-height:1.45}
+    .side-nav a{padding:.68rem .65rem}
+    .side-nav-heading{font-size:.74rem;letter-spacing:.065em}
+  }
+}
+@media screen and (max-width:700px){
+  main:has(>.hero #from-python-to-the-web)>.actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  main:has(>.hero #from-python-to-the-web)>.actions .button{width:100%;min-height:44px}
+}
+
 main h2,main h3,main h4{ text-wrap:balance }
 .heading-line{align-items:flex-start;gap:.45rem}
 .heading-anchor{flex-shrink:0;align-self:flex-start;margin-top:.03em}
@@ -17,7 +51,7 @@ main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{
     margin-top:2.1rem;line-height:1.26
   }
   main>.heading-line:first-child,main>h2:first-child,main>.document-heading:first-child{margin-top:0}
-  .heading-anchor{min-width:2.25rem;min-height:2.25rem}
+  .heading-anchor{min-width:44px;min-height:44px}
   main h2,main h3,main h4{scroll-margin-top:1.5rem}
 }
 """

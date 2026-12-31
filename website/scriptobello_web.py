@@ -33,24 +33,31 @@ if scriptobello.__version__ != expected_version:
 @toc off
 @width wide
 @hero-style banner
-@hero From Python to the web. | Build documentation, websites and reproducible data reports without maintaining a separate frontend.
-
-ScriptoBello is a Python-native publishing library for developers, researchers, educators and AI agents. Combine Markdown prose, declarative macros and Python computations in one document, then preview it locally or publish it as portable HTML.
-
-Use it to explain a Python package with generated API references, share a report with charts and downloadable data, or create a multi-page project website. The same source keeps explanations, examples and computed results together.
-
-Direct macros are interpreted by ScriptoBello, not CPython. Native Python comment mode is available when you need an ordinary executable Python file. Only execute documents you trust.
-
-Documentation for **ScriptoBello 0.1.2**.
-
-
-
-**ScriptoBello 0.1.2 — public beta.** [Available on PyPI](https://pypi.org/project/scriptobello/0.1.2/). Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome.
+@hero From Python to the web. | Build websites, docs and data reports from one Python file.
 
 @actions
 @button Get started | /start/
-@button For humans and AI agents | /agents/ | secondary
+@button Explore the library | /authoring/ | secondary
 @button Download this document | /scriptobello_web.py | secondary
+@end
+
+@split left
+@pane How it works
+Write in Markdown, run a calculation in Python and show the result in a chart. Edit one file to update both the explanation and the numbers.
+
+Preview locally, then export portable HTML or serve the site with Python. [See the authoring guide](/authoring/).
+@end
+@pane Install ScriptoBello
+**ScriptoBello 0.1.2** · [Available on PyPI](https://pypi.org/project/scriptobello/0.1.2/) · Public beta
+
+Use Python 3.11 or later. Only run documents you trust.
+
+```bash
+pip install scriptobello
+```
+
+
+@end
 @end
 
 @section What's new and where to find it
