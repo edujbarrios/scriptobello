@@ -720,6 +720,24 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
   .api-signature{padding:.75rem .85rem}
 }
 
+/* Balanced resource grids, readable cards and generous download targets. */
+.auto-grid:has(>.link-card):not(:has(>:not(.link-card))){
+  --grid-min:15.5rem
+}
+.auto-grid:has(>.link-card:nth-child(4):last-child):not(:has(>:not(.link-card))){
+  grid-template-columns:repeat(2,minmax(0,1fr))
+}
+@media(max-width:600px){
+  .auto-grid:has(>.link-card:nth-child(4):last-child):not(:has(>:not(.link-card))){
+    grid-template-columns:minmax(0,1fr)
+  }
+}
+.link-card-header strong{min-width:0;overflow-wrap:anywhere}
+.link-card-description{max-width:60ch}
+.card :is(.code-block,pre){min-width:0}
+.data-download{max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.data-download .download-format{flex:none}
+
 """
 
 THEME_INIT = """

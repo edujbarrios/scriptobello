@@ -35,9 +35,13 @@ def capture_readme_report(browser):
                 page = browser.new_page(**options)
                 response = page.goto(url)
                 assert response and response.ok and response.headers["x-scriptobello-runtime"] == "python"
-                expect(page.get_by_role("heading", name="A quarter in numbers")).to_be_visible()
-                expect(page.locator(".metric-value")).to_have_text(["78", "Mar"])
+                expect(page.get_by_role("heading", name="Quarterly sales dashboard")).to_be_visible()
+                expect(page.locator(".metric-value")).to_have_text(["78", "104%", "Mar"])
                 expect(page.locator(".chart")).to_have_count(3)
+                csv = page.get_by_role("link", name="Download sales CSV")
+                expect(csv).to_be_visible()
+                data = page.request.get(url + "sales.csv")
+                assert data.ok and "Jan,18,20" in data.text()
                 for title in ("Monthly sales", "Sales share", "Sales vs target"):
                     expect(page.get_by_role("img", name=title, exact=True)).to_be_visible()
                 expect(page.locator(".footer-copyright")).to_have_text("© 2026 Example Studio")

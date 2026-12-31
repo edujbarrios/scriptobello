@@ -222,6 +222,11 @@ def main():
                 expect(card).to_have_count(1)
                 expect(card).to_have_attribute("href", destination)
             assert abs(cards.nth(0).bounding_box()["y"] - cards.nth(1).bounding_box()["y"]) < 2
+            docs_cards = page.locator(".auto-grid").filter(has=cards.filter(has_text="Python API")).locator(".link-card")
+            assert abs(docs_cards.nth(0).bounding_box()["y"] - docs_cards.nth(1).bounding_box()["y"]) < 2
+            assert docs_cards.nth(2).bounding_box()["y"] > docs_cards.nth(0).bounding_box()["y"]
+            expect(page.get_by_role("heading", name="Join the community")).to_be_visible()
+            expect(page.get_by_role("link", name="Contribution guide")).to_have_attribute("href", "https://github.com/edujbarrios/scriptobello/blob/main/CONTRIBUTING.md")
             cards.filter(has_text="Create a website").focus()
             page.keyboard.press("Enter")
             expect(page.get_by_role("heading", name="Authoring and components")).to_be_visible()
