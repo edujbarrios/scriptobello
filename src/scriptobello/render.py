@@ -784,6 +784,34 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
   .footnotes{break-inside:auto}
   .footnotes li{break-inside:avoid}
 }
+
+/* Search and navigation polish for documentation-heavy sites. */
+@media screen{
+  .search-panel{width:min(30rem,calc(100vw - 2rem));padding:.55rem;border-radius:.9rem;scroll-padding:.55rem}
+  .search-panel a{min-height:44px;padding:.75rem .85rem;border-radius:.6rem;line-height:1.45}
+  .search-panel a strong{color:var(--ink);font-weight:680}
+  .search-panel small{font-weight:400}
+  .search-panel p{padding:.35rem .5rem;line-height:1.45}
+  .search-panel mark{text-decoration:underline;text-underline-offset:.14em}
+  .search-panel a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .nav-tools .site-search input{padding-inline:.85rem;line-height:1.45}
+  .breadcrumbs a{text-decoration:underline;text-underline-offset:.18em}
+  .breadcrumbs a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:.2rem}
+  .breadcrumbs li{overflow-wrap:anywhere}
+  .file-tree,.endpoint{border-radius:.9rem;padding:clamp(.85rem,2.5vw,1.3rem)}
+  .file-tree{overflow-wrap:anywhere}
+  .file-tree .tree-branch{padding-inline-start:1rem;padding-inline-end:0}
+  .file-tree>.tree-branch{padding-inline-start:0}
+}
+@media screen and (max-width:600px){
+  header>nav .search-panel{width:100%;max-height:min(55vh,28rem)}
+  .search-panel a{padding:.7rem .75rem}
+  .breadcrumbs ol{gap:.25rem .45rem}
+}
+@media (forced-colors:active){
+  .search-panel mark{color:HighlightText;background:Highlight}
+  .search-panel a:focus-visible,.breadcrumbs a:focus-visible{outline-color:Highlight}
+}
 """
 
 THEME_INIT = """
