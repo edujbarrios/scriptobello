@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refine dashboard metric typography with container-relative sizing, improve responsive tabs and keyboard focus, align chart disclosure indicators, and polish table links, forced-colors support and metric print layouts.
+
 - Add `@nav-label`, `@toc-state` and `@details-open` to customize menu labels and initial disclosure states, with a matching table-of-contents indicator, source diagnostics and schema examples.
 
 - Refine expandable details, FAQ and accordion styling with consistent indicators and larger touch targets. Wrap API signatures on narrow screens and refresh the official branded hero.
