@@ -1,1 +1,7 @@
-**ScriptoBello 0.1.2 — public beta.** [Available on PyPI](https://pypi.org/project/scriptobello/0.1.2/). Install using `pip install scriptobello`. The project is under continuous development. Contributions and bug reports are welcome.
+**ScriptoBello 0.1.2** · [Available on PyPI](https://pypi.org/project/scriptobello/0.1.2/) · Public beta
+
+Use Python 3.11 or later. Only run documents you trust.
+
+```bash
+pip install scriptobello
+```
