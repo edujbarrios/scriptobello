@@ -8,6 +8,15 @@ pip install scriptobello
 
 The standard package requires no third-party runtime dependencies.
 
+This guide targets ScriptoBello 0.1.3. If you already have an earlier version, upgrade and verify it:
+
+```bash
+python -m pip install --upgrade scriptobello
+python -m scriptobello --version
+```
+
+To reproduce these examples with the exact release, install `scriptobello==0.1.3`. See the [complete release notes](/releases/).
+
 ### Optional: create a virtual environment
 
 ```bash

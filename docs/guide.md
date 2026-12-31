@@ -6,7 +6,13 @@ Write Python. Publish the web.
 
 ScriptoBello is a Python-native website and documentation generator. Write direct publication macros and prose, or write content as comments in an executable Python file. Mix in Python code and render its results on a website.
 
-**Status:** public beta, 0.1.2. Source code is MIT; official documentation is CC BY 4.0.
+**Status:** public beta, 0.1.3. Source code is MIT; official documentation is CC BY 4.0.
+
+## What's new in 0.1.3
+
+This version adds comparison tables (`@comparison`, `@compare`), glossaries (`@glossary`, `@definition`), highlight lists (`@highlights`, `@highlight`), rich spotlight heroes and compact resource layouts. It also introduces section shortcuts, custom navigation labels, configurable initial disclosure states, per-page SEO metadata, and more accessible responsive reading and data components.
+
+For exact syntax and live examples, see the [official authoring reference](https://scriptobello.vercel.app/authoring/), [data guide](https://scriptobello.vercel.app/data/), [agent schema](https://scriptobello.vercel.app/schema.json) and [full 0.1.3 changelog](../CHANGELOG.md).
 
 ## Installation
 

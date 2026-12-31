@@ -46,11 +46,11 @@ Write in Markdown, run a calculation in Python and show the result in a chart. E
 Preview locally, then export portable HTML or serve the site with Python. [See the authoring guide](/authoring/).
 @end
 @pane Install ScriptoBello
-**ScriptoBello 0.1.2** · [Available on PyPI](https://pypi.org/project/scriptobello/0.1.2/) · Public beta
+**ScriptoBello 0.1.3** · [Available on PyPI](https://pypi.org/project/scriptobello/0.1.3/) · Public beta
 
 Use Python 3.11 or later. Only run documents you trust.
 
-**Unreleased development preview.** This checkout includes changes not yet available from PyPI.
+
 @end
 @end
 
@@ -63,7 +63,13 @@ Download the complete Python source of this documentation to explore how Scripto
 
 @section What's new and where to find it
 
-Follow the [complete changelog](https://github.com/edujbarrios/scriptobello/blob/main/CHANGELOG.md) for released and unreleased changes. Development previews can include features not yet available in the published PyPI package.
+ScriptoBello 0.1.3 brings new authoring components, richer page layouts and more accessible navigation, search and data displays. The [release notes](/releases/) list all changes, and the [GitHub release](https://github.com/edujbarrios/scriptobello/releases/tag/v0.1.3) includes the distribution files.
+
+@highlights In version 0.1.3
+@highlight Authoring | Comparison tables, glossaries, highlights, spotlight heroes and compact resource layouts.
+@highlight Navigation and SEO | Custom page labels, initial disclosure states, section shortcuts and page-level metadata.
+@highlight Reading and accessibility | Responsive layouts, improved keyboard focus, code wrapping and print styling.
+@end
 
 @grid compact
 @link-card Python API | /api/ | Inspect public functions, signatures and docstrings.
@@ -148,6 +154,15 @@ pip install scriptobello
 ```
 
 The standard package requires no third-party runtime dependencies.
+
+This guide targets ScriptoBello 0.1.3. If you already have an earlier version, upgrade and verify it:
+
+```bash
+python -m pip install --upgrade scriptobello
+python -m scriptobello --version
+```
+
+To reproduce these examples with the exact release, install `scriptobello==0.1.3`. See the [complete release notes](/releases/).
 
 ### Optional: create a virtual environment
 
@@ -275,7 +290,7 @@ Known internal links are rewritten to relative index.html paths for portable sta
 
 ## Section shortcuts and reading width
 
-In development builds, place `@section-index inline` where readers should see a row of shortcuts. Choose `@section-index list` for longer titles. Both layouts stack on narrow phones and work without JavaScript. The [homepage](/) shows the list layout.
+In ScriptoBello 0.1.3, place `@section-index inline` where readers should see a row of shortcuts. Choose `@section-index list` for longer titles. Both layouts stack on narrow phones and work without JavaScript. The [homepage](/) shows the list layout.
 
 ```python
 @width reading
@@ -301,7 +316,7 @@ For articles, `@width reading` limits the main column to 42 rem on screen. It ke
 - `@timeline Title` contains one or more `@event Date | Title` blocks, each closed by `@end`; close the timeline too. Dates are text and events retain author order.
 - `@faq Title` contains `@question Question` blocks with answers and matching `@end`. Add `| open` to an individual question for an initially expanded answer. The native disclosure is keyboard accessible and needs no scripts.
 
-Development builds also support an exclusive accordion: open one panel at a time in browsers supporting native grouped disclosures. Older browsers retain independently expandable panels. Each group is independent, and nested headings remain linkable.
+ScriptoBello 0.1.3 also supports an exclusive accordion: open one panel at a time in browsers supporting native grouped disclosures. Older browsers retain independently expandable panels. Each group is independent, and nested headings remain linkable.
 
 ```python
 @accordion Configuration
@@ -317,13 +332,13 @@ Adjust additional settings here.
 The optional `| open` marker may occur on at most one panel in each accordion. The component works in static and native Python comment modes.
 
 
-### Compact resource layouts (development)
+### Compact resource layouts
 
 - `@link-list Title` creates a named navigation section. Add one or more `@link-item Label | URL | Optional description` rows, then close with `@end`. The entire row is focusable and clickable; labels and descriptions are escaped plain text. Internal links and opted-in downloads remain portable.
 - `@banner Title | neutral or accent` creates an inline content panel with an accessible heading. The tone defaults to neutral. Include Markdown, actions or other nested components and close with `@end`. Banner titles are plain text.
 - `@page-density compact` reduces spacing between sections, cards and grids without shrinking type or touch targets. Set it after `@page` (or before content in a one-page document). Other pages retain the comfortable default; `@page-density comfortable` explicitly selects that layout.
 
-All three features are available in the unreleased source preview and work in static or native Python comment mode.
+All three features are available in ScriptoBello 0.1.3 and work in static or native Python comment mode.
 
 See the [live responsive UI component gallery](#responsive-ui-components).
 
@@ -367,7 +382,7 @@ Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal r
 
 ### Reading long examples
 
-In the development preview, **Wrap lines** appears when a code sample is wider than its panel. Toggle it with a click, Enter or Space. Each example keeps its own setting. **Copy code** preserves the original line breaks and indentation even while wrapping is on. Printed examples wrap automatically.
+In ScriptoBello 0.1.3, **Wrap lines** appears when a code sample is wider than its panel. Toggle it with a click, Enter or Space. Each example keeps its own setting. **Copy code** preserves the original line breaks and indentation even while wrapping is on. Printed examples wrap automatically.
 
 Try narrowing the window and toggling the following example.
 
@@ -500,7 +515,7 @@ See [data components and automated API documentation](/data/) for `@python`, `@m
 - If the link audit finds an invalid path or anchor, use an existing page route or generated heading anchor and run the audit again.
 
 
-## Comparison tables and glossaries (development)
+## Comparison tables and glossaries
 
 Use `@comparison Title | Row heading | Option A | Option B` to compare two to five options. Each `@compare Feature | Value A | Value B` row must supply a nonempty value for every option. All cells support inline Markdown. Reserve the pipe character for separating cells. The table has semantic row and column headers, and its scroll region is keyboard-accessible on narrow screens.
 
@@ -520,7 +535,7 @@ Use `@glossary Title` to group one or more `@definition Term | Explanation` entr
 @end
 ```
 
-## Highlight lists (development)
+## Highlight lists
 
 Use `@highlights Title` to group short takeaways. Each `@highlight Label | Description` creates one list item. Labels and descriptions support inline Markdown. The list adapts to the available width and works in static HTML.
 
@@ -550,9 +565,9 @@ Use a page-level setting immediately after its page directive (or before content
 - **panel** (default): theme-aware visual panel.
 - **minimal**: understated documentation title and fine divider.
 - **banner**: centered presentation with the same automatic palette.
-- **spotlight** (development): a spacious, accent-lit presentation with a subtle top rule.
+- **spotlight**: a spacious, accent-lit presentation with a subtle top rule.
 
-### Rich hero composition (development)
+### Rich hero composition
 
 Use `@hero-size compact` on a guide or reference page to reduce the title size and vertical spacing while keeping buttons easy to tap. The default is `@hero-size standard`. Set the size once per page. It applies only to the first top-level hero.
 
@@ -586,7 +601,7 @@ Project overview.
 @hero Installation guide
 ```
 
-Use `@hero-align start|center` to override the style's default alignment. `@hero-kicker` and action labels are plain text. `@hero-image` accepts a document-relative PNG, JPEG, GIF, WebP or AVIF (embedded locally) or an HTTP(S) URL, with required alternative text. No image is fetched by Python. Omit the image for a text-only hero. The optional **ghost** variant is also available on ordinary `@button` links for lower-priority actions. These features require the unreleased source checkout and work without JavaScript.
+Use `@hero-align start|center` to override the style's default alignment. `@hero-kicker` and action labels are plain text. `@hero-image` accepts a document-relative PNG, JPEG, GIF, WebP or AVIF (embedded locally) or an HTTP(S) URL, with required alternative text. No image is fetched by Python. Omit the image for a text-only hero. The optional **ghost** variant is also available on ordinary `@button` links for lower-priority actions. These features require ScriptoBello 0.1.3 or later and work without JavaScript.
 
 ### Heading styles and anchors
 
@@ -595,7 +610,7 @@ Use `@hero-align start|center` to override the style's default alignment. `@hero
 
 Descriptions accept inline Markdown and appear in the search index, while only the heading title appears in the table of contents. These directives work in native Python comment mode and without runtime scripts.
 
-Development builds add a page-level section treatment: `@section-style line` (default divider), `@section-style plain` (no divider), or `@section-style accent` (a theme-colored vertical rule). The H2 headings, descriptions and anchors retain their semantics. Mobile pages also receive wider, responsive reading gutters.
+ScriptoBello 0.1.3 adds a page-level section treatment: `@section-style line` (default divider), `@section-style plain` (no divider), or `@section-style accent` (a theme-colored vertical rule). The H2 headings, descriptions and anchors retain their semantics. Mobile pages also receive wider, responsive reading gutters.
 
 
 ## Section and page dates
@@ -645,7 +660,7 @@ Use `@toc-depth 2|3|4` after the relevant page directive, or before content in a
 
 ### Responsive navigation and tables
 
-In the development preview, sidebar navigation becomes a compact native page menu on narrow screens. It shows the current page and works without scripts. Markdown tables, Python record tables and chart data retain native table semantics inside keyboard-focusable horizontal scroll regions. Use Tab to focus a wide table and arrow keys to navigate its overflow.
+In ScriptoBello 0.1.3, sidebar navigation becomes a compact native page menu on narrow screens. It shows the current page and works without scripts. Markdown tables, Python record tables and chart data retain native table semantics inside keyboard-focusable horizontal scroll regions. Use Tab to focus a wide table and arrow keys to navigate its overflow.
 
 @heading 2 | Heading styles and section links | Give readers an editorial hierarchy and shareable section URLs.
 
@@ -982,7 +997,7 @@ Useful for prerequisites or short installation notes. Readers can collapse this 
 
 @subsection Compact navigation and banners
 
-These new development components provide alternatives to a card grid or a full hero.
+These components provide alternatives to a card grid or a full hero.
 
 ```python
 @link-list Useful resources
@@ -1084,7 +1099,7 @@ A compatible figure is embedded as a static PNG, with the description used as a 
 
 ## Downloadable data
 
-Use `@download-data filename.csv | variable | Label` or the same directive with a `.json` filename. A download button appears on the page and the file is written into the static site (and included in ZIP exports). Pandas- and Polars-compatible dataframes are converted to records automatically. CSV accepts a nonempty list or tuple of dictionaries with matching string columns and scalar values. Formula-like text and headers are prefixed with an apostrophe to protect spreadsheet users. Development builds also detect formula prefixes and tab or newline characters after leading whitespace or repeated Unicode byte-order marks. JSON accepts JSON-serializable values with finite numbers and preserves Unicode. Each file is limited to 1 MiB (UTF-8); filenames must be portable and unique within the site.
+Use `@download-data filename.csv | variable | Label` or the same directive with a `.json` filename. A download button appears on the page and the file is written into the static site (and included in ZIP exports). Pandas- and Polars-compatible dataframes are converted to records automatically. CSV accepts a nonempty list or tuple of dictionaries with matching string columns and scalar values. Formula-like text and headers are prefixed with an apostrophe to protect spreadsheet users. ScriptoBello 0.1.3 also detects formula prefixes and tab or newline characters after leading whitespace or repeated Unicode byte-order marks. JSON accepts JSON-serializable values with finite numbers and preserves Unicode. Each file is limited to 1 MiB (UTF-8); filenames must be portable and unique within the site.
 
 Downloads are public, opt-in build artifacts. Do not export credentials, private records, or personal data unintentionally. Validate your document with `--check-links` before publishing. See the [live download example](#download-the-example-data) below.
 
@@ -1422,7 +1437,7 @@ python -m scriptobello web.py --diagnose
 
 The catalog includes a schema version, package version, a complete inventory of recognized macro names, examples of common macros, public function signatures and recommended commands. It is generated from the installed library rather than maintained as a separate list.
 
-In development builds, examples supported in both source formats also provide a `native_example` field with copy-ready Python comment syntax. The catalog includes legal footer, SEO and data-download examples; use the macro's `formats` field to distinguish direct document syntax from native Python. These snippets demonstrate syntax, not default legal terms or permissions. See the [legal footer guide](/authoring/#footer-and-legal-links) for context.
+In ScriptoBello 0.1.3, examples supported in both source formats also provide a `native_example` field with copy-ready Python comment syntax. The catalog includes legal footer, SEO and data-download examples; use the macro's `formats` field to distinguish direct document syntax from native Python. These snippets demonstrate syntax, not default legal terms or permissions. See the [legal footer guide](/authoring/#footer-and-legal-links) for context.
 
 ```python
 import scriptobello
@@ -1610,7 +1625,7 @@ Use the actual public URL with `@base-url https://example.com/docs/` and give ea
 @seo-image https://example.com/preview.png
 ```
 
-These optional site-wide macros enable Open Graph previews without requiring a base URL, or customize the existing metadata when one is present. The SEO title leaves the browser title unchanged. The SEO description overrides all page descriptions; omit it to retain page-specific summaries. Development builds support `@page-seo-title`, `@page-seo-description`, and `@page-seo-image` after the page directive to override site-wide social settings for that page only. The browser title remains unchanged; the image must be an absolute HTTP(S) URL. Images must use absolute HTTP(S) URLs without credentials or whitespace. No image is fetched by ScriptoBello. In development builds, `@page-browser-title Text` changes the HTML title without changing navigation labels; an explicit social title still takes precedence for Open Graph. Use `@page-robots noindex` to omit a single page from the sitemap and send noindex/nofollow in HTML and HTTP headers (including conditional requests). Site-wide noindex always takes precedence. These controls are not access control.
+These optional site-wide macros enable Open Graph previews without requiring a base URL, or customize the existing metadata when one is present. The SEO title leaves the browser title unchanged. The SEO description overrides all page descriptions; omit it to retain page-specific summaries. ScriptoBello 0.1.3 supports `@page-seo-title`, `@page-seo-description`, and `@page-seo-image` after the page directive to override site-wide social settings for that page only. The browser title remains unchanged; the image must be an absolute HTTP(S) URL. Images must use absolute HTTP(S) URLs without credentials or whitespace. No image is fetched by ScriptoBello. In ScriptoBello 0.1.3, `@page-browser-title Text` changes the HTML title without changing navigation labels; an explicit social title still takes precedence for Open Graph. Use `@page-robots noindex` to omit a single page from the sitemap and send noindex/nofollow in HTML and HTTP headers (including conditional requests). Site-wide noindex always takes precedence. These controls are not access control.
 
 
 ### Explicit modification dates in a sitemap

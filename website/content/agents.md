@@ -9,7 +9,7 @@ python -m scriptobello web.py --diagnose
 
 The catalog includes a schema version, package version, a complete inventory of recognized macro names, examples of common macros, public function signatures and recommended commands. It is generated from the installed library rather than maintained as a separate list.
 
-In development builds, examples supported in both source formats also provide a `native_example` field with copy-ready Python comment syntax. The catalog includes legal footer, SEO and data-download examples; use the macro's `formats` field to distinguish direct document syntax from native Python. These snippets demonstrate syntax, not default legal terms or permissions. See the [legal footer guide](/authoring/#footer-and-legal-links) for context.
+In ScriptoBello 0.1.3, examples supported in both source formats also provide a `native_example` field with copy-ready Python comment syntax. The catalog includes legal footer, SEO and data-download examples; use the macro's `formats` field to distinguish direct document syntax from native Python. These snippets demonstrate syntax, not default legal terms or permissions. See the [legal footer guide](/authoring/#footer-and-legal-links) for context.
 
 ```python
 import scriptobello

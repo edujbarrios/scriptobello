@@ -35,7 +35,7 @@ Known internal links are rewritten to relative index.html paths for portable sta
 
 ## Section shortcuts and reading width
 
-In development builds, place `@section-index inline` where readers should see a row of shortcuts. Choose `@section-index list` for longer titles. Both layouts stack on narrow phones and work without JavaScript. The [homepage](/) shows the list layout.
+In ScriptoBello 0.1.3, place `@section-index inline` where readers should see a row of shortcuts. Choose `@section-index list` for longer titles. Both layouts stack on narrow phones and work without JavaScript. The [homepage](/) shows the list layout.
 
 ```python
 @width reading
@@ -61,7 +61,7 @@ For articles, `@width reading` limits the main column to 42 rem on screen. It ke
 - `@timeline Title` contains one or more `@event Date | Title` blocks, each closed by `@end`; close the timeline too. Dates are text and events retain author order.
 - `@faq Title` contains `@question Question` blocks with answers and matching `@end`. Add `| open` to an individual question for an initially expanded answer. The native disclosure is keyboard accessible and needs no scripts.
 
-Development builds also support an exclusive accordion: open one panel at a time in browsers supporting native grouped disclosures. Older browsers retain independently expandable panels. Each group is independent, and nested headings remain linkable.
+ScriptoBello 0.1.3 also supports an exclusive accordion: open one panel at a time in browsers supporting native grouped disclosures. Older browsers retain independently expandable panels. Each group is independent, and nested headings remain linkable.
 
 ```python
 @accordion Configuration
@@ -77,13 +77,13 @@ Adjust additional settings here.
 The optional `| open` marker may occur on at most one panel in each accordion. The component works in static and native Python comment modes.
 
 
-### Compact resource layouts (development)
+### Compact resource layouts
 
 - `@link-list Title` creates a named navigation section. Add one or more `@link-item Label | URL | Optional description` rows, then close with `@end`. The entire row is focusable and clickable; labels and descriptions are escaped plain text. Internal links and opted-in downloads remain portable.
 - `@banner Title | neutral or accent` creates an inline content panel with an accessible heading. The tone defaults to neutral. Include Markdown, actions or other nested components and close with `@end`. Banner titles are plain text.
 - `@page-density compact` reduces spacing between sections, cards and grids without shrinking type or touch targets. Set it after `@page` (or before content in a one-page document). Other pages retain the comfortable default; `@page-density comfortable` explicitly selects that layout.
 
-All three features are available in the unreleased source preview and work in static or native Python comment mode.
+All three features are available in ScriptoBello 0.1.3 and work in static or native Python comment mode.
 
 See the [live responsive UI component gallery](#responsive-ui-components).
 
@@ -127,7 +127,7 @@ Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal r
 
 ### Reading long examples
 
-In the development preview, **Wrap lines** appears when a code sample is wider than its panel. Toggle it with a click, Enter or Space. Each example keeps its own setting. **Copy code** preserves the original line breaks and indentation even while wrapping is on. Printed examples wrap automatically.
+In ScriptoBello 0.1.3, **Wrap lines** appears when a code sample is wider than its panel. Toggle it with a click, Enter or Space. Each example keeps its own setting. **Copy code** preserves the original line breaks and indentation even while wrapping is on. Printed examples wrap automatically.
 
 Try narrowing the window and toggling the following example.
 
@@ -260,7 +260,7 @@ See [data components and automated API documentation](/data/) for `@python`, `@m
 - If the link audit finds an invalid path or anchor, use an existing page route or generated heading anchor and run the audit again.
 
 
-## Comparison tables and glossaries (development)
+## Comparison tables and glossaries
 
 Use `@comparison Title | Row heading | Option A | Option B` to compare two to five options. Each `@compare Feature | Value A | Value B` row must supply a nonempty value for every option. All cells support inline Markdown. Reserve the pipe character for separating cells. The table has semantic row and column headers, and its scroll region is keyboard-accessible on narrow screens.
 
@@ -280,7 +280,7 @@ Use `@glossary Title` to group one or more `@definition Term | Explanation` entr
 @end
 ```
 
-## Highlight lists (development)
+## Highlight lists
 
 Use `@highlights Title` to group short takeaways. Each `@highlight Label | Description` creates one list item. Labels and descriptions support inline Markdown. The list adapts to the available width and works in static HTML.
 
@@ -310,9 +310,9 @@ Use a page-level setting immediately after its page directive (or before content
 - **panel** (default): theme-aware visual panel.
 - **minimal**: understated documentation title and fine divider.
 - **banner**: centered presentation with the same automatic palette.
-- **spotlight** (development): a spacious, accent-lit presentation with a subtle top rule.
+- **spotlight**: a spacious, accent-lit presentation with a subtle top rule.
 
-### Rich hero composition (development)
+### Rich hero composition
 
 Use `@hero-size compact` on a guide or reference page to reduce the title size and vertical spacing while keeping buttons easy to tap. The default is `@hero-size standard`. Set the size once per page. It applies only to the first top-level hero.
 
@@ -346,7 +346,7 @@ Project overview.
 @hero Installation guide
 ```
 
-Use `@hero-align start|center` to override the style's default alignment. `@hero-kicker` and action labels are plain text. `@hero-image` accepts a document-relative PNG, JPEG, GIF, WebP or AVIF (embedded locally) or an HTTP(S) URL, with required alternative text. No image is fetched by Python. Omit the image for a text-only hero. The optional **ghost** variant is also available on ordinary `@button` links for lower-priority actions. These features require the unreleased source checkout and work without JavaScript.
+Use `@hero-align start|center` to override the style's default alignment. `@hero-kicker` and action labels are plain text. `@hero-image` accepts a document-relative PNG, JPEG, GIF, WebP or AVIF (embedded locally) or an HTTP(S) URL, with required alternative text. No image is fetched by Python. Omit the image for a text-only hero. The optional **ghost** variant is also available on ordinary `@button` links for lower-priority actions. These features require ScriptoBello 0.1.3 or later and work without JavaScript.
 
 ### Heading styles and anchors
 
@@ -355,7 +355,7 @@ Use `@hero-align start|center` to override the style's default alignment. `@hero
 
 Descriptions accept inline Markdown and appear in the search index, while only the heading title appears in the table of contents. These directives work in native Python comment mode and without runtime scripts.
 
-Development builds add a page-level section treatment: `@section-style line` (default divider), `@section-style plain` (no divider), or `@section-style accent` (a theme-colored vertical rule). The H2 headings, descriptions and anchors retain their semantics. Mobile pages also receive wider, responsive reading gutters.
+ScriptoBello 0.1.3 adds a page-level section treatment: `@section-style line` (default divider), `@section-style plain` (no divider), or `@section-style accent` (a theme-colored vertical rule). The H2 headings, descriptions and anchors retain their semantics. Mobile pages also receive wider, responsive reading gutters.
 
 
 ## Section and page dates
@@ -405,4 +405,4 @@ Use `@toc-depth 2|3|4` after the relevant page directive, or before content in a
 
 ### Responsive navigation and tables
 
-In the development preview, sidebar navigation becomes a compact native page menu on narrow screens. It shows the current page and works without scripts. Markdown tables, Python record tables and chart data retain native table semantics inside keyboard-focusable horizontal scroll regions. Use Tab to focus a wide table and arrow keys to navigate its overflow.
+In ScriptoBello 0.1.3, sidebar navigation becomes a compact native page menu on narrow screens. It shows the current page and works without scripts. Markdown tables, Python record tables and chart data retain native table semantics inside keyboard-focusable horizontal scroll regions. Use Tab to focus a wide table and arrow keys to navigate its overflow.
