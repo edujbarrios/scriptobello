@@ -33,7 +33,7 @@ if scriptobello.__version__ != expected_version:
 @toc off
 @width wide
 @hero-style banner
-@hero From Python to the web. | Build websites, docs and data reports from one Python file.
+@hero **ScriptoBello:** From Python to the web. | Build websites, docs and data reports from one Python file.
 
 @actions
 @button Get started | /start/

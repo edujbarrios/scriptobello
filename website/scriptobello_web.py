@@ -33,7 +33,7 @@ if scriptobello.__version__ != expected_version:
 @toc off
 @width wide
 @hero-style banner
-@hero From Python to the web. | Build websites, docs and data reports from one Python file.
+@hero **ScriptoBello:** From Python to the web. | Build websites, docs and data reports from one Python file.
 
 @actions
 @button Get started | /start/
@@ -237,6 +237,8 @@ Normal Python code executes in trusted documents. Do not execute documents or im
 @end
 @hero Authoring and components
 Search results use the full toolbar width on phones. Previous and next page links stack on narrow displays, and navigation links and table-of-contents entries have larger touch targets.
+
+Expandable details, FAQs and accordions share a consistent disclosure indicator and keyboard focus style. API signatures wrap long declarations within the reading area.
 
 Section headings appear in a collapsible **On this page** navigation panel when the page table of contents is enabled. It works with keyboard controls and without browser scripts. In interactive pages the panel highlights the section you are reading, without changing your scroll position or URL.
 

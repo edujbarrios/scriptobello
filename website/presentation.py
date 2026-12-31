@@ -7,21 +7,31 @@ READING_CSS = """
 /* One desktop frame for the brand, sidebar and document. */
 @media screen {
   header>nav,.layout.has-sidebar{max-width:88rem}
-  main:has(>.hero #from-python-to-the-web){--home-gap:clamp(1rem,2vw,1.65rem)}
-  main:has(>.hero #from-python-to-the-web)>.hero{
-    margin-bottom:var(--home-gap);padding-block:clamp(2rem,3.8vw,3.4rem);
+  main:has(>.hero #scriptobello-from-python-to-the-web){--home-gap:clamp(1rem,2vw,1.65rem)}
+  main:has(>.hero #scriptobello-from-python-to-the-web)>.hero{
+    margin-bottom:var(--home-gap);padding-block:clamp(1.65rem,3.4vw,3rem);
     background:var(--surface);
-    background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 74%),var(--surface)
+    background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 74%),var(--surface)
   }
-  .hero:has(#from-python-to-the-web) h1{
-    line-height:1.15;letter-spacing:-.025em;font-size:clamp(1.85rem,4vw,3.45rem);font-weight:750
+  .hero:has(#scriptobello-from-python-to-the-web) h1{
+    max-width:30ch;margin-inline:auto;line-height:1.13;letter-spacing:-.025em;
+    font-size:clamp(1.85rem,4vw,3.55rem);font-weight:750;text-wrap:balance;hyphens:none
   }
-  .hero:has(#from-python-to-the-web) .hero-subtitle{
+  .hero:has(#scriptobello-from-python-to-the-web) h1>strong{
+    display:block;color:var(--accent);font-size:.62em;font-weight:700;letter-spacing:0;
+    line-height:1.3;margin-bottom:.45em
+  }
+  .hero:has(#scriptobello-from-python-to-the-web)::before{
+    display:block;inset:0 auto auto 50%;width:4.5rem;height:3px;
+    background:var(--accent);border-radius:0 0 4px 4px;opacity:1;
+    mask-image:none;transform:translateX(-50%);pointer-events:none
+  }
+  .hero:has(#scriptobello-from-python-to-the-web) .hero-subtitle{
     margin:.85rem auto 0;color:var(--ink);color:color-mix(in srgb,var(--ink) 85%,var(--muted));
     max-width:48ch;text-wrap:balance;line-height:1.55;hyphens:none
   }
-  main:has(>.hero #from-python-to-the-web)>.actions{justify-content:center;margin-block:var(--home-gap)}
-  main:has(>.hero #from-python-to-the-web)>.split-layout{align-items:stretch;margin-block:var(--home-gap)}
+  main:has(>.hero #scriptobello-from-python-to-the-web)>.actions{justify-content:center;margin-block:var(--home-gap)}
+  main:has(>.hero #scriptobello-from-python-to-the-web)>.split-layout{align-items:stretch;margin-block:var(--home-gap)}
   main>.split-layout:has(#how-it-works) .split-pane{padding:clamp(1.15rem,2vw,1.65rem);line-height:1.6}
   main>.split-layout:has(#how-it-works) h3{margin:0 0 .65rem;letter-spacing:-.015em;font-size:1.22rem}
   main>.split-layout:has(#how-it-works) p{margin:0;text-align:start;hyphens:none}
@@ -34,8 +44,8 @@ READING_CSS = """
   }
 }
 @media screen and (max-width:700px){
-  main:has(>.hero #from-python-to-the-web)>.actions{display:grid;grid-template-columns:minmax(0,1fr)}
-  main:has(>.hero #from-python-to-the-web)>.actions .button{width:100%;min-height:44px}
+  main:has(>.hero #scriptobello-from-python-to-the-web)>.actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  main:has(>.hero #scriptobello-from-python-to-the-web)>.actions .button{width:100%;min-height:44px}
 }
 
 main h2,main h3,main h4{ text-wrap:balance }
@@ -100,6 +110,39 @@ main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{
 @media screen and (max-width:480px){
   .page-pagination{grid-template-columns:minmax(0,1fr)}
   .page-pagination a[rel=next]{grid-column:1}
+}
+
+/* Consistent disclosures and readable API declarations. */
+:is(.details,.faq-question,.accordion-panel){border-radius:.85rem}
+:is(.details,.faq-question,.accordion-panel)>summary{
+  display:block;position:relative;
+  padding:.85rem 2.5rem .85rem 1.15rem;min-height:44px;line-height:1.45;list-style:none;
+  font-weight:680;cursor:pointer;border-radius:.8rem;color:var(--ink)
+}
+:is(.details,.faq-question,.accordion-panel)>summary::-webkit-details-marker{display:none}
+:is(.details,.faq-question,.accordion-panel)>summary::after{
+  content:"";position:absolute;inset-inline-end:1.15rem;top:50%;width:.55rem;height:.55rem;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-65%) rotate(45deg);
+  color:var(--accent)
+}
+:is(.details,.faq-question,.accordion-panel)[open]>summary{
+  background:var(--hero);border-bottom:1px solid var(--line);border-radius:.8rem .8rem 0 0;color:var(--ink)
+}
+:is(.details,.faq-question,.accordion-panel)[open]>summary::after{content:"";transform:translateY(-35%) rotate(225deg)}
+:is(.details,.faq-question,.accordion-panel)>summary:hover{background:var(--hero)}
+:is(.details,.faq-question,.accordion-panel)>summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:-3px
+}
+:is(.details-body,.faq-answer,.accordion-body){padding:1rem 1.15rem;min-width:0}
+.api-entry{min-width:0;padding:clamp(1rem,2.4vw,1.5rem)}
+.api-entry :is(h2,h3,h4) code{font-size:1em;line-height:1.35;overflow-wrap:anywhere;background:transparent;padding:0}
+.api-kind{font-size:.84rem;font-weight:650;margin:.4rem 0 .75rem}
+.api-signature{padding:.9rem 1rem;border:1px solid var(--line);border-radius:.65rem;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.api-signature code{white-space:inherit;overflow-wrap:inherit}
+@media(max-width:600px){
+  :is(.details,.faq-question,.accordion-panel)>summary{padding:.85rem 2.5rem .85rem 1rem}
+  :is(.details-body,.faq-answer,.accordion-body){padding:.85rem 1rem}
+  .api-signature{padding:.75rem .85rem}
 }
 
 """
