@@ -23,12 +23,18 @@ class QuietHandler(WSGIRequestHandler):
 def assert_home_prose(page):
     """Cover the release paragraph and workflow list on the actual home page."""
     main = page.locator("main")
-    release = main.locator(":scope > p").filter(has_text="Available on PyPI")
+    release = main.locator(".split-pane > p").filter(has_text="Available on PyPI")
     expect(release).to_have_count(1)
-    expect(release).to_have_css("text-align", "justify")
-    # Auto is the browser's normal last-line alignment when text-align-last
-    # is not supported. Either way a short last line is never stretched.
-    expect(release).to_have_css("text-align-last", re.compile(r"^(start|auto)$"))
+    expect(release).to_have_css("text-align", re.compile(r"^(start|left|-webkit-auto)$"))
+    left, right = [pane.bounding_box() for pane in main.locator(".split-pane").all()]
+    if page.viewport_size["width"] >= 1001:
+        assert abs(left["y"] - right["y"]) < 2
+        assert abs(left["height"] - right["height"]) < 2
+        nav = page.locator("header > nav").bounding_box()
+        frame = page.locator(".layout").bounding_box()
+        assert abs(nav["x"] - frame["x"]) < 2 and abs(nav["width"] - frame["width"]) < 2
+    else:
+        assert right["y"] >= left["y"] + left["height"]
     workflow = main.locator(":scope > ul > li")
     expect(workflow).to_have_count(6)
     for item in workflow.all():
@@ -93,7 +99,7 @@ def check_iphone(playwright, base):
                          full_page=True, scale="css", animations="disabled")
         phone.locator("main > ul").screenshot(
             path=str(CAPTURES / "official-workflow-iphone.png"), scale="css")
-        phone.locator("main > p").filter(has_text="Available on PyPI").screenshot(
+        phone.locator(".split-pane > p").filter(has_text="Available on PyPI").screenshot(
             path=str(CAPTURES / "official-intro-iphone.png"), scale="css")
         assert_mobile_back_to_top(phone)
         phone.get_by_role("button", name="Switch to light mode").tap()
@@ -134,7 +140,11 @@ def main():
             expect(page.locator(".brand")).to_have_text("ScriptoBello")
             expect(page.locator("main")).to_have_attribute("data-text-align", "justify")
             expect(page.locator("main > p").first).to_have_css("text-align", "justify")
+            page.set_viewport_size({"width": 1880, "height": 917})
             assert_home_prose(page)
+            assert_no_horizontal_overflow(page)
+            page.screenshot(path=str(CAPTURES / "official-home-wide.png"), animations="disabled")
+            page.set_viewport_size({"width": 1440, "height": 900})
             expect(page.locator(".card p").first).to_have_css("text-align", "start")
             expect(page.locator("main > .callout > p").first).to_have_css("text-align", "justify")
             # With both navigation columns visible, the main reading area is
@@ -334,6 +344,10 @@ def main():
             expect(page.locator(".endpoint").first.get_by_role("heading")).to_contain_text("/v1/projects/{id}")
             expect(page.locator(".shortcut kbd").first).to_have_text("Ctrl")
             page.screenshot(path=str(CAPTURES / "official-technical.png"), animations="disabled")
+            page.goto(base + "authoring/#publishing-options")
+            highlights = page.locator(".highlights li")
+            expect(highlights).to_have_count(3)
+            assert abs(highlights.first.bounding_box()["y"] - highlights.nth(1).bounding_box()["y"]) < 2
             page.goto(base + "authoring/#split-layouts-properties-and-code-diffs")
             split = page.locator(".split-layout")
             expect(split.locator(".split-pane")).to_have_count(2)
@@ -512,6 +526,8 @@ def main():
             expect(mobile.locator(".profile")).to_be_visible()
             assert_no_horizontal_overflow(mobile)
             mobile.goto(base + "authoring/#split-layouts-properties-and-code-diffs")
+            highlights = mobile.locator(".highlights li")
+            assert highlights.nth(1).bounding_box()["y"] > highlights.first.bounding_box()["y"]
             mobile_panes = mobile.locator(".split-pane")
             expect(mobile_panes).to_have_count(2)
             assert mobile_panes.nth(1).bounding_box()["y"] > mobile_panes.first.bounding_box()["y"]

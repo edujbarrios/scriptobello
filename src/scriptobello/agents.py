@@ -37,6 +37,8 @@ _QUICK_SYNTAX = {
     "width": "@width reading",
     "page-density": "@page-density compact",
     "banner": "@banner Ready to start? | accent\nRead the guide.\n@button Open guide | /guide/\n@end",
+    "highlights": "@highlights Project summary\n@highlight Format | Portable HTML\n@end",
+    "highlight": "@highlight Format | Portable HTML",
     "link-list": "@link-list Resources\n@link-item Guide | /guide/ | Installation instructions\n@end",
     "link-item": "@link-item Guide | /guide/ | Installation instructions",
     "page-browser-title": "@page-browser-title Installation | My project",

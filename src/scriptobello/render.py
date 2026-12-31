@@ -596,6 +596,12 @@ main :is(h2,h3,h4):target{scroll-margin-block-start:1.5rem;text-decoration:under
 .banner-body{margin-top:.7rem;min-width:0}
 .banner-body>:first-child{margin-top:0}.banner-body>:last-child{margin-bottom:0}
 .banner-body .actions{margin-top:1rem}
+.highlights>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  list-style:none;padding:0;gap:1.25rem;margin:1rem 0 1.75rem;text-align:start}
+.highlights>ul>li{min-width:0;margin:0;padding:.15rem 0;padding-inline-start:1rem;
+  border-inline-start:3px solid var(--accent);line-height:1.55;overflow-wrap:anywhere;break-inside:avoid}
+.highlights>ul>li>strong{display:block;font-size:1.08rem;margin-bottom:.3rem}
+.highlights>ul>li>div{color:var(--ink);color:color-mix(in srgb,var(--ink) 80%,var(--muted))}
 .banner-body .button{min-height:44px}
 .resource-list{min-width:0;margin:1.6rem 0}
 .resource-nav{display:block;max-width:none;padding:0;margin:.8rem 0 0}
@@ -870,6 +876,14 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 body = "".join(render_block(child) for child in block.children)
                 return (f'<section class="content-banner" data-tone="{variant.strip() or "neutral"}">'
                         f'{heading}<div class="banner-body">{body}</div></section>')
+            if block.kind == "highlights":
+                heading = nav.heading(2, block.value)
+                items = []
+                for child in block.children:
+                    label, _, detail = child.value.partition("|")
+                    items.append(f'<li><strong>{inline(label.strip(), nav)}</strong>'
+                                 f'<div>{inline(detail.strip(), nav)}</div></li>')
+                return f'<section class="highlights">{heading}<ul>{"".join(items)}</ul></section>'
             if block.kind == "link-list":
                 heading = nav.heading(2, block.value)
                 items = "".join(resource_link(child.value, nav) for child in block.children)
