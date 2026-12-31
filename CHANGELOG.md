@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refine expandable details, FAQ and accordion styling with consistent indicators and larger touch targets. Wrap API signatures on narrow screens and refresh the official branded hero.
+
 - Add `@comparison` and `@compare` for accessible, horizontally scrollable comparison tables, plus `@glossary` for responsive semantic definition lists. Validate definition syntax during source-only diagnosis.
 
 - Improve mobile search, table of contents and previous/next navigation, with larger touch targets, aligned search results, clearer focus and simplified link cards.
