@@ -1,0 +1,53 @@
+name: Refresh README screenshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - examples/dashboard_quickstart.py
+      - src/scriptobello/**
+      - .github/workflows/readme-screenshot.yml
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e . playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m scriptobello examples/dashboard_quickstart.py --build --strict --output /tmp/atlas
+      - name: Capture actual rendered report
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(viewport={"width": 1440, "height": 1000}, color_scheme="dark")
+              page.goto(Path("/tmp/atlas/index.html").as_uri())
+              expect(page.locator(".metric-value")).to_have_text(["4/4", "65 days", "7%"])
+              expect(page.locator("figure.chart")).to_have_count(2)
+              page.evaluate("document.fonts.ready")
+              page.screenshot(path="docs/images/project-atlas.png", full_page=True, animations="disabled")
+              browser.close()
+          PY
+      - name: Publish screenshot and update README
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("README.md")
+          text = p.read_text()
+          text = text.replace("A refreshed browser screenshot is pending; the old dashboard capture has been removed from this section to avoid showing unrelated results.", "![Project Atlas — actual ScriptoBello browser output](docs/images/project-atlas.png)")
+          p.write_text(text)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md docs/images/project-atlas.png
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: refresh actual Project Atlas browser screenshot"
+            git push
+          fi
