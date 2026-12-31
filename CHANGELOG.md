@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refine executable report cells and code examples with larger controls, clearer output labels, keyboard focus, high-contrast states and improved print pagination.
+
 - Improve documentation search result layout, keyboard focus, high-contrast match highlighting, breadcrumb readability and responsive technical panels.
 
 - Polish project-report timelines, progress indicators, callouts and footnote navigation, including responsive spacing, logical timeline alignment and print pagination.
