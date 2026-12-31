@@ -40,6 +40,12 @@ def assert_home_prose(page):
     for item in workflow.all():
         expect(item).to_have_css("text-align", "justify")
     expect(page.locator(".hero")).to_have_css("text-align", "center")
+    title = page.locator(".hero h1")
+    expect(title).to_have_text("ScriptoBello: From Python to the web.")
+    expect(title.locator("strong")).to_have_text("ScriptoBello:")
+    expect(title.locator("strong")).to_have_css("display", "block")
+    if page.viewport_size["width"] < 420:
+        assert title.bounding_box()["height"] <= 112
     expect(page.locator(".card p").first).to_have_css("text-align", re.compile(r"^(start|left|-webkit-auto)$"))
     expect(page.locator(".button").first).to_have_css("text-align", "center")
     expect(page.get_by_role("heading", name="A publishing workflow built for Python")).to_have_css(
@@ -110,7 +116,7 @@ def main():
             response = page.goto(base)
             assert response and response.ok
             assert response.headers["x-scriptobello-runtime"] == "python"
-            expect(page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
+            expect(page.get_by_role("heading", name="ScriptoBello: From Python to the web.")).to_be_visible()
             expect(page.locator("html")).to_have_attribute("data-theme", "dark")
             assert "Website legal review remains pending." not in page.locator("main").inner_text()
             expect(page.locator(".hero")).to_have_attribute("data-style", "banner")
@@ -209,6 +215,7 @@ def main():
             expect(page.locator("main > p").first).to_have_css("text-align", "justify")
             expect(page.locator(".api-signature").first).to_be_visible()
             expect(page.locator(".api-signature").first).to_have_css("text-align", "start")
+            expect(page.locator(".api-signature").first).to_have_css("white-space", "pre-wrap")
             expect(page.locator("html")).to_have_attribute("data-theme", "light")
             page.screenshot(path=str(CAPTURES / "official-api.png"), animations="disabled")
             page.goto(base + "agents/")
@@ -237,7 +244,7 @@ def main():
             expect(page.locator('.hero .date-note[data-kind="page-updated"] time')).to_have_attribute("datetime", "2026-12-29")
             trail.get_by_role("link", name="Home", exact=True).focus()
             page.keyboard.press("Enter")
-            expect(page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
+            expect(page.get_by_role("heading", name="ScriptoBello: From Python to the web.")).to_be_visible()
             page.goto(base + "authoring/#publication-dates-and-breadcrumbs")
             date_heading = page.get_by_role("heading", name="Publication dates and breadcrumbs", exact=True)
             expect(date_heading).to_be_visible()
@@ -336,6 +343,8 @@ def main():
             faq = page.locator(".faq-question")
             expect(faq).to_have_count(2)
             expect(faq.first).to_have_attribute("open", "")
+            assert faq.first.locator("summary").bounding_box()["height"] >= 44
+            expect(faq.first.locator("summary")).to_have_css("display", "block")
             expect(faq.nth(1).locator(".faq-answer")).not_to_be_visible()
             faq.nth(1).locator("summary").focus()
             page.keyboard.press("Space")
@@ -396,7 +405,7 @@ def main():
             expect(fallback_page.get_by_role("navigation", name="Breadcrumb")).to_be_visible()
             expect(fallback_page.locator('.date-note[data-kind="updated"] time[datetime="2026-12-29"]')).to_have_count(2)
             fallback_page.get_by_role("navigation", name="Breadcrumb").get_by_role("link", name="Home").click()
-            expect(fallback_page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
+            expect(fallback_page.get_by_role("heading", name="ScriptoBello: From Python to the web.")).to_be_visible()
             fallback_page.goto(base + "authoring/#heading-styles-and-section-links")
             fallback_page.get_by_role("link", name="Link to section: A readable subsection", exact=True).click()
             expect(fallback_page).to_have_url(re.compile("#a-readable-subsection$"))
@@ -434,7 +443,7 @@ def main():
             assert_no_horizontal_overflow(page)
             page.screenshot(path=str(CAPTURES / "official-404.png"), animations="disabled")
             page.get_by_role("link", name="Back to home").click()
-            expect(page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
+            expect(page.get_by_role("heading", name="ScriptoBello: From Python to the web.")).to_be_visible()
             assert not errors, errors
             mobile = browser.new_page(viewport={"width": 390, "height": 844}, color_scheme="light", is_mobile=True, has_touch=True)
             response = mobile.goto(base)
