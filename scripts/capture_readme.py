@@ -42,6 +42,9 @@ def capture():
         subprocess.run([sys.executable, "-m", "scriptobello",
                         str(ROOT / "examples/executed_report.py"), "--build", "--strict",
                         "--output", str(root / "executed")], check=True)
+        subprocess.run([sys.executable, "-m", "scriptobello",
+                        str(ROOT / "examples/dashboard_quickstart.py"), "--build", "--strict",
+                        "--output", str(root / "quickstart")], check=True)
         server = ThreadingHTTPServer(
             ("127.0.0.1", 0), partial(QuietHandler, directory=directory))
         thread = Thread(target=server.serve_forever, daemon=True)
@@ -113,12 +116,19 @@ def capture():
                 expect(page.get_by_role("cell", name="18", exact=True)).to_be_visible()
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert_no_horizontal_overflow(page)
+                shot("/quickstart/", "Quarterly performance", "quickstart.png", 1000, full_page=True)
+                expect(page.locator(".metric-value")).to_have_text(["$78,000", "+89%", "104%"])
+                expect(page.locator("figure.chart")).to_have_count(3)
+                assert_no_horizontal_overflow(page)
+                destination = ROOT / "docs" / "images" / "readme-quickstart-desktop.png"
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                page.screenshot(path=str(destination), full_page=True, animations="disabled")
                 browser.close()
         finally:
             server.shutdown()
             server.server_close()
             thread.join()
-    print(f"Captured nine real browser screenshots in {OUTPUT}")
+    print(f"Captured real browser screenshots in {OUTPUT}")
 
 
 if __name__ == "__main__":
