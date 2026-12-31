@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improve documentation search result layout, keyboard focus, high-contrast match highlighting, breadcrumb readability and responsive technical panels.
+
 - Polish project-report timelines, progress indicators, callouts and footnote navigation, including responsive spacing, logical timeline alignment and print pagination.
 
 - Refine dashboard metric typography with container-relative sizing, improve responsive tabs and keyboard focus, align chart disclosure indicators, and polish table links, forced-colors support and metric print layouts.
