@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scriptobello"
-version = "0.1.2"
+version = "0.1.3"
 description = "Python-native web publishing for humans and AI agents."
 authors = [{name = "Eduardo Barrios"}]
 readme = "README.md"

@@ -16,7 +16,7 @@ from .seo import page_robots, page_title, publication_files, publication_paths
 from .server import create_app, _application, serve_app
 from .agents import diagnose_document, get_schema
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 
 def _build_document(document, output, namespace, *, strict=False):

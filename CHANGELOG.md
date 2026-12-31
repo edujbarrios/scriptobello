@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.3 - 2026-12-31
+
 - Polish image galleries, figure captions, FAQs and accordions with responsive spacing, clearer open states, keyboard focus and print-friendly figures.
 
 - Refine contributor profiles, resource directories and editorial banners with container-responsive layouts, clearer links, accessible focus and print styling.
