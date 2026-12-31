@@ -33,7 +33,7 @@ mobile experience and deliver a maintainable publishing workflow.
 
 @section Delivery results
 @grid spacious
-@chart-series grouped-bar | milestones | Phase | Planned, Actual | Planned vs actual days
+@chart-series bar | milestones | Phase | Planned, Actual | Planned vs actual days
 @chart donut | milestones | Phase | Actual | Effort by phase
 @end
 
