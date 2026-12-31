@@ -33,15 +33,39 @@ def code_block(source_html: str, language: str, locale: str, filename: str = "",
         scroll_label += ": " + filename
     scroll_label = escape(scroll_label, quote=True)
     button, status = _copy_controls(locale, "Copy code", interactive)
+    wrap = (f'<button type="button" class="wrap-code" aria-pressed="false" hidden>'
+            f'{tr("Wrap lines")}</button>') if interactive else ""
     return (
         '<div class="code-block"><div class="code-toolbar">'
         f'<div class="code-title"><span class="code-language">{tr(language_label(language))}</span>{file_label}</div>'
-        f'{button}</div><pre tabindex="0" role="region" aria-label="{scroll_label}"><code{attr}>{source_html}</code></pre>{status}</div>'
+        f'<div class="code-actions">{wrap}{button}</div></div><pre tabindex="0" role="region" aria-label="{scroll_label}"><code{attr}>{source_html}</code></pre>{status}</div>'
     )
 
 
 COPY_JS = """
 (() => {
+    function updateWrap(pre) {
+        const toggle = pre.parentElement.querySelector(".wrap-code");
+        toggle.hidden = !pre.classList.contains("wrapped") && pre.scrollWidth <= pre.clientWidth;
+    }
+    const observer = typeof ResizeObserver === "function"
+        ? new ResizeObserver(entries => entries.forEach(entry => updateWrap(entry.target)))
+        : null;
+    for (const toggle of document.querySelectorAll(".wrap-code")) {
+        const pre = toggle.closest(".code-block").querySelector("pre");
+        toggle.addEventListener("click", () => {
+            const wrapped = pre.classList.toggle("wrapped");
+            toggle.setAttribute("aria-pressed", String(wrapped));
+            if (!wrapped && pre.scrollWidth <= pre.clientWidth) pre.focus();
+            updateWrap(pre);
+        });
+        if (observer) {
+            observer.observe(pre);
+            updateWrap(pre);
+        } else {
+            toggle.hidden = false;
+        }
+    }
     for (const block of document.querySelectorAll(".code-block, .hero-command")) {
         const button = block.querySelector(".copy-code");
         const code = block.querySelector("code");
@@ -50,8 +74,10 @@ COPY_JS = """
         let timer;
         button.addEventListener("click", async () => {
             window.clearTimeout(timer);
+            delete button.dataset.success;
             try {
                 await navigator.clipboard.writeText(code.textContent);
+                button.dataset.success = "true";
                 button.textContent = button.dataset.copied;
                 status.textContent = button.dataset.copied;
             } catch (error) {
@@ -68,6 +94,7 @@ COPY_JS = """
                 status.textContent = button.dataset.manual;
             }
             timer = window.setTimeout(() => {
+                delete button.dataset.success;
                 button.textContent = label;
                 status.textContent = "";
             }, 2500);

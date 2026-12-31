@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add per-example line wrapping for long code samples, clipboard confirmation styling, print wrapping and clearer mobile navigation.
+
 - Refine spotlight hero typography, responsive actions and image layouts. Add a copyable hero command, clearer card feedback and larger mobile copy targets.
 
 - Add automatic section shortcuts in inline and list layouts, visible fragment targets and a narrower reading width for articles.

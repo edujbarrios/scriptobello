@@ -29,7 +29,7 @@ total = 42
 @metric total | Completed tasks
 @details Code sample
 ```python
-print("Hello")
+print("Hello")  # This sample fits on desktop and wraps on phones.
 ```
 @end
 @columns 2
@@ -131,9 +131,23 @@ def main():
                 expect(code_region).to_be_focused()
                 page.get_by_role("button", name="Copy code").click()
                 expect(page.locator(".code-block").get_by_role("button", name="Copied!")).to_be_visible()
-                assert_clipboard(page, 'print("Hello")')
+                example = 'print("Hello")  # This sample fits on desktop and wraps on phones.'
+                assert_clipboard(page, example)
+                wrap = page.get_by_role("button", name="Wrap lines")
+                expect(wrap).to_be_hidden()
                 # Responsive layout and keyboard search should work at narrow viewport.
                 page.set_viewport_size({"width": 390, "height": 844})
+                expect(wrap).to_be_visible()
+                assert wrap.bounding_box()["height"] >= 44
+                wrap.focus()
+                wrap.press("Space")
+                expect(wrap).to_have_attribute("aria-pressed", "true")
+                expect(code_region).to_have_css("white-space", "pre-wrap")
+                page.locator(".code-block .copy-code").click()
+                expect(page.locator(".code-block .copy-code")).to_have_attribute("data-success", "true")
+                assert_clipboard(page, example)
+                wrap.press("Enter")
+                expect(code_region).to_have_css("white-space", "pre")
                 reading = page.locator("main").bounding_box()
                 assert reading and reading["x"] >= 23 and 390 - reading["x"] - reading["width"] >= 23
                 image_bounds = cover.bounding_box()
@@ -260,6 +274,7 @@ def main():
                 page.goto(url)
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")
                 expect(page.locator("script")).to_have_count(0)
+                expect(page.locator(".wrap-code")).to_have_count(0)
                 expect(page.get_by_role("searchbox")).to_have_count(0)
                 page.get_by_text("Code sample", exact=True).click()
                 expect(page.locator(".details")).to_have_attribute("open", "")

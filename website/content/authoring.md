@@ -119,6 +119,18 @@ The footer is shared by every page. Add optional rights and license labels with 
 
 Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced code gets language-specific syntax highlighting, a language label, a focusable code region for keyboard scrolling, and a copy button (or manual selection if clipboard access is unavailable). Python uses the standard-library tokenizer; other supported languages use lexical highlighting generated in Python, not an external frontend library. Unknown languages remain plain, escaped text. This is a limited Markdown subset, not full CommonMark. Angle-bracket HTTP, HTTPS and mailto URLs become clickable links. Raw HTML and other schemes stay escaped. Inline code supports matching runs of one to 32 backticks, so a longer delimiter can contain literal backticks. Use padding spaces around a code span containing backticks at either edge.
 
+### Reading long examples
+
+In the development preview, **Wrap lines** appears when a code sample is wider than its panel. Toggle it with a click, Enter or Space. Each example keeps its own setting. **Copy code** preserves the original line breaks and indentation even while wrapping is on. Printed examples wrap automatically.
+
+Try narrowing the window and toggling the following example.
+
+```python | report.py
+report = {"title": "Quarterly observations", "columns": ["station", "sample_count", "average_temperature", "last_updated"]}
+```
+
+With scripts disabled, focus the code region and use the arrow keys to scroll. The mobile navigation menu also works without scripts. Its chevron points up while the menu is open.
+
 ### Supported languages
 
 Python (`py`), JavaScript (`js`, `jsx`), TypeScript (`ts`, `tsx`), shell (`bash`, `sh`, `shell`), JSON, HTML/XML/SVG, CSS, SQL, YAML (`yml`), TOML and R are supported. Add the language immediately after the opening fence. Here are several examples as rendered by ScriptoBello:

@@ -400,8 +400,12 @@ nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;
   .mobile-nav{display:block;min-width:0;grid-row:1;border:1px solid var(--line);border-radius:.9rem;background:var(--surface)}
   .mobile-nav summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.8rem 1rem;cursor:pointer;list-style:none;min-height:44px}
   .mobile-nav summary::-webkit-details-marker{display:none}
-  .mobile-nav summary::after{content:"＋";color:var(--accent);font-size:1.25rem;flex:none}
-  .mobile-nav[open] summary::after{content:"−"}
+  .mobile-nav summary::after{content:"";flex:none;width:.55rem;height:.55rem;margin-inline-end:.3rem;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+  .mobile-nav[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+  .mobile-nav[open]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+  .mobile-nav[open] summary{background:var(--hero);border-radius:.85rem .85rem 0 0}
+  .mobile-nav nav{overscroll-behavior:contain;scroll-padding:.5rem}
+  .mobile-nav nav a:focus-visible{outline-offset:-2px;background:var(--hero);color:var(--accent)}
   .mobile-nav summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:.85rem}
   .mobile-nav-caption{display:flex;flex-direction:column;min-width:0;gap:.1rem}
   .mobile-nav-caption small{font-size:.76rem;color:var(--muted);font-weight:650}
@@ -537,6 +541,28 @@ main[data-text-align=justify]>.accordion>.accordion-list>.accordion-panel>.accor
 @media(max-width:420px){.hero .hero-actions{align-items:stretch;flex-direction:column}.hero .hero-actions p{width:100%}.hero .hero-actions .button{width:100%}}
 @media print{.hero[data-style=spotlight]{background:transparent}.hero-actions{display:none!important}}
 
+/* Keep code readable in narrow panes without changing the source text. */
+.code-block{border-radius:.85rem}
+.code-toolbar{padding:.45rem .65rem .45rem .9rem;background:color-mix(in srgb,var(--surface) 80%,var(--code))}
+.code-title{align-items:baseline;row-gap:.15rem}
+.code-language{color:var(--ink);font-weight:680;overflow-wrap:anywhere}
+.code-actions{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;min-width:0;max-width:100%;margin-inline-start:auto}
+.code-actions:empty{display:none}
+.code-actions button{min-height:2.25rem;padding:.38rem .65rem;border:1px solid var(--line);border-radius:.55rem;background:var(--surface);color:var(--ink);font:600 .8rem/1.35 system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere;min-width:0}
+.code-actions button:is(:hover,:focus-visible),.code-actions .wrap-code[aria-pressed=true],.copy-code[data-success=true]{background:var(--hero);color:var(--accent);border-color:var(--accent)}
+.code-actions button:focus-visible{outline-offset:1px}
+.code-actions .wrap-code[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
+.code-block pre.wrapped{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.code-block pre{tab-size:4;scrollbar-color:var(--muted) var(--code)}
+@media(max-width:600px),(pointer:coarse){
+  .code-actions button{min-height:44px}
+  .code-toolbar{padding:.5rem .65rem}
+  .code-block pre{padding:.9rem}
+}
+@media print{
+  .code-actions{display:none}
+  .code-block pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}
+}
 /* Page-local section shortcuts and long-form reading. */
 @media screen{.layout.is-reading main{max-width:42rem}}
 nav.section-index{display:block;max-width:none;padding:0;margin:1.35rem 0}
