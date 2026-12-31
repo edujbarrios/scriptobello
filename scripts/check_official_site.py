@@ -502,6 +502,24 @@ def main():
             expect(mobile.locator('.hero .date-note time')).to_have_attribute("datetime", "2026-12-31")
             assert_no_horizontal_overflow(mobile)
             mobile.goto(base + "data/")
+            toc = mobile.locator(".toc-disclosure")
+            assert toc.locator("summary").bounding_box()["height"] >= 44
+            assert toc.locator("li > a").first.bounding_box()["height"] >= 44
+            prev, next_page = [mobile.locator(f'.page-pagination a[rel="{rel}"]').bounding_box()
+                               for rel in ("prev", "next")]
+            assert next_page["y"] >= prev["y"] + prev["height"]
+            assert abs(next_page["width"] - prev["width"]) < 2
+            mobile_search = mobile.get_by_role("searchbox", name="Search this site")
+            mobile_search.fill("chart")
+            panel = mobile.locator("#site-search-results")
+            expect(panel).to_be_visible()
+            bounds = panel.bounding_box()
+            tools = mobile.locator("header .nav-tools").bounding_box()
+            assert abs(bounds["x"] - tools["x"]) < 2
+            assert abs(bounds["width"] - tools["width"]) < 2
+            assert panel.locator("a").first.bounding_box()["height"] >= 44
+            mobile_search.press("Escape")
+            expect(panel).not_to_be_visible()
             table_region = mobile.locator(".table-scroll").first
             expect(table_region).to_have_attribute("tabindex", "0")
             assert_no_horizontal_overflow(mobile)

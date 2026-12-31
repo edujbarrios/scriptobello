@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improve mobile search, table of contents and previous/next navigation, with larger touch targets, aligned search results, clearer focus and simplified link cards.
+
 - Add responsive `@highlights` and `@highlight` lists with inline Markdown. Align the documentation header, introduction and installation panel across desktop and mobile layouts.
 
 - Improve hero contrast and line spacing, enlarge mobile heading links and add `@hero-size compact` for guides and reference pages.
