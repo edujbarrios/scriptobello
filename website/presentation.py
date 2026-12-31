@@ -65,6 +65,52 @@ main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{
   main h2,main h3,main h4{scroll-margin-top:1.5rem}
 }
 
+
+/* Homepage: product-led, restrained editorial composition. */
+@media screen {
+  main:has(>.hero #scriptobello-from-python-to-the-web)>.hero{
+    position:relative;isolation:isolate;overflow:hidden;
+    padding:clamp(2rem,5vw,4.5rem) clamp(1.2rem,4vw,3rem);
+    border-radius:1.25rem;border:1px solid var(--line);
+    background:var(--surface);
+    background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 65%),var(--surface);
+  }
+  .hero:has(#scriptobello-from-python-to-the-web)::before{
+    width:100%;height:2px;inset:0 0 auto;transform:none;
+    background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  }
+  .hero:has(#scriptobello-from-python-to-the-web) h1{
+    font-size:clamp(2.15rem,4.8vw,4.1rem);max-width:19ch;
+    letter-spacing:-.045em;line-height:1.08;font-weight:780;
+  }
+  .hero:has(#scriptobello-from-python-to-the-web) h1>strong{
+    font-size:.36em;letter-spacing:.045em;margin-bottom:1.15em;font-weight:750;
+  }
+  .hero:has(#scriptobello-from-python-to-the-web) .hero-subtitle{
+    max-width:52ch;font-size:clamp(1rem,1.6vw,1.2rem);line-height:1.65;margin-top:1.2rem;
+  }
+  .hero:has(#scriptobello-from-python-to-the-web) .hero-actions{gap:.75rem;margin-top:1.65rem}
+  .hero:has(#scriptobello-from-python-to-the-web) .hero-actions .button{min-height:48px;padding-inline:1.3rem}
+  .hero:has(#scriptobello-from-python-to-the-web) .hero-command{
+    margin:1.35rem auto 0;border-radius:.7rem;max-width:100%;
+  }
+  main>.split-layout:has(#how-it-works) .split-pane{border-radius:1rem}
+  main .link-card{border-radius:.85rem;line-height:1.55}
+  main .link-card:focus-visible,main .button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  main .link-card-description{line-height:1.6}
+  .side-nav a{border-radius:.5rem}
+  .side-nav a[aria-current=page]{font-weight:700}
+  .side-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+}
+@media screen and (max-width:600px){
+  main:has(>.hero #scriptobello-from-python-to-the-web)>.hero{padding:2rem 1rem;border-radius:1rem}
+  .hero:has(#scriptobello-from-python-to-the-web) h1{font-size:clamp(1.9rem,8vw,2.7rem)}
+  .hero:has(#scriptobello-from-python-to-the-web) .hero-actions{gap:.5rem}
+}
+@media (forced-colors:active){
+  .hero:has(#scriptobello-from-python-to-the-web)::before{background:CanvasText}
+  main .link-card:focus-visible,main .button:focus-visible,.side-nav a:focus-visible{outline-color:Highlight}
+}
 """
 
 
