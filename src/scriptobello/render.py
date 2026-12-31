@@ -753,6 +753,37 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
   .metric{break-inside:avoid;background:transparent}
   .metric-value{overflow-wrap:anywhere}
 }
+
+/* Project reports: readable milestones, progress and references. */
+@media screen{
+  .timeline-list{padding-inline-start:1.35rem;padding-inline-end:0;border-left:0;border-inline-start:2px solid var(--line)}
+  .timeline-event{padding-inline-start:.7rem;padding-inline-end:0;margin-block-end:1.5rem}
+  .timeline-event::before{left:auto;inset-inline-start:-1.75rem;top:.45rem;width:.7rem;height:.7rem;box-shadow:0 0 0 3px var(--bg)}
+  .timeline-date{line-height:1.5;font-variant-numeric:tabular-nums}
+  .timeline-content{padding:.85rem 1rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface)}
+  .timeline-content h3{line-height:1.35}
+  .timeline-content>:first-child{margin-top:0}
+  .progress-card{padding:1rem 1.15rem;border-radius:.85rem}
+  .progress-header{line-height:1.45;overflow-wrap:anywhere}
+  .progress-value{font-weight:750}
+  .progress-card progress{height:.8rem;margin-block-start:.8rem}
+  .callout{border-radius:.75rem;padding:1rem 1.2rem;overflow-wrap:anywhere}
+  .callout>:first-child{margin-top:0}
+  .callout>:last-child{margin-bottom:0}
+  .footnote-back{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:.5rem}
+  .footnote-back:hover{background:var(--hero);border-color:var(--accent)}
+  .footnotes li:target{outline:2px solid var(--accent);outline-offset:3px}
+}
+@media screen and (max-width:600px){
+  .timeline-event{gap:.4rem}
+  .timeline-content{padding:.75rem .9rem}
+  .progress-card,.callout{padding:.85rem 1rem}
+}
+@media print{
+  .progress-card,.callout{break-inside:avoid;background:transparent}
+  .footnotes{break-inside:auto}
+  .footnotes li{break-inside:avoid}
+}
 """
 
 THEME_INIT = """
