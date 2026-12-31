@@ -348,6 +348,15 @@ def main():
             highlights = page.locator(".highlights li")
             expect(highlights).to_have_count(3)
             assert abs(highlights.first.bounding_box()["y"] - highlights.nth(1).bounding_box()["y"]) < 2
+            page.goto(base + "authoring/#compare-publishing-modes")
+            comparison = page.locator(".comparison")
+            expect(comparison.get_by_role("columnheader")).to_have_count(3)
+            expect(comparison.get_by_role("rowheader")).to_have_count(3)
+            expect(comparison.get_by_role("region")).to_have_attribute("tabindex", "0")
+            glossary = page.locator(".glossary")
+            expect(glossary.locator("dt")).to_have_count(3)
+            term, detail = glossary.locator("dt").first.bounding_box(), glossary.locator("dd").first.bounding_box()
+            assert detail["x"] > term["x"] and abs(detail["y"] - term["y"]) < 8
             page.goto(base + "authoring/#split-layouts-properties-and-code-diffs")
             split = page.locator(".split-layout")
             expect(split.locator(".split-pane")).to_have_count(2)
@@ -546,6 +555,17 @@ def main():
             mobile.goto(base + "authoring/#split-layouts-properties-and-code-diffs")
             highlights = mobile.locator(".highlights li")
             assert highlights.nth(1).bounding_box()["y"] > highlights.first.bounding_box()["y"]
+            comparison = mobile.locator(".comparison .table-scroll")
+            comparison.scroll_into_view_if_needed()
+            expect(comparison).to_have_css("overflow-x", "auto")
+            expect(comparison).to_have_attribute("tabindex", "0")
+            comparison.focus()
+            expect(comparison).to_be_focused()
+            glossary = mobile.locator(".glossary")
+            glossary.scroll_into_view_if_needed()
+            term, detail = glossary.locator("dt").first.bounding_box(), glossary.locator("dd").first.bounding_box()
+            assert detail["y"] >= term["y"] + term["height"]
+            assert_no_horizontal_overflow(mobile)
             mobile_panes = mobile.locator(".split-pane")
             expect(mobile_panes).to_have_count(2)
             assert mobile_panes.nth(1).bounding_box()["y"] > mobile_panes.first.bounding_box()["y"]

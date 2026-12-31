@@ -588,6 +588,21 @@ main :is(h2,h3,h4):target{scroll-margin-block-start:1.5rem;text-decoration:under
 @media(max-width:480px){.section-index ul{display:grid;grid-template-columns:minmax(0,1fr)}}
 @media print{nav.section-index{display:none}main :is(h2,h3,h4):target{text-decoration:none}}
 
+/* Comparison tables and semantic glossary lists. */
+.comparison,.glossary{min-width:0;margin:1.75rem 0}
+.comparison-table th,.comparison-table td{min-width:9rem;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.comparison-table thead th{background:var(--hero);font-weight:750}
+.comparison-table tbody th{background:var(--surface);font-size:.92rem}
+.comparison-table tbody tr:last-child th{border-bottom:0}
+.comparison-table tbody tr:hover th{background:var(--hero)}
+.glossary dl{margin:1rem 0;padding:0;border:1px solid var(--line);border-radius:.85rem;background:var(--surface)}
+.glossary-row{display:flex;flex-wrap:wrap;column-gap:1.25rem;row-gap:.3rem;align-items:baseline;padding:1rem 1.15rem;break-inside:avoid}
+.glossary-row+.glossary-row{border-top:1px solid var(--line)}
+.glossary-row dt{flex:1 1 9rem;min-width:0;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.glossary-row dd{flex:3 1 15rem;min-width:0;margin:0;color:var(--ink);overflow-wrap:anywhere;line-height:1.55}
+@media screen and (max-width:600px){.glossary-row{padding:.85rem 1rem}}
+@media print{.comparison-table th,.comparison-table td{min-width:0;overflow-wrap:anywhere}.glossary dl{background:transparent}}
+
 /* Compact resource navigation and reusable content banners. */
 .content-banner{min-width:0;margin:1.75rem 0;padding:clamp(1.15rem,3vw,2rem);border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
 .content-banner[data-tone=accent]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface))}
@@ -924,6 +939,29 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 body = "".join(render_block(child) for child in block.children)
                 return (f'<section class="content-banner" data-tone="{variant.strip() or "neutral"}">'
                         f'{heading}<div class="banner-body">{body}</div></section>')
+            if block.kind == "comparison":
+                title, *columns = [part.strip() for part in block.value.split("|")]
+                rendered = inline(title, nav)
+                label = plain(rendered)
+                heading = nav.heading(2, label, rendered)
+                headers = "".join(f'<th scope="col">{inline(col, nav)}</th>' for col in columns)
+                rows = []
+                for child in block.children:
+                    feature, *values = [part.strip() for part in child.value.split("|")]
+                    cells = "".join(f'<td>{inline(value, nav)}</td>' for value in values)
+                    rows.append(f'<tr><th scope="row">{inline(feature, nav)}</th>{cells}</tr>')
+                table_html = (f'<table class="comparison-table"><caption class="sr-only">{escape(label)}</caption>'
+                              f'<thead><tr>{headers}</tr></thead><tbody>{"".join(rows)}</tbody></table>')
+                return f'<section class="comparison">{heading}{scrollable_table(table_html, nav, label=label)}</section>'
+            if block.kind == "glossary":
+                rendered = inline(block.value, nav)
+                heading = nav.heading(2, plain(rendered), rendered)
+                rows = []
+                for child in block.children:
+                    term, _, detail = child.value.partition("|")
+                    rows.append(f'<div class="glossary-row"><dt>{inline(term.strip(), nav)}</dt>'
+                                f'<dd>{inline(detail.strip(), nav)}</dd></div>')
+                return f'<section class="glossary">{heading}<dl>{"".join(rows)}</dl></section>'
             if block.kind == "highlights":
                 heading = nav.heading(2, block.value)
                 items = []

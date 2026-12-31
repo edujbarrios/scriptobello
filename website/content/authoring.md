@@ -256,6 +256,26 @@ See [data components and automated API documentation](/data/) for `@python`, `@m
 - If the link audit finds an invalid path or anchor, use an existing page route or generated heading anchor and run the audit again.
 
 
+## Comparison tables and glossaries (development)
+
+Use `@comparison Title | Row heading | Option A | Option B` to compare two to five options. Each `@compare Feature | Value A | Value B` row must supply a nonempty value for every option. All cells support inline Markdown. Reserve the pipe character for separating cells. The table has semantic row and column headers, and its scroll region is keyboard-accessible on narrow screens.
+
+Use `@glossary Title` to group one or more `@definition Term | Explanation` entries in one semantic definition list. Terms appear alongside explanations when space allows and stack on narrow screens. Both components work without JavaScript.
+
+```python
+@comparison Compare publishing modes | Feature | Static HTML | Python server
+@compare Hosting | Static host | Python runtime
+@compare Python execution | At build time | When the application builds the document
+@compare Interactive controls | Available by default | Available by default
+@end
+
+@glossary Publishing terminology
+@definition Macro | A declarative directive such as `@hero`.
+@definition Static export | HTML files generated using `--build`.
+@definition Preview server | A local server that refreshes as the source changes.
+@end
+```
+
 ## Highlight lists (development)
 
 Use `@highlights Title` to group short takeaways. Each `@highlight Label | Description` creates one list item. Labels and descriptions support inline Markdown. The list adapts to the available width and works in static HTML.

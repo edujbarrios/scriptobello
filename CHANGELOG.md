@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `@comparison` and `@compare` for accessible, horizontally scrollable comparison tables, plus `@glossary` for responsive semantic definition lists. Validate definition syntax during source-only diagnosis.
+
 - Improve mobile search, table of contents and previous/next navigation, with larger touch targets, aligned search results, clearer focus and simplified link cards.
 
 - Add responsive `@highlights` and `@highlight` lists with inline Markdown. Align the documentation header, introduction and installation panel across desktop and mobile layouts.
