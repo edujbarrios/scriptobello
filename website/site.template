@@ -480,6 +480,10 @@ Yes. Use the build command to generate portable HTML.
 @definition Preview server | A local server that refreshes as the source changes.
 @end
 
+@details-open Initially expanded details
+Useful for prerequisites or short installation notes. Readers can collapse this section using the heading.
+@end
+
 @subsection Compact navigation and banners
 
 These new development components provide alternatives to a card grid or a full hero.
@@ -804,6 +808,8 @@ The command-line workflow executes trusted document code. The programmatic API r
 @button CLI and deployment | /publishing/
 
 @page For AI agents | /agents/
+@nav-label AI agents
+@toc-state closed
 @nav-group Reference
 @hero-style minimal
 @heading-links on

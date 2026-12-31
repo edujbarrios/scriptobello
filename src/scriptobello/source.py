@@ -34,6 +34,8 @@ class Page:
     navigation: bool = True
     description: str = ""
     nav_group: str = ""
+    nav_label: str | None = None
+    toc_open: bool | None = None
     toc: bool = True
     width: str = "normal"
     searchable: bool = True
@@ -86,7 +88,7 @@ _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "lega
 _SEO = {"seo-title", "seo-description", "seo-image"}
 _PAGE_SEO = {"page-" + name for name in _SEO}
 _HERO_SETTINGS = {"hero-size", "hero-command", "hero-align", "hero-kicker", "hero-image", "hero-action"}
-_DIRECTIVES = _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS | {"comparison", "compare", "glossary", "highlights", "highlight", "section-index", "banner", "link-list", "link-item", "page-density", "title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "section-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
+_DIRECTIVES = _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS | {"nav-label", "toc-state", "details-open", "comparison", "compare", "glossary", "highlights", "highlight", "section-index", "banner", "link-list", "link-item", "page-density", "title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "section-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -279,7 +281,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if not sep or not term.strip() or not detail.strip():
                         raise ValueError("Property syntax: @property Name | Value")
                     add(Block(name, value, line))
-                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint", "grid", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "checklist", "banner", "link-list", "highlights", "comparison", "glossary"}:
+                elif name in {"columns", "gallery", "card", "details", "details-open", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint", "grid", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "checklist", "banner", "link-list", "highlights", "comparison", "glossary"}:
                     child_parents = {"tab": "tabs", "step": "steps", "event": "timeline", "question": "faq", "panel": "accordion", "pane": "split"}
                     if name in child_parents and (not stack or stack[-1].kind != child_parents[name]):
                         raise ValueError(f"@{name} must be a direct child of its parent layout")
@@ -306,7 +308,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     block = Block(name, value, line)
                     add(block)
                     stack.append(block)
-                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "pagination", "toc", "search", "width", "hero-style", "section-style", "page-density", "heading-links", "page-updated", "toc-depth", "text-align", "page-text-align", "back-to-top"} | _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS) and stack:
+                elif name in ({"title", "site", "color", "page", "description", "language", "footer", "footer-link", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "runtime", "theme", "navigation", "nav-group", "nav-label", "toc-state", "pagination", "toc", "search", "width", "hero-style", "section-style", "page-density", "heading-links", "page-updated", "toc-depth", "text-align", "page-text-align", "back-to-top"} | _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS) and stack:
                     raise ValueError(f"@{name} is not allowed inside a layout block")
                 elif name in {"title", "site"}:
                     title = value
@@ -342,6 +344,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if value not in {"on", "off"}:
                         raise ValueError("@back-to-top expects on or off")
                     back_to_top = value == "on"
+                elif name == "toc-state":
+                    if value not in {"open", "closed"} or current.toc_open is not None:
+                        raise ValueError("@toc-state expects open or closed, once per page")
+                    current.toc_open = value == "open"
                 elif name == "toc-depth":
                     if value not in {"2", "3", "4"}:
                         raise ValueError("@toc-depth expects 2, 3 or 4")
@@ -410,6 +416,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if value not in {"normal", "wide", "reading"}:
                         raise ValueError("@width expects normal, wide or reading")
                     current.width = value
+                elif name == "nav-label":
+                    if current.nav_label is not None:
+                        raise ValueError("Duplicate @nav-label")
+                    current.nav_label = value
                 elif name == "nav-group":
                     current.nav_group = value
                 elif name == "download-data":
@@ -503,7 +513,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
-                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.hero_size or current.hero_align is not None or current.hero_kicker or current.hero_image or current.hero_command or current.hero_actions or current.heading_links or current.updated is not None or current.toc_depth != 4 or current.text_align is not None or current.section_style != "line" or current.density != "comfortable" or current.seo or current.browser_title is not None or current.robots is not None) and not current.blocks and not explicit_page:
+                    if (current.description or current.nav_group or current.nav_label or current.toc_open is not None or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.hero_size or current.hero_align is not None or current.hero_kicker or current.hero_image or current.hero_command or current.hero_actions or current.heading_links or current.updated is not None or current.toc_depth != 4 or current.text_align is not None or current.section_style != "line" or current.density != "comfortable" or current.seo or current.browser_title is not None or current.robots is not None) and not current.blocks and not explicit_page:
                         raise ValueError("Place page settings after their @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)
