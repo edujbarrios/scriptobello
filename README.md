@@ -37,39 +37,42 @@ Create `report.py` using ScriptoBello's direct document syntax (the `@` directiv
 ```python
 import scriptobello
 
-@title Studio report
+@title Studio analytics
 @color #40E0D0
-@copyright 2026 | Example Studio
-@hero A quarter in numbers | Sales and performance at a glance.
+@hero Quarterly performance | Revenue, growth and targets in one report.
 @hero-style banner
 @width wide
 
 @python
 sales = [
-    {"Month": "Jan", "Sales": 18, "Target": 20},
-    {"Month": "Feb", "Sales": 26, "Target": 25},
-    {"Month": "Mar", "Sales": 34, "Target": 30},
+    {"Month": "Jan", "Revenue": 18000, "Target": 20000},
+    {"Month": "Feb", "Revenue": 26000, "Target": 25000},
+    {"Month": "Mar", "Revenue": 34000, "Target": 30000},
 ]
-total = sum(row["Sales"] for row in sales)
-best = max(sales, key=lambda row: row["Sales"])["Month"]
+total = sum(row["Revenue"] for row in sales)
+revenue = f"${total:,}"
+growth = f"{sales[-1]['Revenue'] / sales[0]['Revenue'] - 1:+.0%}"
 attainment = f"{total / sum(row['Target'] for row in sales):.0%}"
 @end
 
-@section Quarterly results
-Sales grew throughout the quarter.
+@section Performance overview
+Revenue increased every month, finishing above the quarterly target.
 
 @columns 3
-@metric total | Total sales
-@metric best | Best month
+@metric revenue | Quarterly revenue
+@metric growth | Growth since January
 @metric attainment | Target attainment
 @end
 
+@section Revenue breakdown
 @grid spacious
-@chart bar | sales | Month | Sales | Monthly sales
-@chart donut | sales | Month | Sales | Sales share
+@chart bar | sales | Month | Revenue | Monthly revenue
+@chart donut | sales | Month | Revenue | Revenue share
 @end
 
-@chart-series line | sales | Month | Sales, Target | Sales vs target
+@section Revenue vs target
+@chart-series line | sales | Month | Revenue, Target | Actual vs target
+
 @footer Built with ScriptoBello
 ```
 
@@ -83,9 +86,9 @@ Open the local address printed in your terminal. Edit the source and preview cha
 
 ![Dashboard preview from the previous quickstart, showing metrics and three charts](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/readme-quickstart-desktop.png)
 
-*Existing dashboard preview; the example above adds a third metric for target attainment.*
+*Previous dashboard capture; a refreshed capture of the revenue example is pending.*
 
-[Live dashboard](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Expanded dashboard source](examples/dashboard_quickstart.py)
+[Live dashboard](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Exact quickstart source](examples/dashboard_quickstart.py)
 
 ## How it works
 
