@@ -6,6 +6,24 @@ from .i18n import translate
 from .highlight import language_label
 
 
+def _copy_controls(locale: str, label: str, interactive: bool) -> tuple[str, str]:
+    tr = lambda message: escape(translate(locale, message), quote=True)
+    button = (
+        f'<button type="button" class="copy-code" data-copied="{tr("Copied!")}" '
+        f'data-manual="{tr("Code selected. Use your keyboard to copy.")}" hidden>'
+        f'{tr(label)}</button>'
+    ) if interactive else ""
+    status = '<span class="sr-only copy-status" role="status"></span>' if interactive else ""
+    return button, status
+
+
+def hero_command(command: str, locale: str, *, interactive: bool) -> str:
+    """Display literal command text without interpreting or running it."""
+    button, status = _copy_controls(locale, "Copy command", interactive)
+    return (f'<div class="hero-command"><code dir="ltr">{escape(command)}</code>'
+            f'{button}{status}</div>')
+
+
 def code_block(source_html: str, language: str, locale: str, filename: str = "", *, interactive: bool = True) -> str:
     tr = lambda message: escape(translate(locale, message), quote=True)
     attr = f' class="language-{escape(language, quote=True)}"' if language else ""
@@ -14,12 +32,7 @@ def code_block(source_html: str, language: str, locale: str, filename: str = "",
     if filename:
         scroll_label += ": " + filename
     scroll_label = escape(scroll_label, quote=True)
-    button = (
-        f'<button type="button" class="copy-code" data-copied="{tr("Copied!")}" '
-        f'data-manual="{tr("Code selected. Use your keyboard to copy.")}" hidden>'
-        f'{tr("Copy code")}</button>'
-    ) if interactive else ""
-    status = '<span class="sr-only copy-status" role="status"></span>' if interactive else ""
+    button, status = _copy_controls(locale, "Copy code", interactive)
     return (
         '<div class="code-block"><div class="code-toolbar">'
         f'<div class="code-title"><span class="code-language">{tr(language_label(language))}</span>{file_label}</div>'
@@ -29,7 +42,7 @@ def code_block(source_html: str, language: str, locale: str, filename: str = "",
 
 COPY_JS = """
 (() => {
-    for (const block of document.querySelectorAll(".code-block")) {
+    for (const block of document.querySelectorAll(".code-block, .hero-command")) {
         const button = block.querySelector(".copy-code");
         const code = block.querySelector("code");
         const status = block.querySelector(".copy-status");

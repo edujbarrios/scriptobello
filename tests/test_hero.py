@@ -63,9 +63,35 @@ class HeroTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 self.render(text)
 
+    def test_command_is_literal_localized_and_scoped(self):
+        pages = self.render("""@language es
+@page Inicio | /
+@hero-command echo "<sample>" | cat
+@hero Primer paso
+@hero Otro
+@page Docs | /docs/
+@hero Guía
+""")
+        home = pages["index.html"]
+        self.assertEqual(home.count('<div class="hero-command">'), 1)
+        self.assertIn('echo &quot;&lt;sample&gt;&quot; | cat</code>', home)
+        self.assertIn('>Copiar comando</button>', home)
+        self.assertNotIn('<div class="hero-command">', pages["docs/index.html"])
+        self.assertTrue(scriptobello.inspect_document(self.source)["pages"][0]["hero_command"])
+
+    def test_command_static_and_invalid(self):
+        html = self.render("# @runtime static\n# @hero-command pip install scriptobello\n# @hero Hello",
+                           source_format="python")["index.html"]
+        self.assertIn('pip install scriptobello</code>', html)
+        self.assertNotIn('class="copy-code"', html)
+        for text in ("@hero-command a", "@hero-command a\n@hero-command b\n@hero H",
+                     "@card C\n@hero-command a\n@end\n@hero H", "@hero-command a\n@page Home | /\n@hero H"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.render(text)
+
     def test_schema(self):
         entries = {item["name"]: item for item in scriptobello.get_schema()["macros"]}
-        for name in ("hero-align", "hero-kicker", "hero-image", "hero-action"):
+        for name in ("hero-command", "hero-align", "hero-kicker", "hero-image", "hero-action"):
             self.assertTrue(entries[name]["native_example"].startswith("# @" + name))
 
 

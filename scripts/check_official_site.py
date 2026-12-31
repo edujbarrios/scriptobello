@@ -33,7 +33,18 @@ def assert_home_prose(page):
     expect(workflow).to_have_count(6)
     for item in workflow.all():
         expect(item).to_have_css("text-align", "justify")
-    expect(page.locator(".hero")).to_have_css("text-align", "center")
+    hero = page.locator(".hero")
+    expect(hero).to_have_css("text-align", "center")
+    expect(hero.locator(".hero-command code")).to_have_text("pip install scriptobello")
+    command = hero.get_by_role("button", name="Copy command")
+    expect(command).to_be_visible()
+    assert command.bounding_box()["height"] >= 44
+    if page.viewport_size["width"] < 420:
+        bounds = hero.bounding_box()
+        for item in hero.locator("h1, .hero-subtitle, .hero-actions a, .hero-command").all():
+            rect = item.bounding_box()
+            assert rect["x"] >= bounds["x"] + 14
+            assert rect["x"] + rect["width"] <= bounds["x"] + bounds["width"] - 14
     expect(page.locator(".card p").first).to_have_css("text-align", re.compile(r"^(start|left|-webkit-auto)$"))
     expect(page.locator(".button").first).to_have_css("text-align", "center")
     expect(page.get_by_role("heading", name="A publishing workflow built for Python")).to_have_css(
@@ -236,7 +247,7 @@ def main():
             trail = page.get_by_role("navigation", name="Breadcrumb")
             expect(trail).to_be_visible()
             expect(trail.locator('[aria-current="page"]')).to_have_text("Authoring")
-            expect(page.locator('.hero .date-note[data-kind="page-updated"] time')).to_have_attribute("datetime", "2026-12-29")
+            expect(page.locator('.hero .date-note[data-kind="page-updated"] time')).to_have_attribute("datetime", "2026-12-31")
             trail.get_by_role("link", name="Home", exact=True).focus()
             page.keyboard.press("Enter")
             expect(page.get_by_role("heading", name="From Python to the web.")).to_be_visible()
@@ -465,7 +476,7 @@ def main():
             mobile.goto(base + "authoring/")
             assert_mobile_reading_gutters(mobile)
             expect(mobile.get_by_role("navigation", name="Breadcrumb")).to_be_visible()
-            expect(mobile.locator('.hero .date-note time')).to_have_attribute("datetime", "2026-12-29")
+            expect(mobile.locator('.hero .date-note time')).to_have_attribute("datetime", "2026-12-31")
             assert_no_horizontal_overflow(mobile)
             mobile.goto(base + "data/")
             table_region = mobile.locator(".table-scroll").first

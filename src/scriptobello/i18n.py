@@ -69,6 +69,7 @@ _ES = {
     "Result": "Resultado",
     "Important": "Importante",
     "Caution": "Precaución",
+    "Copy command": "Copiar comando",
     "Copy code": "Copiar código",
     "{language} code": "Código en {language}",
     "Copied!": "¡Copiado!",

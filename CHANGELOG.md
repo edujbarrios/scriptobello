@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refine spotlight hero typography, responsive actions and image layouts. Add a copyable hero command, clearer card feedback and larger mobile copy targets.
+
 - Add automatic section shortcuts in inline and list layouts, visible fragment targets and a narrower reading width for articles.
 
 - Add script-free compact resource navigation, neutral and accent content banners, and page-specific compact spacing. Showcase the components on the official documentation site.
