@@ -39,6 +39,9 @@ class HighlightTests(unittest.TestCase):
         static = code_block("source", "python", "es", interactive=False)
         self.assertIn('tabindex="0" role="region" aria-label="Código en Python"', static)
         self.assertNotIn("copy-code", static)
+        self.assertNotIn("wrap-code", static)
+        self.assertIn('class="wrap-code" aria-pressed="false" hidden>Wrap lines</button>', html)
+        self.assertIn("Ajustar líneas", code_block("source", "python", "es"))
         self.assertIn("<code class=", static)
 
     def test_unknown_language_and_incomplete_snippets(self):
