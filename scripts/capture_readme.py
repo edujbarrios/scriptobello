@@ -116,9 +116,10 @@ def capture():
                 expect(page.get_by_role("cell", name="18", exact=True)).to_be_visible()
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert_no_horizontal_overflow(page)
-                shot("/quickstart/", "Quarterly performance", "quickstart.png", 1000, full_page=True)
-                expect(page.locator(".metric-value")).to_have_text(["$78,000", "+89%", "104%"])
-                expect(page.locator("figure.chart")).to_have_count(3)
+                shot("/quickstart/", "Project Atlas", "quickstart.png", 1000, full_page=True)
+                expect(page.locator(".metric-value")).to_have_text(["4/4", "65 days", "7%"])
+                expect(page.locator("figure.chart")).to_have_count(2)
+                expect(page.get_by_role("heading", name="Analysis and conclusions")).to_be_visible()
                 assert_no_horizontal_overflow(page)
                 destination = ROOT / "docs" / "images" / "readme-quickstart-desktop.png"
                 destination.parent.mkdir(parents=True, exist_ok=True)
