@@ -110,15 +110,28 @@ def capture():
                 # Grouped charts can scroll within their focusable viewport on narrow screens.
                 viewport = mobile.locator(".chart-viewport").first
                 expect(viewport).to_have_attribute("tabindex", "0")
-                scroll = viewport.evaluate("(el) => ({width: el.clientWidth, content: el.scrollWidth})")
-                if scroll["content"] > scroll["width"] + 1:
-                    viewport.evaluate("(el) => { el.scrollLeft = el.scrollWidth; }")
-                    assert viewport.evaluate("(el) => el.scrollLeft + el.clientWidth >= el.scrollWidth - 1")
-                    viewport.evaluate("(el) => { el.scrollLeft = 0; }")
+                viewport.scroll_into_view_if_needed()
+                bounds = viewport.bounding_box()
+                plot = viewport.locator("svg")
+                initial = plot.bounding_box()
+                if initial["width"] > bounds["width"] + 1:
+                    viewport.focus()
+                    expect(viewport).to_be_focused()
+                    for _ in range(30):
+                        viewport.press("ArrowRight")
+                        mobile.wait_for_timeout(60)
+                        if plot.bounding_box()["x"] + initial["width"] <= bounds["x"] + bounds["width"] + 2:
+                            break
+                    final = plot.bounding_box()
+                    assert final["x"] < initial["x"]
+                    assert final["x"] + final["width"] <= bounds["x"] + bounds["width"] + 2
+                    for _ in range(30):
+                        viewport.press("ArrowLeft")
+                        mobile.wait_for_timeout(60)
+                        if plot.bounding_box()["x"] >= initial["x"] - 2:
+                            break
                 else:
-                    bounds = viewport.bounding_box()
-                    plot = viewport.locator("svg").bounding_box()
-                    assert plot["x"] >= bounds["x"] - 1 and plot["x"] + plot["width"] <= bounds["x"] + bounds["width"] + 1
+                    assert initial["x"] >= bounds["x"] - 1 and initial["x"] + initial["width"] <= bounds["x"] + bounds["width"] + 1
                 assert_no_horizontal_overflow(mobile)
                 mobile.screenshot(path=str(OUTPUT / "quickstart-mobile.png"), full_page=True, animations="disabled")
                 capture_readme_report(browser)
