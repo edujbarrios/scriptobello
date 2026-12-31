@@ -32,48 +32,82 @@ Install the published package:
 pip install scriptobello
 ```
 
+Build a complete project report website with a hero, computed KPIs, charts, Markdown analysis, a deliverables table and conclusions. The fictional Project Atlas dataset is included so the example is self-contained.
+
 Create `report.py` using ScriptoBello's direct document syntax (the `@` directives are interpreted by ScriptoBello, not ordinary Python decorators):
 
 ```python
 import scriptobello
 
-@title Studio analytics
+@title Project Atlas
 @color #40E0D0
-@hero Quarterly performance | Revenue, growth and targets in one report.
+@hero Project Atlas | Final report · Website redesign · Completed
 @hero-style banner
 @width wide
 
 @python
-sales = [
-    {"Month": "Jan", "Revenue": 18000, "Target": 20000},
-    {"Month": "Feb", "Revenue": 26000, "Target": 25000},
-    {"Month": "Mar", "Revenue": 34000, "Target": 30000},
+milestones = [
+    {"Phase": "Discovery", "Planned": 10, "Actual": 10},
+    {"Phase": "Design", "Planned": 20, "Actual": 18},
+    {"Phase": "Build", "Planned": 30, "Actual": 28},
+    {"Phase": "Launch", "Planned": 10, "Actual": 9},
 ]
-total = sum(row["Revenue"] for row in sales)
-revenue = f"${total:,}"
-growth = f"{sales[-1]['Revenue'] / sales[0]['Revenue'] - 1:+.0%}"
-attainment = f"{total / sum(row['Target'] for row in sales):.0%}"
+planned = sum(row["Planned"] for row in milestones)
+actual = sum(row["Actual"] for row in milestones)
+completed = f"{len(milestones)}/{len(milestones)}"
+duration = f"{actual} days"
+saving = f"{1 - actual / planned:.0%}"
 @end
 
-@section Performance overview
-Revenue increased every month, finishing above the quarterly target.
+@section Executive summary
+**Project Atlas** is a fictional example of a completed website
+redesign. The objective was to simplify navigation, improve the
+mobile experience and deliver a maintainable publishing workflow.
 
 @columns 3
-@metric revenue | Quarterly revenue
-@metric growth | Growth since January
-@metric attainment | Target attainment
+@metric completed | Milestones delivered
+@metric duration | Total phase duration
+@metric saving | Time saved vs plan
 @end
 
-@section Revenue breakdown
+@section Delivery results
 @grid spacious
-@chart bar | sales | Month | Revenue | Monthly revenue
-@chart donut | sales | Month | Revenue | Revenue share
+@chart-series grouped-bar | milestones | Phase | Planned, Actual | Planned vs actual days
+@chart donut | milestones | Phase | Actual | Effort by phase
 @end
 
-@section Revenue vs target
-@chart-series line | sales | Month | Revenue, Target | Actual vs target
+@section Analysis and conclusions
+The project completed all four milestones in **65 phase-days**,
+compared with 70 planned. This represents a saving of five days
+(approximately 7%).
 
-@footer Built with ScriptoBello
+### What worked well
+
+- Discovery established a clear scope before implementation.
+- Design and development finished ahead of their estimates.
+- Launch was completed in nine days instead of ten.
+
+### Lessons learned
+
+The build phase accounted for the largest share of total effort.
+Future projects should reserve sufficient time for integration
+and accessibility testing.
+
+> The delivery figures describe schedule performance, not user
+> satisfaction or business impact. Those require separate evidence.
+
+@section Deliverables and next steps
+
+| Deliverable | Status |
+| --- | --- |
+| Responsive website | Completed |
+| Design system | Completed |
+| Publishing documentation | Completed |
+
+**Next step:** collect post-launch feedback and measure usability
+before planning the next iteration.
+
+@footer Project Atlas · Final project report
 ```
 
 Run it:
@@ -84,11 +118,11 @@ python -m scriptobello report.py
 
 Open the local address printed in your terminal. Edit the source and preview changes with automatic reload.
 
-![Dashboard preview from the previous quickstart, showing metrics and three charts](https://raw.githubusercontent.com/edujbarrios/scriptobello/main/docs/images/readme-quickstart-desktop.png)
+[Exact quickstart source](examples/dashboard_quickstart.py)
 
-*Previous dashboard capture; a refreshed capture of the revenue example is pending.*
+The report is a navigable web page, not just a chart dashboard. `@python` computes the metrics, `@section` organizes the page, and ordinary Markdown renders headings, paragraphs, lists, quotations and tables. The same source can be served locally or exported as HTML.
 
-[Live dashboard](https://scriptobello.vercel.app/data/#one-file-quickstart) · [Exact quickstart source](examples/dashboard_quickstart.py)
+A refreshed browser screenshot is pending; the old dashboard capture has been removed from this section to avoid showing unrelated results.
 
 ## How it works
 
