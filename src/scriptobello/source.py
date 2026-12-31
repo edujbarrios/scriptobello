@@ -86,7 +86,7 @@ _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "lega
 _SEO = {"seo-title", "seo-description", "seo-image"}
 _PAGE_SEO = {"page-" + name for name in _SEO}
 _HERO_SETTINGS = {"hero-size", "hero-command", "hero-align", "hero-kicker", "hero-image", "hero-action"}
-_DIRECTIVES = _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS | {"highlights", "highlight", "section-index", "banner", "link-list", "link-item", "page-density", "title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "section-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
+_DIRECTIVES = _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS | {"comparison", "compare", "glossary", "highlights", "highlight", "section-index", "banner", "link-list", "link-item", "page-density", "title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "section-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -173,7 +173,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     closed = stack.pop()
                     if closed.kind == "actions" and (not closed.children or any(child.kind not in {"button", "download-data"} for child in closed.children)):
                         raise ValueError("@actions must contain only @button or @download-data directives")
-                    group_children = {"tabs": "tab", "steps": "step", "timeline": "event", "faq": "question", "accordion": "panel", "split": "pane", "properties": "property", "checklist": "check", "link-list": "link-item", "highlights": "highlight"}
+                    group_children = {"tabs": "tab", "steps": "step", "timeline": "event", "faq": "question", "accordion": "panel", "split": "pane", "properties": "property", "checklist": "check", "link-list": "link-item", "highlights": "highlight", "comparison": "compare", "glossary": "definition"}
                     if closed.kind in group_children:
                         child_kind = group_children[closed.kind]
                         if not closed.children or any(child.kind != child_kind for child in closed.children):
@@ -244,6 +244,19 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                         raise ValueError("@check must be a direct child of @checklist")
                     check_parts(value)
                     add(Block(name, value, line))
+                elif name == "compare":
+                    if not stack or stack[-1].kind != "comparison":
+                        raise ValueError("@compare must be a direct child of @comparison")
+                    parts = [part.strip() for part in value.split("|")]
+                    expected = len(stack[-1].value.split("|")) - 1
+                    if len(parts) != expected or not all(parts):
+                        raise ValueError(f"@compare expects {expected} nonempty cells")
+                    add(Block(name, value, line))
+                elif name == "definition":
+                    term, sep, detail = value.partition("|")
+                    if not sep or not term.strip() or not detail.strip():
+                        raise ValueError("Definition syntax: @definition Term | Definition")
+                    add(Block(name, value, line))
                 elif name == "highlight":
                     if not stack or stack[-1].kind != "highlights":
                         raise ValueError("@highlight must be a direct child of @highlights")
@@ -266,12 +279,16 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if not sep or not term.strip() or not detail.strip():
                         raise ValueError("Property syntax: @property Name | Value")
                     add(Block(name, value, line))
-                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint", "grid", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "checklist", "banner", "link-list", "highlights"}:
+                elif name in {"columns", "gallery", "card", "details", "tabs", "tab", "steps", "step", "admonition", "actions", "endpoint", "grid", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "checklist", "banner", "link-list", "highlights", "comparison", "glossary"}:
                     child_parents = {"tab": "tabs", "step": "steps", "event": "timeline", "question": "faq", "panel": "accordion", "pane": "split"}
                     if name in child_parents and (not stack or stack[-1].kind != child_parents[name]):
                         raise ValueError(f"@{name} must be a direct child of its parent layout")
                     if len(stack) >= 8:
                         raise ValueError("Layout nesting is limited to eight levels")
+                    if name == "comparison":
+                        parts = [part.strip() for part in value.split("|")]
+                        if not 4 <= len(parts) <= 7 or not all(parts):
+                            raise ValueError("@comparison expects Title | Row heading | Two to five options")
                     if name == "panel":
                         panel_title, sep, option = value.partition("|")
                         if not panel_title.strip() or (sep and option.strip() != "open"):
