@@ -89,19 +89,7 @@ Open the local address printed in your terminal. Edit the source and preview cha
 
 ## How it works
 
-```text
-Python + Markdown + @directives
-              |
-      Source parser / document model
-              |
-      Trusted Python execution (CLI)
-              |
-      HTML renderer + theme + components
-              |
-      +-------+--------+
-      |                |
-  In-memory WSGI    Static HTML / ZIP
-```
+![ScriptoBello architecture: authoring inputs, processing pipeline and WSGI or static publication outputs](docs/images/architecture.svg)
 
 ScriptoBello is implemented in Python. Its core lives in [src/scriptobello](src/scriptobello/).
 
