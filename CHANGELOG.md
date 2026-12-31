@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Polish project-report timelines, progress indicators, callouts and footnote navigation, including responsive spacing, logical timeline alignment and print pagination.
+
 - Refine dashboard metric typography with container-relative sizing, improve responsive tabs and keyboard focus, align chart disclosure indicators, and polish table links, forced-colors support and metric print layouts.
 
 - Add `@nav-label`, `@toc-state` and `@details-open` to customize menu labels and initial disclosure states, with a matching table-of-contents indicator, source diagnostics and schema examples.
