@@ -18,7 +18,7 @@ class QuietHandler(WSGIRequestHandler):
 
 
 def capture_readme_report(browser):
-    """Render the exact README quickstart with the pinned public wheel."""
+    """Render the standalone sales quickstart with the pinned public wheel."""
     output = ROOT / "website" / "screenshots"
     output.mkdir(parents=True, exist_ok=True)
     app = scriptobello.create_app(ROOT / "examples/readme_quickstart.py", execute=True)
@@ -43,7 +43,7 @@ def capture_readme_report(browser):
                 expect(page.locator(".footer-copyright")).to_have_text("© 2026 Example Studio")
                 expect(page.locator("footer")).to_contain_text("Built with ScriptoBello")
                 assert_no_horizontal_overflow(page)
-                # The desktop capture is the intentional, tracked README image.
+                # Keep the existing sales example screenshot filenames.
                 destination = OUTPUT if name == "desktop" else output
                 destination.mkdir(parents=True, exist_ok=True)
                 page.screenshot(path=str(destination / f"readme-quickstart-{name}.png"),
@@ -67,20 +67,19 @@ def capture():
                 page = browser.new_page(viewport={"width": 1200, "height": 900}, device_scale_factor=1)
                 response = page.goto(url)
                 assert response and response.ok and response.headers["x-scriptobello-runtime"] == "python"
-                expect(page.get_by_role("heading", name="A quarter in numbers")).to_be_visible()
-                expect(page.get_by_role("heading", name="Overview")).to_be_visible()
-                expect(page.get_by_role("heading", name="Monthly activity")).to_be_visible()
-                expect(page.get_by_role("heading", name="Performance vs target")).to_be_visible()
-                expect(page.locator(".metric-value")).to_have_text(["78", "Mar"])
-                expect(page.get_by_role("img", name="Share of quarterly sales")).to_be_visible()
-                expect(page.get_by_role("img", name="Sales vs target")).to_be_visible()
-                expect(page.locator(".chart")).to_have_count(3)
+                expect(page.get_by_role("heading", name="Project Atlas")).to_be_visible()
+                expect(page.get_by_role("heading", name="Executive summary")).to_be_visible()
+                expect(page.get_by_role("heading", name="Delivery results")).to_be_visible()
+                expect(page.get_by_role("heading", name="Analysis and conclusions")).to_be_visible()
+                expect(page.locator(".metric-value")).to_have_text(["4/4", "65 days", "7%"])
+                expect(page.get_by_role("img", name="Effort by phase")).to_be_visible()
+                expect(page.get_by_role("img", name="Planned vs actual days")).to_be_visible()
+                expect(page.locator(".chart")).to_have_count(2)
                 grid = page.locator(".auto-grid .chart")
                 expect(grid).to_have_count(2)
                 assert abs(grid.nth(0).bounding_box()["y"] - grid.nth(1).bounding_box()["y"]) < 2
-                chart = page.get_by_role("img", name="Quarterly sales", exact=True)
+                chart = page.get_by_role("img", name="Planned vs actual days", exact=True)
                 expect(chart).to_be_visible()
-                expect(page.locator(".chart-bar")).to_have_count(3)
                 expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                 assert_no_horizontal_overflow(page)
                 page.screenshot(path=str(OUTPUT / "quickstart-dark.png"), full_page=True, animations="disabled")
@@ -98,7 +97,7 @@ def capture():
                 expect(page.locator(".chart-viewport").first).to_be_focused()
                 page.locator(".chart-data summary").first.focus()
                 page.keyboard.press("Space")
-                expect(page.locator(".chart").first.get_by_role("cell", name="34", exact=True)).to_be_visible()
+                expect(page.locator(".chart").first.get_by_role("cell", name="28", exact=True)).to_be_visible()
                 mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
                 mobile.goto(url)
                 expect(mobile.locator("html")).to_have_attribute("data-theme", "dark")
@@ -107,10 +106,20 @@ def capture():
                 assert cards.nth(1).bounding_box()["y"] > cards.first.bounding_box()["y"]
                 mobile_grid = mobile.locator(".auto-grid .chart")
                 assert mobile_grid.nth(1).bounding_box()["y"] > mobile_grid.first.bounding_box()["y"]
-                expect(mobile.get_by_role("img", name="Sales vs target")).to_be_visible()
-                viewport = mobile.locator(".chart-viewport").first.bounding_box()
-                plot = mobile.locator(".chart-viewport svg").first.bounding_box()
-                assert plot["x"] >= viewport["x"] and plot["x"] + plot["width"] <= viewport["x"] + viewport["width"] + 1
+                expect(mobile.get_by_role("img", name="Planned vs actual days")).to_be_visible()
+                # Grouped charts can scroll within their focusable viewport on narrow screens.
+                viewport = mobile.locator(".chart-viewport").first
+                expect(viewport).to_have_attribute("tabindex", "0")
+                scroll = viewport.evaluate("(el) => ({width: el.clientWidth, content: el.scrollWidth})")
+                if scroll["content"] > scroll["width"] + 1:
+                    viewport.evaluate("(el) => { el.scrollLeft = el.scrollWidth; }")
+                    assert viewport.evaluate("(el) => el.scrollLeft + el.clientWidth >= el.scrollWidth - 1")
+                    viewport.evaluate("(el) => { el.scrollLeft = 0; }")
+                else:
+                    bounds = viewport.bounding_box()
+                    plot = viewport.locator("svg").bounding_box()
+                    assert plot["x"] >= bounds["x"] - 1 and plot["x"] + plot["width"] <= bounds["x"] + bounds["width"] + 1
+                assert_no_horizontal_overflow(mobile)
                 mobile.screenshot(path=str(OUTPUT / "quickstart-mobile.png"), full_page=True, animations="disabled")
                 capture_readme_report(browser)
                 browser.close()
