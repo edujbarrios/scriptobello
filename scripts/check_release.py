@@ -26,7 +26,7 @@ def main():
         scripts = environment / ("Scripts" if sys.platform == "win32" else "bin")
         python = str(scripts / ("python.exe" if sys.platform == "win32" else "python"))
         command = str(scripts / ("scriptobello.exe" if sys.platform == "win32" else "scriptobello"))
-        subprocess.run([python, "-m", "pip", "install", "--no-index", "--no-deps", str(wheel)],
+        subprocess.run([python, "-m", "pip", "install", "--no-index", "--no-deps", "--force-reinstall", str(wheel)],
                        check=True, cwd=work)
         subprocess.run([python, "-c",
                         "import scriptobello, importlib.metadata as m; "
