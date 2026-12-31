@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Polish image galleries, figure captions, FAQs and accordions with responsive spacing, clearer open states, keyboard focus and print-friendly figures.
+
 - Refine contributor profiles, resource directories and editorial banners with container-responsive layouts, clearer links, accessible focus and print styling.
 
 - Refine executable report cells and code examples with larger controls, clearer output labels, keyboard focus, high-contrast states and improved print pagination.
