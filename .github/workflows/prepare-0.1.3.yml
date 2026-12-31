@@ -51,7 +51,7 @@ jobs:
           python website/sync_docs.py --check
           python -m scriptobello website/scriptobello_web.py --check-links
           python -m scriptobello examples/dashboard_quickstart.py --build --strict --output /tmp/atlas
-          python scripts/check_release.py
+          env -u PYTHONPATH python scripts/check_release.py
           python -m playwright install --with-deps chromium webkit
           python scripts/check_browser.py
           python scripts/check_official_site.py
