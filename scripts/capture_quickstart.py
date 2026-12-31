@@ -107,9 +107,19 @@ def capture():
                 mobile_grid = mobile.locator(".auto-grid .chart")
                 assert mobile_grid.nth(1).bounding_box()["y"] > mobile_grid.first.bounding_box()["y"]
                 expect(mobile.get_by_role("img", name="Planned vs actual days")).to_be_visible()
-                viewport = mobile.locator(".chart-viewport").first.bounding_box()
-                plot = mobile.locator(".chart-viewport svg").first.bounding_box()
-                assert plot["x"] >= viewport["x"] and plot["x"] + plot["width"] <= viewport["x"] + viewport["width"] + 1
+                # Grouped charts can scroll within their focusable viewport on narrow screens.
+                viewport = mobile.locator(".chart-viewport").first
+                expect(viewport).to_have_attribute("tabindex", "0")
+                scroll = viewport.evaluate("(el) => ({width: el.clientWidth, content: el.scrollWidth})")
+                if scroll["content"] > scroll["width"] + 1:
+                    viewport.evaluate("(el) => { el.scrollLeft = el.scrollWidth; }")
+                    assert viewport.evaluate("(el) => el.scrollLeft + el.clientWidth >= el.scrollWidth - 1")
+                    viewport.evaluate("(el) => { el.scrollLeft = 0; }")
+                else:
+                    bounds = viewport.bounding_box()
+                    plot = viewport.locator("svg").bounding_box()
+                    assert plot["x"] >= bounds["x"] - 1 and plot["x"] + plot["width"] <= bounds["x"] + bounds["width"] + 1
+                assert_no_horizontal_overflow(mobile)
                 mobile.screenshot(path=str(OUTPUT / "quickstart-mobile.png"), full_page=True, animations="disabled")
                 capture_readme_report(browser)
                 browser.close()
