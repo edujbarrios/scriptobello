@@ -26,6 +26,7 @@ _QUICK_SYNTAX = {
     "download-data": "@download-data sales.csv | sales | Download sales",
     "hero": "@hero Title | Subtitle",
     "hero-style": "@hero-style spotlight",
+    "hero-size": "@hero-size compact",
     "hero-align": "@hero-align center",
     "hero-kicker": "@hero-kicker Python-native documentation",
     "hero-image": "@hero-image cover.png | Screenshot of the project",

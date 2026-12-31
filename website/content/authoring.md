@@ -274,6 +274,15 @@ Use a page-level setting immediately after its page directive (or before content
 
 ### Rich hero composition (development)
 
+Use `@hero-size compact` on a guide or reference page to reduce the title size and vertical spacing while keeping buttons easy to tap. The default is `@hero-size standard`. Set the size once per page. It applies only to the first top-level hero.
+
+```python
+@page Guide | /guide/
+@hero-style banner
+@hero-size compact
+@hero Installation | Set up your first Python project.
+```
+
 Use `@hero-command pip install scriptobello` to place a single copyable command below the actions in the first hero. The command appears as literal text and is never executed. The interactive runtime includes a localized copy button. Static builds keep the command selectable. Use this setting once per page.
 
 The spotlight style balances the title and subtitle above the actions. On narrow screens the actions stack, and image layouts also adapt to the available space inside a sidebar.

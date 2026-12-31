@@ -38,6 +38,7 @@ class Page:
     width: str = "normal"
     searchable: bool = True
     hero_style: str = "panel"
+    hero_size: str | None = None
     hero_align: str | None = None
     hero_kicker: str | None = None
     hero_image: tuple[str, str] | None = None
@@ -84,7 +85,7 @@ class Document:
 _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "legal", "contact"}
 _SEO = {"seo-title", "seo-description", "seo-image"}
 _PAGE_SEO = {"page-" + name for name in _SEO}
-_HERO_SETTINGS = {"hero-command", "hero-align", "hero-kicker", "hero-image", "hero-action"}
+_HERO_SETTINGS = {"hero-size", "hero-command", "hero-align", "hero-kicker", "hero-image", "hero-action"}
 _DIRECTIVES = _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS | {"section-index", "banner", "link-list", "link-item", "page-density", "title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "section-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
@@ -329,6 +330,10 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     if value not in {"panel", "minimal", "banner", "spotlight"}:
                         raise ValueError("@hero-style expects panel, minimal, banner or spotlight")
                     current.hero_style = value
+                elif name == "hero-size":
+                    if value not in {"standard", "compact"} or current.hero_size is not None:
+                        raise ValueError("@hero-size expects standard or compact, once per page")
+                    current.hero_size = value
                 elif name == "hero-align":
                     if value not in {"start", "center"} or current.hero_align is not None:
                         raise ValueError("@hero-align expects start or center, once per page")
@@ -474,7 +479,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     navigation = len(parts) < 3
                     if not label:
                         raise ValueError("Missing page title")
-                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.hero_align is not None or current.hero_kicker or current.hero_image or current.hero_command or current.hero_actions or current.heading_links or current.updated is not None or current.toc_depth != 4 or current.text_align is not None or current.section_style != "line" or current.density != "comfortable" or current.seo or current.browser_title is not None or current.robots is not None) and not current.blocks and not explicit_page:
+                    if (current.description or current.nav_group or not current.toc or not current.searchable or current.width != "normal" or current.hero_style != "panel" or current.hero_size or current.hero_align is not None or current.hero_kicker or current.hero_image or current.hero_command or current.hero_actions or current.heading_links or current.updated is not None or current.toc_depth != 4 or current.text_align is not None or current.section_style != "line" or current.density != "comfortable" or current.seo or current.browser_title is not None or current.robots is not None) and not current.blocks and not explicit_page:
                         raise ValueError("Place page settings after their @page directive")
                     if current.blocks or explicit_page:
                         pages.append(current)
@@ -499,7 +504,7 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
     if len({page.path.casefold() for page in pages}) != len(pages):
         raise ValueError("Duplicate page route (routes must also be unique ignoring case)")
     for page in pages:
-        if (page.hero_align is not None or page.hero_kicker or page.hero_image or page.hero_command or page.hero_actions) and not any(block.kind == "hero" for block in page.blocks):
+        if (page.hero_size or page.hero_align is not None or page.hero_kicker or page.hero_image or page.hero_command or page.hero_actions) and not any(block.kind == "hero" for block in page.blocks):
             raise ValueError(f"{path}: page {page.path} requires a top-level @hero for its hero settings")
     if pages[0] is implicit_home:
         implicit_home.title = translate(language, "Home")

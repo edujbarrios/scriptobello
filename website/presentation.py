@@ -17,7 +17,7 @@ main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{
     margin-top:2.1rem;line-height:1.26
   }
   main>.heading-line:first-child,main>h2:first-child,main>.document-heading:first-child{margin-top:0}
-  .heading-anchor{min-width:2.25rem;min-height:2.25rem}
+  .heading-anchor{min-width:44px;min-height:44px}
   main h2,main h3,main h4{scroll-margin-top:1.5rem}
 }
 """

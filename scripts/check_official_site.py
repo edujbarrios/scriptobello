@@ -35,16 +35,20 @@ def assert_home_prose(page):
         expect(item).to_have_css("text-align", "justify")
     hero = page.locator(".hero")
     expect(hero).to_have_css("text-align", "center")
+    expect(hero.locator(".hero-subtitle")).to_have_text("Build websites, docs and data reports from one Python file.")
     expect(hero.locator(".hero-command code")).to_have_text("pip install scriptobello")
     command = hero.get_by_role("button", name="Copy command")
     expect(command).to_be_visible()
     assert command.bounding_box()["height"] >= 44
     if page.viewport_size["width"] < 420:
         bounds = hero.bounding_box()
+        # Allow two title lines and up to three lines of supporting copy.
+        assert hero.locator("h1").bounding_box()["height"] <= 80
+        assert hero.locator(".hero-subtitle").bounding_box()["height"] <= 86
         for item in hero.locator("h1, .hero-subtitle, .hero-actions a, .hero-command").all():
             rect = item.bounding_box()
-            assert rect["x"] >= bounds["x"] + 14
-            assert rect["x"] + rect["width"] <= bounds["x"] + bounds["width"] - 14
+            assert rect["x"] >= bounds["x"] + 17
+            assert rect["x"] + rect["width"] <= bounds["x"] + bounds["width"] - 17
     expect(page.locator(".card p").first).to_have_css("text-align", re.compile(r"^(start|left|-webkit-auto)$"))
     expect(page.locator(".button").first).to_have_css("text-align", "center")
     expect(page.get_by_role("heading", name="A publishing workflow built for Python")).to_have_css(
