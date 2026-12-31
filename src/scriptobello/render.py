@@ -880,6 +880,36 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
   .resource-link{break-inside:avoid}
   .resource-link-title{text-decoration:underline}
 }
+
+/* Editorial figures and native disclosure panels. */
+@media screen{
+  .gallery{gap:clamp(.85rem,2vw,1.4rem);align-items:start}
+  .gallery .image{display:flex;flex-direction:column;min-width:0}
+  .image img{border-radius:.85rem;max-inline-size:100%}
+  .image figcaption{line-height:1.55;margin-block-start:.7rem;overflow-wrap:anywhere;text-wrap:pretty}
+  .image a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:.85rem}
+  .faq-list,.accordion-list{gap:.7rem}
+  :is(.faq-question,.accordion-panel)>summary{min-height:48px;line-height:1.5;padding:.95rem 1.15rem;border-radius:.8rem}
+  :is(.faq-question,.accordion-panel)[open]>summary{border-end-start-radius:0;border-end-end-radius:0;background:var(--hero)}
+  :is(.faq-question,.accordion-panel)>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+  .faq-answer,.accordion-body{padding:1.05rem 1.15rem;line-height:1.7}
+}
+@media screen and (max-width:480px){
+  :is(.faq-question,.accordion-panel)>summary{padding:.8rem .9rem}
+  .faq-answer,.accordion-body{padding:.85rem .9rem}
+  .image figcaption{font-size:.85rem}
+}
+@media (forced-colors:active){
+  :is(.faq-question,.accordion-panel)>summary:focus-visible,.image a:focus-visible{outline-color:Highlight}
+  :is(.faq-question,.accordion-panel)[open]>summary{border-block-end:1px solid CanvasText}
+}
+@media print{
+  .image{break-inside:avoid}
+  .gallery{display:block}
+  .gallery .image{margin-block:0 1rem}
+  .image figcaption{color:var(--ink)}
+  :is(.faq-question,.accordion-panel)>summary{break-after:avoid}
+}
 """
 
 THEME_INIT = """
