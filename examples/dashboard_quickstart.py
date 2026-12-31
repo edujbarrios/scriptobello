@@ -1,38 +1,39 @@
 import scriptobello
 
-@title Studio report
+@title Studio analytics
 @color #40E0D0
-@hero A quarter in numbers | Sales, targets, plus monthly contribution.
+@hero Quarterly performance | Revenue, growth and targets in one report.
 @hero-style banner
-@heading-links on
-@toc-depth 2
 @width wide
 
 @python
 sales = [
-    {"Month": "Jan", "Sales": 18, "Target": 20},
-    {"Month": "Feb", "Sales": 26, "Target": 25},
-    {"Month": "Mar", "Sales": 34, "Target": 30},
+    {"Month": "Jan", "Revenue": 18000, "Target": 20000},
+    {"Month": "Feb", "Revenue": 26000, "Target": 25000},
+    {"Month": "Mar", "Revenue": 34000, "Target": 30000},
 ]
-total = sum(row["Sales"] for row in sales)
-best = max(sales, key=lambda row: row["Sales"])["Month"]
+total = sum(row["Revenue"] for row in sales)
+revenue = f"${total:,}"
+growth = f"{sales[-1]['Revenue'] / sales[0]['Revenue'] - 1:+.0%}"
+attainment = f"{total / sum(row['Target'] for row in sales):.0%}"
 @end
 
-@section Overview
-Monthly sales rose throughout the quarter, exceeding the target in February and March. The figures below use one Python dataset for every metric and visualization.
+@section Performance overview
+Revenue increased every month, finishing above the quarterly target.
 
-@columns 2
-@metric total | Total sales
-@metric best | Best month
+@columns 3
+@metric revenue | Quarterly revenue
+@metric growth | Growth since January
+@metric attainment | Target attainment
 @end
 
-@section Monthly activity
+@section Revenue breakdown
 @grid spacious
-@chart bar | sales | Month | Sales | Quarterly sales
-@chart donut | sales | Month | Sales | Share of quarterly sales
+@chart bar | sales | Month | Revenue | Monthly revenue
+@chart donut | sales | Month | Revenue | Revenue share
 @end
 
-@section Performance vs target
-@chart-series line | sales | Month | Sales, Target | Sales vs target
+@section Revenue vs target
+@chart-series line | sales | Month | Revenue, Target | Actual vs target
 
 @footer Built with ScriptoBello
