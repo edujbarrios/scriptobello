@@ -199,6 +199,8 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
                 "output": page.path.strip("/") + "/index.html" if page.path != "/" else "index.html",
                 "visible_in_navigation": page.navigation,
                 "group": page.nav_group,
+                "navigation_label": page.nav_label or page.title,
+                "toc_state": "open" if page.toc_open is not False else "closed",
                 "toc": page.toc,
                 "toc_depth": page.toc_depth,
                 "searchable": page.searchable and document.runtime == "interactive",

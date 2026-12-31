@@ -172,7 +172,7 @@ class Navigation:
         return (f'<nav class="section-index" data-style="{escape(style, quote=True)}" aria-label="{label}">'
                 f'<ul>{links}</ul></nav>')
 
-    def toc(self, depth: int = 4) -> str:
+    def toc(self, depth: int = 4, *, initially_open: bool = True) -> str:
         entries = [item for item in self.headings if 2 <= item.level <= depth]
         if not entries:
             return ""
@@ -180,7 +180,8 @@ class Navigation:
         items = "".join(f'<li class="toc-level-{entry.level - base}"><a href="#{escape(entry.anchor)}">'
                         f'{escape(entry.label)}</a></li>' for entry in entries)
         label = escape(self.tr("On this page"), quote=True)
-        return (f'<aside class="toc" aria-label="{label}"><details class="toc-disclosure" open>'
+        opened = " open" if initially_open else ""
+        return (f'<aside class="toc" aria-label="{label}"><details class="toc-disclosure"{opened}>'
                 f'<summary>{label}</summary><ul>{items}</ul></details></aside>')
 
 

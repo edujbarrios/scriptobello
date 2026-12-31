@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `@nav-label`, `@toc-state` and `@details-open` to customize menu labels and initial disclosure states, with a matching table-of-contents indicator, source diagnostics and schema examples.
+
 - Refine expandable details, FAQ and accordion styling with consistent indicators and larger touch targets. Wrap API signatures on narrow screens and refresh the official branded hero.
 
 - Add `@comparison` and `@compare` for accessible, horizontally scrollable comparison tables, plus `@glossary` for responsive semantic definition lists. Validate definition syntax during source-only diagnosis.

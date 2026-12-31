@@ -224,8 +224,9 @@ main h1:target,main h2:target,main h3:target,main h4:target{color:var(--accent)}
 .toc-disclosure{max-height:calc(100vh - 3rem);display:block}
 .toc-disclosure summary{display:flex;align-items:center;justify-content:space-between;gap:.65rem;font-size:.86rem;font-weight:700;cursor:pointer;padding:.8rem 1rem;list-style:none}
 .toc-disclosure summary::-webkit-details-marker{display:none}
-.toc-disclosure summary::after{content:"+";font-size:1.1rem;color:var(--accent);line-height:1}
-.toc-disclosure[open] summary::after{content:"−"}
+.toc-disclosure summary::after{content:"";flex:none;width:.55rem;height:.55rem;margin-inline-end:.15rem;
+  border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.toc-disclosure[open] summary::after{transform:rotate(225deg)}
 .toc-disclosure[open] summary{border-bottom:1px solid var(--line)}
 .toc-disclosure ul{margin:0;padding:.5rem .85rem .75rem;max-height:calc(100vh - 6.5rem);overflow:auto;scrollbar-width:thin}
 .toc-disclosure li{margin:.12rem 0}
@@ -1182,10 +1183,11 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
             if block.kind in {"columns", "gallery"}:
                 content = "".join(render_block(child) for child in block.children)
                 return f'<div class="{block.kind}" style="--columns:{int(block.value)}">{content}</div>'
-            if block.kind == "details":
+            if block.kind in {"details", "details-open"}:
                 summary = inline(block.value, nav)
                 content = "".join(render_block(child) for child in block.children)
-                return f'<details class="details"><summary>{summary}</summary><div class="details-body">{content}</div></details>'
+                opened = " open" if block.kind == "details-open" else ""
+                return f'<details class="details"{opened}><summary>{summary}</summary><div class="details-body">{content}</div></details>'
             if block.kind == "metric":
                 parts = [part.strip() for part in block.value.split("|", 2)]
                 if len(parts) < 2 or not parts[0] or not parts[1]:
@@ -1259,7 +1261,7 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     visible = [target for target in doc.pages if target.navigation]
     for target in visible:
         current = ' aria-current="page"' if target.path == page.path else ""
-        link = f'<a href="{escape(page_url(page.path, target.path), quote=True)}"{current}>{escape(target.title)}</a>'
+        link = f'<a href="{escape(page_url(page.path, target.path), quote=True)}"{current}>{escape(target.nav_label or target.title)}</a>'
         links.append(link)
         if not groups or groups[-1][0] != target.nav_group:
             groups.append((target.nav_group, []))
@@ -1271,7 +1273,7 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
             heading = escape(label, quote=True)
             body = f'<div class="side-nav-group" role="group" aria-label="{heading}"><div class="side-nav-heading" aria-hidden="true">{heading}</div>{body}</div>'
         grouped_links.append(body)
-    toc = nav.toc(page.toc_depth) if page.toc else ""
+    toc = nav.toc(page.toc_depth, initially_open=page.toc_open is not False) if page.toc else ""
     layout = "layout has-toc" if toc else "layout"
     sidebar = doc.navigation_style == "sidebar"
     if sidebar:
@@ -1307,7 +1309,7 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
                   f'{"".join(grouped_links)}</nav>') if sidebar else ""
     if sidebar:
         side_links += (f'<details class="mobile-nav"><summary><span class="mobile-nav-caption">'
-                       f'<small>{tr("Browse pages")}</small><strong>{escape(page.title)}</strong></span></summary>'
+                       f'<small>{tr("Browse pages")}</small><strong>{escape(page.nav_label or page.title)}</strong></span></summary>'
                        f'<nav aria-label="{tr("Main navigation")}">{"".join(grouped_links)}</nav></details>')
     pagination = ""
     if doc.pagination and page.navigation:
