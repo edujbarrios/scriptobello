@@ -68,7 +68,7 @@ main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{
   .toc-disclosure li>a[aria-current=location]{border-radius:.5rem}
   .toc-disclosure .toc-level-1{padding-inline-start:.6rem;padding-inline-end:0}
   .toc-disclosure .toc-level-2{padding-inline-start:1.15rem;padding-inline-end:0}
-  .toc-disclosure ul{overscroll-behavior:contain;scroll-padding:.5rem}
+  .toc-disclosure ul{scroll-padding:.5rem}
   .page-pagination{padding:1.25rem 0 0;gap:.8rem;margin-block-start:2.5rem;max-width:none}
   .page-pagination a{justify-content:center;min-height:84px;gap:.45rem;padding:1rem 1.15rem;line-height:1.4;border-radius:.85rem}
   .page-pagination a:only-child{grid-column:1/-1}
