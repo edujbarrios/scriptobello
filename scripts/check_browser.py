@@ -18,6 +18,7 @@ SOURCE = """@title Browser demo
 @hero-style spotlight
 @hero-align center
 @hero-kicker Browser test
+@hero-command pip install scriptobello
 @hero-image cover.png | Example project cover
 @hero-action Open documentation | /docs/
 @hero-action Legal information | /terms/ | ghost
@@ -111,6 +112,9 @@ def main():
                 cover = hero.get_by_role("img", name="Example project cover")
                 expect(cover).to_be_visible()
                 assert_embedded_image(cover)
+                hero.get_by_role("button", name="Copy command").click()
+                expect(hero.locator(".copy-status")).to_have_text("Copied!")
+                assert_clipboard(page, "pip install scriptobello")
                 expect(hero.get_by_role("link", name="Open documentation")).to_have_attribute("href", "docs/index.html")
                 expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                 expect(page.get_by_role("button", name="Switch to light mode")).to_be_visible()
@@ -126,7 +130,7 @@ def main():
                 code_region.focus()
                 expect(code_region).to_be_focused()
                 page.get_by_role("button", name="Copy code").click()
-                expect(page.get_by_role("button", name="Copied!")).to_be_visible()
+                expect(page.locator(".code-block").get_by_role("button", name="Copied!")).to_be_visible()
                 assert_clipboard(page, 'print("Hello")')
                 # Responsive layout and keyboard search should work at narrow viewport.
                 page.set_viewport_size({"width": 390, "height": 844})
@@ -200,7 +204,7 @@ def main():
                 expect(page.locator(".code-language")).to_have_text("JavaScript")
                 expect(page.locator(".syntax-keyword")).to_have_text("const")
                 page.get_by_role("button", name="Copy code").click()
-                expect(page.get_by_role("button", name="Copied!")).to_be_visible()
+                expect(page.locator(".code-block").get_by_role("button", name="Copied!")).to_be_visible()
                 assert_clipboard(page, 'const result = "Hello";')
                 page.set_viewport_size({"width": 1280, "height": 800})
                 toc = page.locator(".toc-disclosure")

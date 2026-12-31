@@ -262,6 +262,10 @@ Use a page-level setting immediately after its page directive (or before content
 
 ### Rich hero composition (development)
 
+Use `@hero-command pip install scriptobello` to place a single copyable command below the actions in the first hero. The command appears as literal text and is never executed. The interactive runtime includes a localized copy button. Static builds keep the command selectable. Use this setting once per page.
+
+The spotlight style balances the title and subtitle above the actions. On narrow screens the actions stack, and image layouts also adapt to the available space inside a sidebar.
+
 The first top-level hero on a page can include a short eyebrow label, an optional image and up to four calls to action. These settings are page-specific; on mobile, the image stacks below the content and buttons become full-width on narrow phones.
 
 ```python
@@ -269,6 +273,7 @@ The first top-level hero on a page can include a short eyebrow label, an optiona
 @hero-style spotlight
 @hero-align center
 @hero-kicker Python-native documentation
+@hero-command pip install scriptobello
 @hero-action Get started | /guide/ | primary
 @hero-action Source | https://example.com/project | secondary
 @hero-action Learn more | #overview | ghost

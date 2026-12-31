@@ -29,6 +29,7 @@ _QUICK_SYNTAX = {
     "hero-align": "@hero-align center",
     "hero-kicker": "@hero-kicker Python-native documentation",
     "hero-image": "@hero-image cover.png | Screenshot of the project",
+    "hero-command": "@hero-command pip install scriptobello",
     "hero-action": "@hero-action Get started | /guide/ | primary",
     "section-style": "@section-style accent",
     "section-index": "@section-index inline",

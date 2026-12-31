@@ -37,14 +37,12 @@ if scriptobello.__version__ != expected_version:
 @hero-kicker Python-native web publishing
 @hero-action Get started | /start/
 @hero-action Explore the library | /authoring/ | secondary
-@hero-action For AI agents | /agents/ | ghost
-@hero From Python to the web. | Build documentation, websites and reproducible data reports without maintaining a separate frontend.
+@hero-command pip install scriptobello
+@hero From Python to the web. | Turn one Python file into a website, a documentation hub or a report with computed charts.
 
-ScriptoBello is a Python-native publishing library for developers, researchers, educators and AI agents. Combine Markdown prose, declarative macros and Python computations in one document, then preview it locally or publish it as portable HTML.
+Write a paragraph in Markdown, calculate a result in Python and show it in a chart. ScriptoBello keeps all three in one file. Preview changes locally, then export portable HTML or serve the site with Python.
 
-Use it to explain a Python package with generated API references, share a report with charts and downloadable data, or create a multi-page project website. The same source keeps explanations, examples and computed results together.
-
-Direct macros are interpreted by ScriptoBello, not CPython. Native Python comment mode is available when you need an ordinary executable Python file. Only execute documents you trust.
+Use direct macros with the ScriptoBello command, or put them in comments to keep your file executable with Python. [Working with an AI agent?](/agents/) Start with the macro catalog and source checks. Only execute documents you trust.
 
 Documentation for **ScriptoBello @@VERSION@@**.
 

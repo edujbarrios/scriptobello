@@ -1,5 +1,7 @@
 """Regression and integration checks for the official documentation and legal pages."""
 import json
+import re
+from html.parser import HTMLParser
 from pathlib import Path
 import runpy
 import shutil
@@ -125,6 +127,26 @@ Legal content
         self.assertIn("language-python", html)
 
 
+class GuideText(HTMLParser):
+    """Collect rendered guide text without search data, CSS or scripts."""
+    def __init__(self):
+        super().__init__()
+        self.in_main = False
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "main":
+            self.in_main = True
+
+    def handle_endtag(self, tag):
+        if tag == "main":
+            self.in_main = False
+
+    def handle_data(self, data):
+        if self.in_main:
+            self.parts.append(data)
+
+
 class OfficialDocumentationTests(unittest.TestCase):
     def test_generated_document_is_current(self):
         source = (WEBSITE / "scriptobello_web.py").read_text(encoding="utf-8")
@@ -166,6 +188,14 @@ class OfficialDocumentationTests(unittest.TestCase):
                 html = (target / route / "index.html").read_text(encoding="utf-8")
                 self.assertIn("© 2026 Eduardo Barrios", html)
                 self.assertIn('class="footer-links"', html)
+            guides = GuideText()
+            for page in target.rglob("index.html"):
+                if page.parent.name != "releases":
+                    guides.feed(page.read_text(encoding="utf-8"))
+            guides.close()
+            documented = set(re.findall(r"@([a-z][a-z0-9-]*)", "".join(guides.parts)))
+            macros = {entry["name"] for entry in scriptobello.get_schema()["macros"]}
+            self.assertFalse(macros - documented, f"Document these macros in the guides: {sorted(macros - documented)}")
             home = (target / "index.html").read_text(encoding="utf-8")
             self.assertIn('content="noindex, nofollow"', home)
             self.assertNotIn("DRAFT — public development preview", home)

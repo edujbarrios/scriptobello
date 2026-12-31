@@ -16,7 +16,7 @@ from .data import data_files
 from .seo import metadata, page_title, publication_paths
 from .navigation import TOC_JS, Navigation, heading_id_parts, page_url, plain, safe_url, search_entries
 from .search import SEARCH_JS, search_data, search_html
-from .controls import COPY_JS, TABS_JS, code_block
+from .controls import COPY_JS, TABS_JS, code_block, hero_command
 from .highlight import highlight_code
 from .snippets import code_file
 from .theme import theme_css
@@ -478,8 +478,41 @@ main[data-text-align=justify]>.accordion>.accordion-list>.accordion-panel>.accor
 
 
 /* Hero composition and action hierarchy. */
-.hero[data-style=spotlight]{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 68%),var(--surface);padding:clamp(1.75rem,5vw,4rem)}
-.hero[data-style=spotlight]::before{inset:0 12% auto;width:auto;height:3px;border-radius:0 0 4px 4px}
+/* Keep the spotlight fluid even inside a narrow sidebar layout. */
+.hero[data-style=spotlight]{
+  container-type:inline-size;
+  background:radial-gradient(ellipse at 50% -20%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 72%),var(--surface);
+  border-color:color-mix(in srgb,var(--accent) 24%,var(--line));
+  padding:clamp(2rem,5vw,4.2rem) clamp(1.05rem,4vw,3rem);
+  box-shadow:0 12px 36px #0000000a;
+}
+.hero[data-style=spotlight]::before{
+  inset:0;width:auto;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,var(--accent) 1px,transparent 1.2px) 50% 50% / 16px 16px;
+  opacity:.17;mask-image:linear-gradient(90deg,black,transparent 23% 77%,black);
+}
+.hero[data-style=spotlight] h1{font-size:clamp(2.15rem,6.6cqi,4.6rem);line-height:1.04;letter-spacing:-.052em;overflow-wrap:anywhere}
+.hero[data-style=spotlight] .hero-subtitle{max-width:48ch;text-wrap:balance;line-height:1.5;margin-top:1.1rem}
+.hero[data-style=spotlight] .hero-kicker{letter-spacing:.1em;text-transform:uppercase;font-size:.75rem;margin-bottom:1.15rem}
+.hero-command{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;width:fit-content;max-width:100%;margin-top:1.3rem;padding:.3rem .35rem .3rem .85rem;border:1px solid var(--line);border-radius:.8rem;background:var(--code);text-align:start}
+.hero-command code{flex:1 1 auto;min-width:0;padding:0 .45rem 0 0;background:transparent;color:var(--ink);font:500 .9rem/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+.hero-command .copy-code{min-height:44px;color:var(--accent);font-weight:650;border-radius:.55rem}
+.hero[data-align=center] .hero-command,.hero[data-style=banner]:not([data-align=start]) .hero-command{margin-inline:auto}
+@container (max-width:32rem){
+  .hero .hero-actions{flex-direction:column;align-items:stretch}
+  .hero .hero-actions p,.hero .hero-actions .button{width:100%;min-width:0}
+  .hero-command{width:100%;padding:.65rem;justify-content:center}
+  .hero-command code{padding:0;text-align:center}
+  .hero-command .copy-code{width:100%}
+}
+.link-card-header{align-items:flex-start;line-height:1.35}
+.link-card-arrow{line-height:1.1}
+.link-card:is(:hover,:focus-visible) .link-card-arrow{color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+  .link-card-arrow{transition:transform .16s ease}
+  .link-card:is(:hover,:focus-visible) .link-card-arrow{transform:translateX(.18rem)}
+}
+@media(max-width:600px){.code-toolbar .copy-code{min-height:44px}.hero[data-style=spotlight] .hero-subtitle{font-size:1.02rem}}
 .hero-kicker{font-size:.84rem;font-weight:750;color:var(--accent);letter-spacing:.045em;line-height:1.4;margin:0 0 .85rem;overflow-wrap:anywhere}
 .hero .hero-actions{margin:1.5rem 0 0;gap:.65rem}
 .hero .hero-actions .button{min-height:44px}
@@ -494,6 +527,11 @@ main[data-text-align=justify]>.accordion>.accordion-list>.accordion-panel>.accor
 .hero[data-align=start] .hero-actions,.hero[data-align=start] .date-note{justify-content:flex-start}
 .hero-with-image{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(1.4rem,3vw,2.4rem)}
 .hero-copy{min-width:0}
+.hero-with-image[data-style=spotlight] h1{font-size:clamp(2rem,5cqi,3.55rem)}
+@supports(container-type:inline-size){
+  .hero-with-image{container-type:inline-size}
+  @container(max-width:40rem){.hero-with-image>.hero-copy,.hero-with-image>.hero-image{grid-column:1/-1}}
+}
 .hero-image{display:block;width:100%;height:auto;max-height:24rem;object-fit:contain;border-radius:.8rem;min-width:0}
 @media(max-width:700px){.hero-with-image{grid-template-columns:minmax(0,1fr)}.hero-image{max-height:18rem}}
 @media(max-width:420px){.hero .hero-actions{align-items:stretch;flex-direction:column}.hero .hero-actions p{width:100%}.hero .hero-actions .button{width:100%}}
@@ -924,13 +962,15 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 actions = ('<div class="actions hero-actions">' +
                            "".join(button(value, nav, plain_label=True) for value in page.hero_actions) +
                            '</div>') if page.hero_actions else ""
+                command = (hero_command(page.hero_command, doc.language, interactive=nav.interactive)
+                           if page.hero_command else "")
                 if page.hero_image:
                     path, alt = page.hero_image
                     src = escape(image_source(path, doc.source), quote=True)
                     media = f'<img class="hero-image" src="{src}" alt="{escape(alt, quote=True)}" decoding="async" fetchpriority="high">'
                     return (f'<section class="hero hero-with-image"{hero_style}{align}>'
-                            f'<div class="hero-copy">{kicker}{heading}{sub}{page_date}{actions}</div>{media}</section>')
-                return f'<section class="hero"{hero_style}{align}>{kicker}{heading}{sub}{page_date}{actions}</section>'
+                            f'<div class="hero-copy">{kicker}{heading}{sub}{page_date}{actions}{command}</div>{media}</section>')
+                return f'<section class="hero"{hero_style}{align}>{kicker}{heading}{sub}{page_date}{actions}{command}</section>'
             if block.kind in {"heading", "subsection", "heading-id"}:
                 anchor = None
                 if block.kind == "heading-id":

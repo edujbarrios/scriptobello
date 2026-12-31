@@ -7,6 +7,7 @@ ScriptoBello is Python-native web publishing for humans and AI agents.
 - Inspect a document without execution: `python -m scriptobello web.py --diagnose`.
 - Only execute trusted documents. CLI link audits and serving run document Python; diagnose does not execute it.
 - Use direct macros in a `.py` document with the ScriptoBello command, or native Python comment mode.
+- Keep the official website current with each library or UI change. Document new macros with examples, update the changelog and test the affected layouts in the same pull request.
 - Edit `website/site.template` and `website/content/`, not the generated `website/scriptobello_web.py`. Run `python website/sync_docs.py`.
 - Run `python -m unittest discover -s tests -v`, `python -m scriptobello website/scriptobello_web.py --check-links` and `python -m website.runtime --check`.
 - Keep README's Python quickstart identical to `examples/readme_quickstart.py`; recreate screenshots with `python scripts/capture_quickstart.py`.
