@@ -54,6 +54,54 @@ main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{
   .heading-anchor{min-width:44px;min-height:44px}
   main h2,main h3,main h4{scroll-margin-top:1.5rem}
 }
+/* Consistent navigation, touch targets and reading surfaces. */
+@media screen {
+  .side-nav a,.mobile-nav nav a{border:1px solid transparent}
+  .side-nav a[aria-current=page],.mobile-nav nav a[aria-current=page]{
+    border-color:color-mix(in srgb,var(--accent) 35%,var(--line))
+  }
+  .side-nav a:focus-visible,.toc-disclosure a:focus-visible,.page-pagination a:focus-visible{
+    outline:2px solid var(--accent);outline-offset:-3px
+  }
+  .toc-disclosure li>a{line-height:1.45;overflow-wrap:anywhere}
+  .toc-disclosure li:has(>a[aria-current=location]){color:var(--accent)}
+  .toc-disclosure li>a[aria-current=location]{border-radius:.5rem}
+  .toc-disclosure .toc-level-1{padding-inline-start:.6rem;padding-inline-end:0}
+  .toc-disclosure .toc-level-2{padding-inline-start:1.15rem;padding-inline-end:0}
+  .toc-disclosure ul{overscroll-behavior:contain;scroll-padding:.5rem}
+  .page-pagination{padding:1.25rem 0 0;gap:.8rem;margin-block-start:2.5rem;max-width:none}
+  .page-pagination a{justify-content:center;min-height:84px;gap:.45rem;padding:1rem 1.15rem;line-height:1.4;border-radius:.85rem}
+  .page-pagination a:only-child{grid-column:1/-1}
+  .page-pagination a span{display:flex;align-items:center;gap:.45rem;font-weight:650;font-size:.82rem}
+  .page-pagination a[rel=prev] span::before{content:"";width:.44rem;height:.44rem;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+  .page-pagination a[rel=next] span{justify-content:flex-end}
+  .page-pagination a[rel=next] span::after{content:"";width:.44rem;height:.44rem;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+  .page-pagination a strong{color:var(--ink);font-size:1.05rem}
+  .page-pagination a:hover strong{color:var(--accent)}
+  .link-card{background:var(--surface);border-radius:.85rem;box-shadow:none;padding:1.15rem 1.25rem}
+  .link-card-header{align-items:flex-start;font-size:1.1rem;line-height:1.35}
+  .link-card-description{line-height:1.55;color:var(--ink);color:color-mix(in srgb,var(--ink) 78%,var(--muted))}
+  .link-card:hover,.link-card:focus-visible{background:var(--hero);border-color:var(--accent)}
+  .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.35rem}
+  .footer-links{gap:.15rem .65rem}
+}
+@media screen and (max-width:1000px){
+  .toc-disclosure summary{min-height:44px}
+  .layout.has-sidebar.has-toc .toc-disclosure ul,.toc-disclosure ul{max-height:min(34vh,20rem);padding:.5rem .65rem}
+  .toc-disclosure li>a{display:flex;align-items:center;min-height:44px;padding:.5rem .7rem}
+}
+@media screen and (max-width:600px){
+  header>nav .nav-tools{position:relative;width:100%;margin-inline:0}
+  header>nav .site-search{position:static}
+  header>nav .search-panel{inset-inline:0;width:100%;max-width:none;max-height:55vh}
+  header>nav .search-panel a{min-height:44px;line-height:1.45}
+  .link-card{padding:1rem 1.15rem}
+}
+@media screen and (max-width:480px){
+  .page-pagination{grid-template-columns:minmax(0,1fr)}
+  .page-pagination a[rel=next]{grid-column:1}
+}
+
 """
 
 
