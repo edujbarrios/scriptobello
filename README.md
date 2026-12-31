@@ -122,7 +122,7 @@ Open the local address printed in your terminal. Edit the source and preview cha
 
 The report is a navigable web page, not just a chart dashboard. `@python` computes the metrics, `@section` organizes the page, and ordinary Markdown renders headings, paragraphs, lists, quotations and tables. The same source can be served locally or exported as HTML.
 
-A refreshed browser screenshot is pending; the old dashboard capture has been removed from this section to avoid showing unrelated results.
+![Project Atlas — actual ScriptoBello browser output](docs/images/project-atlas.png)
 
 ## How it works
 
