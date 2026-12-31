@@ -1,3 +1,5 @@
+Search results use the full toolbar width on phones. Previous and next page links stack on narrow displays, and navigation links and table-of-contents entries have larger touch targets.
+
 Section headings appear in a collapsible **On this page** navigation panel when the page table of contents is enabled. It works with keyboard controls and without browser scripts. In interactive pages the panel highlights the section you are reading, without changing your scroll position or URL.
 
 ## Site settings and navigation
