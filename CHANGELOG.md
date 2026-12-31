@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add responsive `@highlights` and `@highlight` lists with inline Markdown. Align the documentation header, introduction and installation panel across desktop and mobile layouts.
+
 - Improve hero contrast and line spacing, enlarge mobile heading links and add `@hero-size compact` for guides and reference pages.
 
 - Add per-example line wrapping for long code samples, clipboard confirmation styling, print wrapping and clearer mobile navigation.

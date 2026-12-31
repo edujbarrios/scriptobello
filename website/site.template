@@ -40,15 +40,18 @@ if scriptobello.__version__ != expected_version:
 @hero-command pip install scriptobello
 @hero From Python to the web. | Build websites, docs and data reports from one Python file.
 
-Write a paragraph in Markdown, calculate a result in Python and show it in a chart. ScriptoBello keeps all three in one file. Preview changes locally, then export portable HTML or serve the site with Python.
+@split left
+@pane How it works
+Write in Markdown, run a calculation in Python and show the result in a chart. Edit one file to update both the explanation and the numbers.
 
-Use direct macros with the ScriptoBello command, or put them in comments to keep your file executable with Python. [Working with an AI agent?](/agents/) Start with the macro catalog and source checks. Only execute documents you trust.
-
-Documentation for **ScriptoBello @@VERSION@@**.
+Preview locally, then export portable HTML or serve the site with Python. [See the authoring guide](/authoring/).
+@end
+@pane Install ScriptoBello
+@include content/release-status.md
 
 @@SOURCE_STATUS@@
-
-@include content/release-status.md
+@end
+@end
 
 @section-index list
 
@@ -458,6 +461,12 @@ No mandatory Node.js or npm installation is required.
 @question Can I export static HTML?
 Yes. Use the build command to generate portable HTML.
 @end
+@end
+
+@highlights Publishing options
+@highlight Preview | Check your changes locally with `--serve`.
+@highlight Export | Build portable HTML with `--build`.
+@highlight Deploy | Serve the site from a [Python application](/publishing/).
 @end
 
 @subsection Compact navigation and banners

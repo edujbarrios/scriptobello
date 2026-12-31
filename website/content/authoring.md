@@ -254,6 +254,20 @@ See [data components and automated API documentation](/data/) for `@python`, `@m
 - If the link audit finds an invalid path or anchor, use an existing page route or generated heading anchor and run the audit again.
 
 
+## Highlight lists (development)
+
+Use `@highlights Title` to group short takeaways. Each `@highlight Label | Description` creates one list item. Labels and descriptions support inline Markdown. The list adapts to the available width and works in static HTML.
+
+```python
+@highlights Publishing options
+@highlight Preview | Check your changes locally with `--serve`.
+@highlight Export | Build portable HTML with `--build`.
+@highlight Deploy | Serve the site from a [Python application](/publishing/).
+@end
+```
+
+Include at least one item, then close the list with `@end`.
+
 ## Page headings and hero styles
 
 Use a page-level setting immediately after its page directive (or before content in a one-page document).
