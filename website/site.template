@@ -34,11 +34,10 @@ if scriptobello.__version__ != expected_version:
 @width wide
 @hero-style spotlight
 @hero-align center
-@hero-kicker Python-native web publishing
 @hero-action Get started | /start/
 @hero-action Explore the library | /authoring/ | secondary
 @hero-command pip install scriptobello
-@hero From Python to the web. | Build websites, docs and data reports from one Python file.
+@hero **ScriptoBello:** From Python to the web. | Build websites, docs and data reports from one Python file.
 
 @split left
 @pane How it works

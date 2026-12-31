@@ -686,6 +686,39 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
   .page-pagination a[rel=next]{grid-column:1}
 }
 
+/* Consistent disclosures and readable API declarations. */
+:is(.details,.faq-question,.accordion-panel){border-radius:.85rem}
+:is(.details,.faq-question,.accordion-panel)>summary{
+  display:block;position:relative;
+  padding:.85rem 2.5rem .85rem 1.15rem;min-height:44px;line-height:1.45;list-style:none;
+  font-weight:680;cursor:pointer;border-radius:.8rem;color:var(--ink)
+}
+:is(.details,.faq-question,.accordion-panel)>summary::-webkit-details-marker{display:none}
+:is(.details,.faq-question,.accordion-panel)>summary::after{
+  content:"";position:absolute;inset-inline-end:1.15rem;top:50%;width:.55rem;height:.55rem;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-65%) rotate(45deg);
+  color:var(--accent)
+}
+:is(.details,.faq-question,.accordion-panel)[open]>summary{
+  background:var(--hero);border-bottom:1px solid var(--line);border-radius:.8rem .8rem 0 0;color:var(--ink)
+}
+:is(.details,.faq-question,.accordion-panel)[open]>summary::after{content:"";transform:translateY(-35%) rotate(225deg)}
+:is(.details,.faq-question,.accordion-panel)>summary:hover{background:var(--hero)}
+:is(.details,.faq-question,.accordion-panel)>summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:-3px
+}
+:is(.details-body,.faq-answer,.accordion-body){padding:1rem 1.15rem;min-width:0}
+.api-entry{min-width:0;padding:clamp(1rem,2.4vw,1.5rem)}
+.api-entry :is(h2,h3,h4) code{font-size:1em;line-height:1.35;overflow-wrap:anywhere;background:transparent;padding:0}
+.api-kind{font-size:.84rem;font-weight:650;margin:.4rem 0 .75rem}
+.api-signature{padding:.9rem 1rem;border:1px solid var(--line);border-radius:.65rem;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.api-signature code{white-space:inherit;overflow-wrap:inherit}
+@media(max-width:600px){
+  :is(.details,.faq-question,.accordion-panel)>summary{padding:.85rem 2.5rem .85rem 1rem}
+  :is(.details-body,.faq-answer,.accordion-body){padding:.85rem 1rem}
+  .api-signature{padding:.75rem .85rem}
+}
+
 """
 
 THEME_INIT = """
