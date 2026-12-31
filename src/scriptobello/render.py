@@ -720,6 +720,39 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
   .api-signature{padding:.75rem .85rem}
 }
 
+
+/* Dashboard readability, responsive tabs and accessible data disclosures. */
+@media screen{
+  .metric{container-type:inline-size;gap:.55rem;min-width:0}
+  .metric-value{font-size:clamp(1.65rem,12cqi,2.8rem);line-height:1.12;overflow-wrap:anywhere}
+  .metric-label{line-height:1.4;overflow-wrap:anywhere}
+  .metric-detail{line-height:1.5;margin-top:auto;padding-top:.55rem;border-top:1px solid var(--line)}
+  .tabs{border-radius:.95rem}
+  .tab-list{gap:.4rem;padding:.55rem;align-items:stretch}
+  .tab-list button{min-height:44px;min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.4;border-radius:.6rem;text-align:start}
+  .tab-list button[aria-selected=true]{box-shadow:inset 0 -2px var(--accent)}
+  .tab-list button:hover{background:var(--hero);color:var(--ink)}
+  .tab-list button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .tab-panel{padding:clamp(.9rem,2.5vw,1.4rem)}
+  .chart-data summary{position:relative;min-height:44px;padding-inline-end:2.6rem;line-height:1.45}
+  .chart-data summary::after{content:"";position:absolute;inset-inline-end:1.15rem;top:50%;width:.5rem;height:.5rem;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-65%) rotate(45deg)}
+  .chart-data[open] summary::after{content:"";transform:translateY(-35%) rotate(225deg)}
+  .chart-data summary:hover{background:var(--hero)}
+  .table-scroll:focus-within{border-color:var(--accent)}
+  .table-scroll td a{text-decoration:underline;text-underline-offset:.18em}
+}
+@media screen and (max-width:560px){
+  .tab-list button{flex:1 1 8rem}
+  .chart-data .table-scroll{margin:.65rem}
+}
+@media (forced-colors:active){
+  .tab-list button[aria-selected=true]{border:2px solid Highlight}
+  .metric{border-top:2px solid CanvasText}
+}
+@media print{
+  .metric{break-inside:avoid;background:transparent}
+  .metric-value{overflow-wrap:anywhere}
+}
 """
 
 THEME_INIT = """
