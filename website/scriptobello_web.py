@@ -227,7 +227,7 @@ Normal Python code executes in trusted documents. Do not execute documents or im
 @nav-group Guides
 @hero-style minimal
 @heading-links on
-@page-updated 2026-12-29
+@page-updated 2026-12-31
 @breadcrumbs
 @crumb Home | /
 @crumb Authoring
