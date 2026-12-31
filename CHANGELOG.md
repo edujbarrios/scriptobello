@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refine contributor profiles, resource directories and editorial banners with container-responsive layouts, clearer links, accessible focus and print styling.
+
 - Refine executable report cells and code examples with larger controls, clearer output labels, keyboard focus, high-contrast states and improved print pagination.
 
 - Improve documentation search result layout, keyboard focus, high-contrast match highlighting, breadcrumb readability and responsive technical panels.
