@@ -205,6 +205,7 @@ def inspect_document(source: str | Path, *, source_format: str = "auto") -> dict
                 "width": page.width,
                 "text_align": page.text_align or document.text_align,
                 "hero_style": page.hero_style,
+                "hero_size": page.hero_size or "standard",
                 "hero_align": page.hero_align or ("center" if page.hero_style == "banner" else "start"),
                 "hero_kicker": page.hero_kicker,
                 "hero_image": page.hero_image is not None,

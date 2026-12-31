@@ -307,8 +307,9 @@ main h1,main h2,main h3,main h4{font-weight:730;line-height:1.22;letter-spacing:
 main>h1{font-size:clamp(2rem,4.5vw,3rem);margin:0 0 1.1rem}
 .hero{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:1.15rem;padding:clamp(1.75rem,4.5vw,3.35rem);margin:0 0 2rem;background:linear-gradient(145deg,var(--hero),var(--surface) 78%);box-shadow:0 4px 20px #0000000a}
 .hero::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;border-radius:1.15rem 0 0 1.15rem;background:var(--accent)}
-.hero h1{max-width:24ch;font-size:clamp(2.05rem,4.15vw,3.35rem);line-height:1.09;letter-spacing:-.05em;font-weight:780}
-.hero-subtitle{max-width:60ch;margin:1rem 0 0;font-size:clamp(1.04rem,1.7vw,1.22rem);line-height:1.6}
+.hero h1{max-width:24ch;font-size:clamp(2.05rem,4.15vw,3.35rem);line-height:1.15;letter-spacing:-.025em;font-weight:750;overflow-wrap:anywhere;hyphens:none}
+.hero .hero-subtitle{max-width:48ch;margin:.85rem 0 0;font-size:clamp(1rem,1.7vw,1.22rem);line-height:1.55;
+  color:var(--ink);color:color-mix(in srgb,var(--ink) 85%,var(--muted));text-wrap:balance;hyphens:none;overflow-wrap:anywhere}
 .hero[data-style=minimal]{background:transparent;border:0;border-bottom:1px solid var(--line);box-shadow:none;padding:0 0 1.7rem;border-radius:0}
 .hero[data-style=minimal]::before{display:none}
 .hero[data-style=minimal] h1{font-size:clamp(2rem,4vw,2.95rem);max-width:30ch}
@@ -423,7 +424,7 @@ nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;
 /* Shared editorial polish: strong reading hierarchy, cleaner data surfaces,
    and visible keyboard targets in both palettes. */
 .hero:not([data-style=minimal]){background:radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 58%),linear-gradient(145deg,var(--hero),var(--surface) 80%)}
-.hero[data-style=banner]{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 18%,var(--hero)),transparent 75%),var(--surface)}
+.hero[data-style=banner]{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 7%,var(--hero)),transparent 65%),var(--surface)}
 main>h2,main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{font-size:clamp(1.48rem,2.4vw,1.9rem);letter-spacing:-.035em;margin-top:2.35rem}
 main>h2,main>.heading-line:has(>h2){padding-bottom:.5rem;border-bottom:1px solid var(--line)}
 .metric{padding:1.35rem 1.5rem;border-radius:.9rem;position:relative;background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--surface) 90%,var(--accent)))}
@@ -452,7 +453,7 @@ main>.heading-line:has(>h2),main>.document-heading[data-level="2"]{
     margin-top:2.1rem;line-height:1.26
   }
   main>.heading-line:first-child,main>h2:first-child,main>.document-heading:first-child{margin-top:0}
-  .heading-anchor{min-width:2.25rem;min-height:2.25rem}
+  .heading-anchor{min-width:44px;min-height:44px;background:var(--hero)}
   main h2,main h3,main h4{scroll-margin-top:1.5rem}
 }
 
@@ -485,19 +486,24 @@ main[data-text-align=justify]>.accordion>.accordion-list>.accordion-panel>.accor
 /* Keep the spotlight fluid even inside a narrow sidebar layout. */
 .hero[data-style=spotlight]{
   container-type:inline-size;
-  background:radial-gradient(ellipse at 50% -20%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 72%),var(--surface);
+  background:radial-gradient(ellipse at 50% -20%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 62%),var(--surface);
   border-color:color-mix(in srgb,var(--accent) 24%,var(--line));
-  padding:clamp(2rem,5vw,4.2rem) clamp(1.05rem,4vw,3rem);
+  padding:clamp(2rem,5vw,4.2rem) clamp(1.25rem,4vw,3rem);
   box-shadow:0 12px 36px #0000000a;
 }
 .hero[data-style=spotlight]::before{
   inset:0;width:auto;border-radius:inherit;pointer-events:none;z-index:-1;
   background:radial-gradient(circle,var(--accent) 1px,transparent 1.2px) 50% 50% / 16px 16px;
-  opacity:.17;mask-image:linear-gradient(90deg,black,transparent 23% 77%,black);
+  opacity:.10;mask-image:linear-gradient(90deg,black,transparent 23% 77%,black);
 }
-.hero[data-style=spotlight] h1{font-size:clamp(2.15rem,6.6cqi,4.6rem);line-height:1.04;letter-spacing:-.052em;overflow-wrap:anywhere}
-.hero[data-style=spotlight] .hero-subtitle{max-width:48ch;text-wrap:balance;line-height:1.5;margin-top:1.1rem}
-.hero[data-style=spotlight] .hero-kicker{letter-spacing:.1em;text-transform:uppercase;font-size:.75rem;margin-bottom:1.15rem}
+.hero[data-style=spotlight] h1{font-size:clamp(2rem,6.3cqi,4.25rem)}
+.hero[data-size=compact]{padding-block:1.25rem;margin-bottom:1.25rem;gap:1rem}
+.hero[data-size=compact][data-style=minimal]{padding-block:0 .85rem}
+.hero[data-size=compact] h1{font-size:clamp(1.65rem,4cqi,2.4rem)}
+.hero[data-size=compact] .hero-subtitle{font-size:1rem;margin-top:.55rem}
+.hero[data-size=compact] .hero-kicker{margin-bottom:.55rem}
+.hero[data-size=compact] :is(.hero-actions,.hero-command){margin-top:1rem}
+.hero[data-style=spotlight] .hero-kicker{letter-spacing:.1em;text-transform:uppercase;font-size:.75rem;margin-bottom:.85rem}
 .hero-command{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;width:fit-content;max-width:100%;margin-top:1.3rem;padding:.3rem .35rem .3rem .85rem;border:1px solid var(--line);border-radius:.8rem;background:var(--code);text-align:start}
 .hero-command code{flex:1 1 auto;min-width:0;padding:0 .45rem 0 0;background:transparent;color:var(--ink);font:500 .9rem/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 .hero-command .copy-code{min-height:44px;color:var(--accent);font-weight:650;border-radius:.55rem}
@@ -539,7 +545,12 @@ main[data-text-align=justify]>.accordion>.accordion-list>.accordion-panel>.accor
 .hero-image{display:block;width:100%;height:auto;max-height:24rem;object-fit:contain;border-radius:.8rem;min-width:0}
 @media(max-width:700px){.hero-with-image{grid-template-columns:minmax(0,1fr)}.hero-image{max-height:18rem}}
 @media(max-width:420px){.hero .hero-actions{align-items:stretch;flex-direction:column}.hero .hero-actions p{width:100%}.hero .hero-actions .button{width:100%}}
-@media print{.hero[data-style=spotlight]{background:transparent}.hero-actions{display:none!important}}
+@media(max-width:600px){
+  .hero:is([data-style=banner],[data-style=spotlight]){padding-inline:clamp(1rem,5.5vw,1.5rem)}
+  .hero:is([data-style=banner],[data-style=spotlight]):not([data-size=compact]) h1{font-size:clamp(1.85rem,8vw,2.25rem)}
+  .hero[data-style=spotlight]::before{display:none}
+}
+@media print{.hero[data-style=banner],.hero[data-style=spotlight]{background:transparent}.hero-actions{display:none!important}}
 
 /* Keep code readable in narrow panes without changing the source text. */
 .code-block{border-radius:.85rem}
@@ -983,6 +994,8 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                     return heading
                 if block is not first_hero:
                     return f'<section class="hero"{hero_style}>{heading}{sub}</section>'
+                if page.hero_size:
+                    hero_style += f' data-size="{page.hero_size}"'
                 align = f' data-align="{page.hero_align}"' if page.hero_align else ""
                 kicker = f'<p class="hero-kicker">{escape(page.hero_kicker)}</p>' if page.hero_kicker else ""
                 actions = ('<div class="actions hero-actions">' +

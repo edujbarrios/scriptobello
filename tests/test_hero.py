@@ -89,9 +89,21 @@ class HeroTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 self.render(text)
 
+    def test_size_is_scoped(self):
+        pages = self.render("@page Home | /\n@hero-size compact\n@hero First\n@hero Second\n@page Guide | /guide/\n@hero Guide")
+        self.assertEqual(pages["index.html"].count('<section class="hero" data-size="compact">'), 1)
+        self.assertNotIn('data-size="compact"', pages["guide/index.html"])
+        metadata = scriptobello.inspect_document(self.source)["pages"]
+        self.assertEqual([p["hero_size"] for p in metadata], ["compact", "standard"])
+        for text in ("@hero-size small\n@hero H", "@hero-size compact\n@hero-size standard\n@hero H",
+                     "@hero-size compact\nNo hero", "@hero-size compact\n@page Home | /\n@hero H",
+                     "@card C\n@hero-size compact\n@end\n@hero H"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.render(text)
+
     def test_schema(self):
         entries = {item["name"]: item for item in scriptobello.get_schema()["macros"]}
-        for name in ("hero-command", "hero-align", "hero-kicker", "hero-image", "hero-action"):
+        for name in ("hero-size", "hero-command", "hero-align", "hero-kicker", "hero-image", "hero-action"):
             self.assertTrue(entries[name]["native_example"].startswith("# @" + name))
 
 

@@ -38,7 +38,7 @@ if scriptobello.__version__ != expected_version:
 @hero-action Get started | /start/
 @hero-action Explore the library | /authoring/ | secondary
 @hero-command pip install scriptobello
-@hero From Python to the web. | Turn one Python file into a website, a documentation hub or a report with computed charts.
+@hero From Python to the web. | Build websites, docs and data reports from one Python file.
 
 Write a paragraph in Markdown, calculate a result in Python and show it in a chart. ScriptoBello keeps all three in one file. Preview changes locally, then export portable HTML or serve the site with Python.
 
@@ -133,6 +133,7 @@ Open the local address it prints. Your site reloads as you save changes.
 @nav-group Guides
 @hero-style minimal
 @heading-links on
+@hero-size compact
 @hero Start building
 @include content/start.md
 
