@@ -44,8 +44,14 @@ def assert_home_prose(page):
     expect(title).to_have_text("ScriptoBello: From Python to the web.")
     expect(title.locator("strong")).to_have_text("ScriptoBello:")
     expect(title.locator("strong")).to_have_css("display", "block")
+    expect(page.locator(".hero-subtitle")).to_have_text("Build websites, docs and data reports from one Python file.")
     if page.viewport_size["width"] < 420:
         assert title.bounding_box()["height"] <= 112
+        bounds = page.locator(".hero").bounding_box()
+        for item in (title, page.locator(".hero-subtitle")):
+            rect = item.bounding_box()
+            assert rect["x"] >= bounds["x"] + 17
+            assert rect["x"] + rect["width"] <= bounds["x"] + bounds["width"] - 17
     expect(page.locator(".card p").first).to_have_css("text-align", re.compile(r"^(start|left|-webkit-auto)$"))
     expect(page.locator(".button").first).to_have_css("text-align", "center")
     expect(page.get_by_role("heading", name="A publishing workflow built for Python")).to_have_css(
