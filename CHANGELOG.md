@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve heading and author-defined fragments when they coincide with FAQ or data table script IDs. Strict builds now pass for these pages.
+
 - Browse all site search matches in batches of ten with localized controls, keyboard navigation and a running result count.
 
 - Create a dashboard from one dataset with `--init --template dashboard`, including a target, week-over-week comparison, grouped chart, interactive table and CSV download.

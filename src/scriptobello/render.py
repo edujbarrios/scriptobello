@@ -1544,9 +1544,9 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
     nav_tools = f"""<div class="nav-tools">{search_control}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div>""" if interactive else ""
     runtime_scripts = f"""<script>{THEME_TOGGLE}</script>{search_scripts}<script id="code-copy-runtime">{COPY_JS}</script><script id="tabs-runtime">{TABS_JS}</script>""" if interactive else ""
     if interactive and 'class="faq-toggle"' in item.content:
-        runtime_scripts += f'<script id="faq-runtime">{FAQ_JS}</script>'
+        runtime_scripts += f'<script id="{nav.unique_id("faq-runtime")}">{FAQ_JS}</script>'
     if interactive and 'class="data-table"' in item.content:
-        runtime_scripts += f'<script id="data-table-runtime">{TABLE_JS}</script>'
+        runtime_scripts += f'<script id="{nav.unique_id("data-table-runtime")}">{TABLE_JS}</script>'
     if interactive and toc:
         runtime_scripts += f'<script id="toc-runtime">{TOC_JS}</script>'
     head_script = f"<script>{THEME_INIT}</script>" if interactive else "" 

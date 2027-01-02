@@ -352,6 +352,8 @@ Use `@hero-align start|center` to override the style's default alignment. `@hero
 
 ### Heading styles and anchors
 
+In the development checkout, FAQ and data table scripts automatically take a different ID when a heading or explicit anchor already uses their default ID.
+
 - `@heading 2|3|4 | Title | Optional description` and `@subsection Title | Optional description` use real headings with stable unique anchors. The latter is a shortcut for level 3.
 - `@heading-links on` adds keyboard-focusable links beside level 2–4 headings, including Markdown and generated reference headings. Turn it off with `@heading-links off` (the default).
 
