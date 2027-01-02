@@ -125,6 +125,46 @@ The footer is shared by every page. Add optional rights and license labels with 
 
 Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced code gets language-specific syntax highlighting, a language label, a focusable code region for keyboard scrolling, and a copy button (or manual selection if clipboard access is unavailable). Python uses the standard-library tokenizer; other supported languages use lexical highlighting generated in Python, not an external frontend library. Unknown languages remain plain, escaped text. This is a limited Markdown subset, not full CommonMark. Angle-bracket HTTP, HTTPS and mailto URLs become clickable links. Raw HTML and other schemes stay escaped. Inline code supports matching runs of one to 32 backticks, so a longer delimiter can contain literal backticks. Use padding spaces around a code span containing backticks at either edge.
 
+### Semauri and web code blocks
+
+**Available on main, pending release.** This site uses the published 0.1.3 package. It shows Semauri as plain code. The [development checkout](https://github.com/edujbarrios/scriptobello) adds Semauri syntax colors and direct language shortcuts. On 0.1.3, use Markdown fences or `@code typescript`, `@code css` and `@code html` for web code.
+
+**Using the development checkout.** In a direct document, start a display-only block with the language name and close it with `@end` on its own line. The filename after the pipe is optional.
+
+```text
+@semauri | welcome.suri
+let name be "Ada".
+print "Welcome, " joined with name.
+@end
+```
+
+Use `@semauri` or `@suri` for [Semauri](https://github.com/edujbarrios/semauri), `@typescript`, `@ts` or `@tsx` for TypeScript, `@javascript`, `@js` or `@jsx` for JavaScript, and `@css` or `@html` for styles and markup. These shortcuts display code without running it. The existing `@python` directive executes trusted Python. To display Python, use `@code python` or a Markdown fence.
+
+For direct and native comment documents, label a Markdown fence with `semauri` or `suri`. The development checkout also recognizes `@code semauri` in direct documents and infers Semauri from `@code-file welcome.suri`. Use fences to show a literal line containing `@end`.
+
+#### Rendered examples
+
+```semauri | welcome.suri
+# A greeting for each reader
+let names be a list of "Ada", "Lin".
+for each name in names:
+    print "Welcome, " joined with name.
+end.
+```
+
+```typescript | greeting.ts
+interface Reader { name: string }
+const welcome = (reader: Reader) => "Welcome, " + reader.name;
+```
+
+```css | greeting.css
+.greeting { color: #0d9488; font-weight: 600; }
+```
+
+```html | greeting.html
+<p class="greeting">Welcome, Ada</p>
+```
+
 ### Reading long examples
 
 In ScriptoBello 0.1.3, **Wrap lines** appears when a code sample is wider than its panel. Toggle it with a click, Enter or Space. Each example keeps its own setting. **Copy code** preserves the original line breaks and indentation even while wrapping is on. Printed examples wrap automatically.

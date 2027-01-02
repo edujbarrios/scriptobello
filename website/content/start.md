@@ -95,3 +95,24 @@ Normal Python code executes in trusted documents. Do not execute documents or im
 - [Authoring reference](/authoring/)
 - [Python data and documentation](/data/)
 - [Publication and validation](/publishing/)
+
+## Development branch
+
+The [main branch](https://github.com/edujbarrios/scriptobello) includes features beyond the published 0.1.3 package. To try them, install from a checkout in a separate virtual environment. From the repository root, run the following commands.
+
+```bash
+python -m pip install .
+python -m scriptobello --macro semauri
+python -m scriptobello dashboard.py --init --template dashboard
+python -m scriptobello dashboard.py
+```
+
+The dashboard uses weekly records for a grouped chart, a comparison with the previous week, a target and a downloadable CSV. You can also create a two-page portfolio with `--template portfolio`.
+
+- [Semauri and web code blocks](/authoring/#semauri-and-web-code-blocks) display source without running it.
+- [Goal cards and comparison metrics](https://github.com/edujbarrios/scriptobello/blob/main/examples/metric_change.py) show differences and target attainment.
+- [Interactive tables](https://github.com/edujbarrios/scriptobello/blob/main/examples/data_table.py) support column filters and exact numeric sorting. Escape clears a query while retaining the sort.
+- Search can reveal additional results in groups of ten. FAQ groups can expand or collapse all answers.
+- Source diagnostics check table syntax and local link audits suggest likely corrections.
+
+See [unreleased changes](/releases/#unreleased) for the full list. The public schema describes the installed stable package. Use `python -m scriptobello --schema` in the checkout for development features.

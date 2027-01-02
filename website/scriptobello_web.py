@@ -65,6 +65,8 @@ Download the complete Python source of this documentation to explore how Scripto
 
 ScriptoBello 0.1.3 brings new authoring components, richer page layouts and more accessible navigation, search and data displays. The [release notes](/releases/) list all changes, and the [GitHub release](https://github.com/edujbarrios/scriptobello/releases/tag/v0.1.3) includes the distribution files.
 
+**On the development branch** · [Semauri and web code blocks](/authoring/#semauri-and-web-code-blocks) · [Dashboard starter and report tools](/start/#development-branch) · [All unreleased changes](/releases/#unreleased)
+
 @highlights In version 0.1.3
 @highlight Authoring | Comparison tables, glossaries, highlights, spotlight heroes and compact resource layouts.
 @highlight Navigation and SEO | Custom page labels, initial disclosure states, section shortcuts and page-level metadata.
@@ -243,11 +245,32 @@ Normal Python code executes in trusted documents. Do not execute documents or im
 - [Python data and documentation](/data/)
 - [Publication and validation](/publishing/)
 
+## Development branch
+
+The [main branch](https://github.com/edujbarrios/scriptobello) includes features beyond the published 0.1.3 package. To try them, install from a checkout in a separate virtual environment. From the repository root, run the following commands.
+
+```bash
+python -m pip install .
+python -m scriptobello --macro semauri
+python -m scriptobello dashboard.py --init --template dashboard
+python -m scriptobello dashboard.py
+```
+
+The dashboard uses weekly records for a grouped chart, a comparison with the previous week, a target and a downloadable CSV. You can also create a two-page portfolio with `--template portfolio`.
+
+- [Semauri and web code blocks](/authoring/#semauri-and-web-code-blocks) display source without running it.
+- [Goal cards and comparison metrics](https://github.com/edujbarrios/scriptobello/blob/main/examples/metric_change.py) show differences and target attainment.
+- [Interactive tables](https://github.com/edujbarrios/scriptobello/blob/main/examples/data_table.py) support column filters and exact numeric sorting. Escape clears a query while retaining the sort.
+- Search can reveal additional results in groups of ten. FAQ groups can expand or collapse all answers.
+- Source diagnostics check table syntax and local link audits suggest likely corrections.
+
+See [unreleased changes](/releases/#unreleased) for the full list. The public schema describes the installed stable package. Use `python -m scriptobello --schema` in the checkout for development features.
+
 @page Authoring | /authoring/
 @nav-group Guides
 @hero-style minimal
 @heading-links on
-@page-updated 2026-12-31
+@page-updated 2027-01-02
 @breadcrumbs
 @crumb Home | /
 @crumb Authoring
@@ -379,6 +402,46 @@ The footer is shared by every page. Add optional rights and license labels with 
 ## Markdown and code
 
 Prose supports headings, bold, emphasis, links, lists, blockquotes, horizontal rules, inline code, and fenced code blocks. Raw HTML is escaped. Fenced code gets language-specific syntax highlighting, a language label, a focusable code region for keyboard scrolling, and a copy button (or manual selection if clipboard access is unavailable). Python uses the standard-library tokenizer; other supported languages use lexical highlighting generated in Python, not an external frontend library. Unknown languages remain plain, escaped text. This is a limited Markdown subset, not full CommonMark. Angle-bracket HTTP, HTTPS and mailto URLs become clickable links. Raw HTML and other schemes stay escaped. Inline code supports matching runs of one to 32 backticks, so a longer delimiter can contain literal backticks. Use padding spaces around a code span containing backticks at either edge.
+
+### Semauri and web code blocks
+
+**Available on main, pending release.** This site uses the published 0.1.3 package. It shows Semauri as plain code. The [development checkout](https://github.com/edujbarrios/scriptobello) adds Semauri syntax colors and direct language shortcuts. On 0.1.3, use Markdown fences or `@code typescript`, `@code css` and `@code html` for web code.
+
+**Using the development checkout.** In a direct document, start a display-only block with the language name and close it with `@end` on its own line. The filename after the pipe is optional.
+
+```text
+@semauri | welcome.suri
+let name be "Ada".
+print "Welcome, " joined with name.
+@end
+```
+
+Use `@semauri` or `@suri` for [Semauri](https://github.com/edujbarrios/semauri), `@typescript`, `@ts` or `@tsx` for TypeScript, `@javascript`, `@js` or `@jsx` for JavaScript, and `@css` or `@html` for styles and markup. These shortcuts display code without running it. The existing `@python` directive executes trusted Python. To display Python, use `@code python` or a Markdown fence.
+
+For direct and native comment documents, label a Markdown fence with `semauri` or `suri`. The development checkout also recognizes `@code semauri` in direct documents and infers Semauri from `@code-file welcome.suri`. Use fences to show a literal line containing `@end`.
+
+#### Rendered examples
+
+```semauri | welcome.suri
+# A greeting for each reader
+let names be a list of "Ada", "Lin".
+for each name in names:
+    print "Welcome, " joined with name.
+end.
+```
+
+```typescript | greeting.ts
+interface Reader { name: string }
+const welcome = (reader: Reader) => "Welcome, " + reader.name;
+```
+
+```css | greeting.css
+.greeting { color: #0d9488; font-weight: 600; }
+```
+
+```html | greeting.html
+<p class="greeting">Welcome, Ada</p>
+```
 
 ### Reading long examples
 
@@ -1639,6 +1702,36 @@ Use `@page-updated 2026-12-29` for a page whose content was modified on that dat
 @heading-links on
 @hero Release history
 ## Unreleased
+
+- Highlight Semauri snippets, recognize `.suri` files and add inert direct blocks for Semauri, TypeScript, JavaScript, CSS and HTML. Include examples in the macro catalog and authoring guide.
+
+- Preserve heading and author-defined fragments when they coincide with FAQ or data table script IDs. Strict builds now pass for these pages.
+
+- Browse all site search matches in batches of ten with localized controls, keyboard navigation and a running result count.
+
+- Create a dashboard from one dataset with `--init --template dashboard`, including a target, week-over-week comparison, grouped chart, interactive table and CSV download.
+
+- Expand or collapse all answers in an interactive FAQ with one localized keyboard and touch control. Static pages retain native disclosures.
+
+- Add `@metric-goal` for script-free goal cards with remaining amounts, exact completion and above-target results.
+
+- Look up individual macros or name prefixes with `--macro`. Include examples for tables, progress and multi-series charts in the catalog.
+
+- Filter interactive tables by a single displayed column with a localized keyboard-accessible selector. Reset restores all columns and the original row order.
+
+- Isolate comparison KPI calculations from custom decimal settings so strict rounding traps and narrow exponent ranges in reports no longer break rendering.
+
+- Suggest close route and anchor matches in offline link audits while keeping strict validation intact.
+
+- Fix sorting of large integers and high-precision decimals in `@data-table`. Keep missing values last, show a localized message for empty searches and let readers press Escape to clear a filter without losing the sort order.
+
+- Add opt-in `@data-table` with accent-insensitive row filtering, stable numeric or natural-text column sorting, reset, localized live counts and mobile-friendly keyboard controls. Preserve the full semantic table when JavaScript is disabled and when printing.
+- Validate `@table` and `@data-table` syntax in source-only diagnostics, and include the explorable table in the report starter, schema, live data gallery and a standalone example.
+
+- Add `@metric-change` for accessible, script-free KPI comparisons with signed absolute and relative changes, explicit baselines, English/Spanish labels and source diagnostics.
+- Add a two-page portfolio starter and enhance the report starter with a comparison KPI and chart; expose available starter names in the agent schema.
+- Prefer exact and contiguous heading matches in search while retaining accent-insensitive matching, safe highlighting and keyboard navigation.
+- Rework the README around the real product output, clear use cases, a short runnable first report and the published package's capabilities.
 
 ## 0.1.3 - 2026-12-31
 

@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+- Highlight Semauri snippets, recognize `.suri` files and add inert direct blocks for Semauri, TypeScript, JavaScript, CSS and HTML. Include examples in the macro catalog and authoring guide.
+
+- Preserve heading and author-defined fragments when they coincide with FAQ or data table script IDs. Strict builds now pass for these pages.
+
+- Browse all site search matches in batches of ten with localized controls, keyboard navigation and a running result count.
+
+- Create a dashboard from one dataset with `--init --template dashboard`, including a target, week-over-week comparison, grouped chart, interactive table and CSV download.
+
+- Expand or collapse all answers in an interactive FAQ with one localized keyboard and touch control. Static pages retain native disclosures.
+
+- Add `@metric-goal` for script-free goal cards with remaining amounts, exact completion and above-target results.
+
+- Look up individual macros or name prefixes with `--macro`. Include examples for tables, progress and multi-series charts in the catalog.
+
+- Filter interactive tables by a single displayed column with a localized keyboard-accessible selector. Reset restores all columns and the original row order.
+
+- Isolate comparison KPI calculations from custom decimal settings so strict rounding traps and narrow exponent ranges in reports no longer break rendering.
+
+- Suggest close route and anchor matches in offline link audits while keeping strict validation intact.
+
+- Fix sorting of large integers and high-precision decimals in `@data-table`. Keep missing values last, show a localized message for empty searches and let readers press Escape to clear a filter without losing the sort order.
+
+- Add opt-in `@data-table` with accent-insensitive row filtering, stable numeric or natural-text column sorting, reset, localized live counts and mobile-friendly keyboard controls. Preserve the full semantic table when JavaScript is disabled and when printing.
+- Validate `@table` and `@data-table` syntax in source-only diagnostics, and include the explorable table in the report starter, schema, live data gallery and a standalone example.
+
+- Add `@metric-change` for accessible, script-free KPI comparisons with signed absolute and relative changes, explicit baselines, English/Spanish labels and source diagnostics.
+- Add a two-page portfolio starter and enhance the report starter with a comparison KPI and chart; expose available starter names in the agent schema.
+- Prefer exact and contiguous heading matches in search while retaining accent-insensitive matching, safe highlighting and keyboard navigation.
+- Rework the README around the real product output, clear use cases, a short runnable first report and the published package's capabilities.
+
 ## 0.1.3 - 2026-12-31
 
 - Polish image galleries, figure captions, FAQs and accordions with responsive spacing, clearer open states, keyboard focus and print-friendly figures.
