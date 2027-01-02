@@ -98,3 +98,15 @@ class DataTableTests(unittest.TestCase):
         self.assertNotIn("data-ranks=", static)
         self.assertIn("<td>10</td><td></td>", static)
         self.assertIn("<td>None</td>", self.render("@table rows", rows))
+
+    def test_column_picker_respects_projection_order_and_locale(self):
+        rows = [{"A": "Paris", "<B>": "France", "Hidden": "Secret"}]
+        html = self.render("@language es\n@data-table rows | Cities | <B>, A", rows)
+        self.assertIn('aria-label="Buscar en: Cities"', html)
+        self.assertIn('<option value="">Todas las columnas</option>'
+                      '<option value="0">&lt;B&gt;</option><option value="1">A</option>', html)
+        self.assertNotIn(">Hidden</option>", html)
+        self.assertNotIn("Secret", html)
+        for body in ("@runtime static\n@data-table rows", "@table rows", "@data-table rows | Cities | A"):
+            with self.subTest(body=body):
+                self.assertNotIn('<select class="data-table-column"', self.render(body, rows))

@@ -23,6 +23,8 @@ _ES = {
     "Main navigation": "Navegación principal",
     "Browse pages": "Explorar páginas",
     "No matching rows. Try a different filter.": "No hay filas que coincidan. Prueba con otro filtro.",
+    "Search in": "Buscar en",
+    "All columns": "Todas las columnas",
     "Filter rows": "Filtrar filas",
     "Search rows...": "Buscar filas...",
     "Reset table": "Restablecer tabla",

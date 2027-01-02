@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Filter interactive tables by a single displayed column with a localized keyboard-accessible selector. Reset restores all columns and the original row order.
+
 - Isolate comparison KPI calculations from custom decimal settings so strict rounding traps and narrow exponent ranges in reports no longer break rendering.
 
 - Suggest close route and anchor matches in offline link audits while keeping strict validation intact.

@@ -49,16 +49,23 @@ def numeric_ranks(column):
     return ranks
 
 
-def explore_table(html, nav, caption, cells):
+def explore_table(html, nav, caption, cells, columns):
     """Add controls that only become visible once enhancement succeeds."""
     tr = lambda message: escape(nav.tr(message), quote=True)
     ranks = json.dumps([numeric_ranks(col) for col in zip(*cells)], separators=(",", ":"))
     label = nav.tr("Filter rows") + (": " + caption if caption else "")
+    selector = ""
+    if len(columns) > 1:
+        scope = nav.tr("Search in") + (": " + caption if caption else "")
+        options = "".join(f'<option value="{i}">{escape(str(key))}</option>'
+                          for i, key in enumerate(columns))
+        selector = (f'<label>{tr("Search in")}<select class="data-table-column" aria-label="{escape(scope)}">'
+                    f'<option value="">{tr("All columns")}</option>{options}</select></label>')
     return (
         f'<div class="data-table" data-ranks="{ranks}" data-sort-label="{tr("Sort by {column}")}">'
         '<div class="data-table-toolbar" hidden>'
         f'<label>{tr("Filter rows")}<input type="search" class="data-table-filter" '
-        f'aria-label="{escape(label, quote=True)}" placeholder="{tr("Search rows...")}"></label>'
+        f'aria-label="{escape(label, quote=True)}" placeholder="{tr("Search rows...")}"></label>{selector}'
         f'<button type="button" class="data-table-reset">{tr("Reset table")}</button>'
         f'<span class="data-table-count" role="status" data-template="{tr("Showing {shown} of {total} rows")}"></span>'
         f'</div>{html}<p class="data-table-empty" hidden>{tr("No matching rows. Try a different filter.")}</p></div>'
@@ -77,13 +84,14 @@ TABLE_JS = r"""
     for (const group of document.querySelectorAll(".data-table")) {
         const toolbar = group.querySelector(".data-table-toolbar");
         const input = group.querySelector(".data-table-filter");
+        const scope = group.querySelector(".data-table-column");
         const reset = group.querySelector(".data-table-reset");
         const status = group.querySelector(".data-table-count");
         const tbody = group.querySelector("tbody");
         const headers = Array.from(group.querySelectorAll("thead th"));
         const rows = Array.from(tbody.rows, (row, index) => {
             const cells = Array.from(row.cells, cell => cell.textContent.trim());
-            return {row, index, cells, search: cells.map(normalize).join(" ")};
+            return {row, index, cells, search: cells.map(normalize)};
         });
         const ranks = JSON.parse(group.dataset.ranks);
         const empty = group.querySelector(".data-table-empty");
@@ -92,9 +100,12 @@ TABLE_JS = r"""
         const indicators = [];
         function filter() {
             const tokens = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+            const column = scope && scope.value !== "" ? Number(scope.value) : -1;
             let shown = 0;
             for (const entry of rows) {
-                entry.row.hidden = !tokens.every(token => entry.search.includes(token));
+                entry.row.hidden = !tokens.every(token => column < 0
+                    ? entry.search.some(cell => cell.includes(token))
+                    : entry.search[column].includes(token));
                 if (!entry.row.hidden) shown++;
             }
             empty.hidden = shown !== 0;
@@ -139,6 +150,7 @@ TABLE_JS = r"""
                 reorder();
             });
         });
+        if (scope) scope.addEventListener("change", filter);
         input.addEventListener("input", filter);
         input.addEventListener("keydown", event => {
             if (event.key !== "Escape" || event.isComposing || !input.value) return;
@@ -148,6 +160,7 @@ TABLE_JS = r"""
         });
         reset.addEventListener("click", () => {
             input.value = "";
+            if (scope) scope.value = "";
             active = -1;
             ascending = true;
             reorder();
