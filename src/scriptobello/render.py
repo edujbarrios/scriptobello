@@ -16,7 +16,7 @@ from .data import data_files
 from .seo import metadata, page_title, publication_paths
 from .navigation import TOC_JS, Navigation, heading_id_parts, page_url, plain, safe_url, search_entries
 from .search import SEARCH_JS, search_data, search_html
-from .controls import COPY_JS, TABS_JS, code_block, hero_command
+from .controls import COPY_JS, FAQ_JS, TABS_JS, code_block, hero_command
 from .highlight import highlight_code
 from .snippets import code_file
 from .theme import theme_css
@@ -916,6 +916,7 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
 }
 
 /* Editorial figures and native disclosure panels. */
+@media print{.faq-toggle{display:none}}
 @media screen{
   .gallery{gap:clamp(.85rem,2vw,1.4rem);align-items:start}
   .gallery .image{display:flex;flex-direction:column;min-width:0}
@@ -923,6 +924,9 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
   .image figcaption{line-height:1.55;margin-block-start:.7rem;overflow-wrap:anywhere;text-wrap:pretty}
   .image a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:.85rem}
   .faq-list,.accordion-list{gap:.7rem}
+  .faq-toggle{display:block;margin:0 0 .65rem auto;max-width:100%;min-height:44px;background:var(--surface);color:var(--accent);border:1px solid var(--line);border-radius:.6rem;font:inherit;font-size:.9rem;font-weight:650;padding:.55rem .85rem;cursor:pointer;overflow-wrap:anywhere}
+  .faq-toggle:hover{background:var(--hero);border-color:var(--accent)}
+  .faq-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
   :is(.faq-question,.accordion-panel)>summary{min-height:48px;line-height:1.5;padding:.95rem 1.15rem;border-radius:.8rem}
   :is(.faq-question,.accordion-panel)[open]>summary{border-end-start-radius:0;border-end-end-radius:0;background:var(--hero)}
   :is(.faq-question,.accordion-panel)>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
@@ -1253,6 +1257,13 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 body = "".join(render_block(child) for child in block.children)
                 if kind == "timeline":
                     body = f'<ol class="timeline-list">{body}</ol>'
+                elif nav.interactive and len(block.children) > 1:
+                    ident = nav.unique_id("faq-answers")
+                    expand = escape(nav.tr("Expand all answers"))
+                    collapse = escape(nav.tr("Collapse all answers"))
+                    body = (f'<button class="faq-toggle" type="button" aria-controls="{ident}" '
+                            f'data-expand="{expand}" data-collapse="{collapse}" hidden></button>'
+                            f'<div class="faq-list" id="{ident}">{body}</div>')
                 else:
                     body = f'<div class="faq-list">{body}</div>'
                 return f'<section class="{kind}">{label}{body}</section>'
@@ -1529,6 +1540,8 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
                       f'<script id="site-search-runtime">{SEARCH_JS}</script>') if entries else ""
     nav_tools = f"""<div class="nav-tools">{search_control}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div>""" if interactive else ""
     runtime_scripts = f"""<script>{THEME_TOGGLE}</script>{search_scripts}<script id="code-copy-runtime">{COPY_JS}</script><script id="tabs-runtime">{TABS_JS}</script>""" if interactive else ""
+    if interactive and 'class="faq-toggle"' in item.content:
+        runtime_scripts += f'<script id="faq-runtime">{FAQ_JS}</script>'
     if interactive and 'class="data-table"' in item.content:
         runtime_scripts += f'<script id="data-table-runtime">{TABLE_JS}</script>'
     if interactive and toc:

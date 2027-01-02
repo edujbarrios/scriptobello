@@ -16,6 +16,8 @@ _ES = {
     "{gap} above target": "{gap} por encima del objetivo",
     "Target reached": "Objetivo alcanzado",
     "{current} of {target}": "{current} de {target}",
+    "Expand all answers": "Abrir todas las respuestas",
+    "Collapse all answers": "Cerrar todas las respuestas",
     "Baseline": "Referencia",
     "Increase": "Aumento",
     "Decrease": "Descenso",

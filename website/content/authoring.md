@@ -61,7 +61,7 @@ For articles, `@width reading` limits the main column to 42 rem on screen. It ke
 - `@link-card Title | URL | Description` creates a full-card link with plain-text title and optional description. Internal links and explicitly exported downloads are rewritten portably.
 - `@profile Name | Role | Image` opens a profile with optional role and image path or HTTP(S) URL. The portrait uses initials when omitted. Add any body components and close with `@end`.
 - `@timeline Title` contains one or more `@event Date | Title` blocks, each closed by `@end`; close the timeline too. Dates are text and events retain author order.
-- `@faq Title` contains `@question Question` blocks with answers and matching `@end`. Add `| open` to an individual question for an initially expanded answer. The native disclosure is keyboard accessible and needs no scripts.
+- `@faq Title` contains `@question Question` blocks with answers and matching `@end`. Add `| open` to an individual question for an initially expanded answer. The native disclosure is keyboard accessible and needs no scripts. In the development preview, interactive FAQs with two or more questions also offer a button to expand or collapse all answers in that group. The button follows individual changes and leaves nested groups independent.
 
 ScriptoBello 0.1.3 also supports an exclusive accordion: open one panel at a time in browsers supporting native grouped disclosures. Older browsers retain independently expandable panels. Each group is independent, and nested headings remain linkable.
 

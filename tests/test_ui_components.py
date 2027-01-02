@@ -117,6 +117,21 @@ More details.
         self.assertIn("<strong>answer</strong>", html)
         self.assertNotIn("<script>", html)
 
+    def test_bulk_faq_controls_are_localized_and_scoped(self):
+        one = "@question Why?\nBecause.\n@end\n"
+        group = "@faq Questions\n" + one * 2 + "@end\n"
+        html = self.render("@language es\n" + group * 2)["index.html"]
+        self.assertEqual(html.count('<button class="faq-toggle"'), 2)
+        self.assertEqual(html.count('id="faq-runtime"'), 1)
+        self.assertIn('data-expand="Abrir todas las respuestas"', html)
+        self.assertIn('data-collapse="Cerrar todas las respuestas"', html)
+        self.assertIn('aria-controls="faq-answers"', html)
+        self.assertIn('id="faq-answers"', html)
+        for source in ("@runtime static\n" + group, "@faq Questions\n" + one + "@end"):
+            html = self.render(source)["index.html"]
+            self.assertNotIn('class="faq-toggle"', html)
+            self.assertNotIn('id="faq-runtime"', html)
+
     def test_accordion_names_are_unique_and_static(self):
         html = self.render("""# @runtime static
 # @accordion Setup
