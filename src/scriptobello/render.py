@@ -403,7 +403,8 @@ nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;
 .data-table-sort-indicator{color:var(--muted);flex:none;font-size:1rem}
 .data-table th[aria-sort] .data-table-sort-indicator,.data-table-reset:hover{color:var(--accent)}
 .data-table :is(input,button):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media print{.data-table-toolbar,.data-table-sort-indicator{display:none!important}.data-table tbody tr[hidden]{display:table-row!important}.data-table-sort{min-height:0}}
+.data-table-empty{padding:1rem;text-align:center;color:var(--muted);background:var(--surface);border-radius:.7rem}
+@media print{.data-table-empty,.data-table-toolbar,.data-table-sort-indicator{display:none!important}.data-table tbody tr[hidden]{display:table-row!important}.data-table-sort{min-height:0}}
 .chart-data .table-scroll{margin:.75rem 1rem}
 .chart-data .table-scroll table{margin:0;width:100%}
 .search-panel{max-width:calc(100vw - 2rem);overscroll-behavior:contain}
@@ -1041,12 +1042,18 @@ def table(value, nav: Navigation | None = None, *, caption="", selected=None, ex
     if explore and not columns:
         return f"<p>{escape(nav.tr('No data.') if nav else 'No data.')}</p>"
     headings = "".join(f'<th scope="col">{escape(str(key))}</th>' for key in columns)
-    rows = "".join("<tr>" + "".join(f"<td>{escape(str(row.get(key, '')))}</td>"
-                                  for key in columns) + "</tr>" for row in value)
+    def display(cell):
+        return "" if explore and cell is None else str(cell)
+
+    cells = ([display(row.get(key, "")) for key in columns] for row in value)
+    enhanced = explore and nav and nav.interactive
+    if enhanced:
+        cells = list(cells)
+    rows = "".join("<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>" for row in cells)
     label = f"<caption>{escape(caption)}</caption>" if caption else ""
     html = scrollable_table(f"<table>{label}<thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>",
                             nav, label=caption)
-    return explore_table(html, nav, caption) if explore and nav and nav.interactive else html
+    return explore_table(html, nav, caption, cells) if enhanced else html
 
 
 @dataclass

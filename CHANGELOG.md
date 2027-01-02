@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix sorting of large integers and high-precision decimals in `@data-table`. Keep missing values last, show a localized message for empty searches and let readers press Escape to clear a filter without losing the sort order.
+
 - Add opt-in `@data-table` with accent-insensitive row filtering, stable numeric or natural-text column sorting, reset, localized live counts and mobile-friendly keyboard controls. Preserve the full semantic table when JavaScript is disabled and when printing.
 - Validate `@table` and `@data-table` syntax in source-only diagnostics, and include the explorable table in the report starter, schema, live data gallery and a standalone example.
 

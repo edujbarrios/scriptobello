@@ -81,10 +81,10 @@ Exact heading match should appear first in search results.
 @python
 current, previous = 125, 100
 records = [
-    {"Service": "Café API", "Region": "Europe", "Amount": 10.2},
-    {"Service": "Reports", "Region": "Europe", "Amount": -2.5},
+    {"Service": "Café API", "ID": 9007199254740993, "Region": "Europe", "Amount": 10.2},
+    {"Service": "Reports", "ID": 9007199254740992, "Region": "Europe", "Amount": -2.5},
     {"Service": "Storage", "Region": "Asia", "Amount": 1.1},
-    {"Service": "Unknown", "Region": "Asia"},
+    {"Service": "Unknown", "Region": "Asia", "Amount": None},
 ]
 @end
 @metric-change current | previous | Requests | Previous month
@@ -253,6 +253,16 @@ def main():
                 search_rows.fill("not present")
                 expect(table.get_by_role("status")).to_have_text("Showing 0 of 4 rows")
                 expect(table.locator("tbody tr:visible")).to_have_count(0)
+                expect(table.locator(".data-table-empty")).to_be_visible()
+                search_rows.press("Escape")
+                expect(table.locator(".data-table-empty")).not_to_be_visible()
+                expect(search_rows).to_have_value("")
+                table.get_by_role("button", name="Sort by ID").click()
+                expect(table.locator("tbody tr td:first-child")).to_have_text(["Reports", "Café API", "Storage", "Unknown"])
+                search_rows.fill("Europe")
+                search_rows.press("Escape")
+                expect(table.locator("th[aria-sort]")).to_have_attribute("aria-sort", "ascending")
+                expect(table.locator("tbody tr:visible")).to_have_count(4)
                 table.get_by_role("button", name="Reset table").click()
                 expect(search_rows).to_be_focused()
                 expect(table.get_by_role("status")).to_have_text("Showing 4 of 4 rows")

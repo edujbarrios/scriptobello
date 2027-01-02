@@ -78,3 +78,23 @@ class DataTableTests(unittest.TestCase):
         self.assertEqual(html.count('class="data-table-toolbar" hidden'), 2)
         self.assertEqual(html.count('id="data-table-runtime"'), 1)
         self.assertIn('<td>Café</td><td>3</td>', html)
+
+    def test_exact_decimal_ranks_and_missing_cells(self):
+        from decimal import Decimal
+        values = [9007199254740993, 9007199254740992, None, "  ", Decimal("1.00000000000000001"),
+                  "1.0", "1e0", "-1e400", "1e-500", "-0", "0.0"]
+        html = self.render("@data-table rows", [{"A": x} for x in values])
+        self.assertIn('data-ranks="[[6,5,null,null,4,3,3,0,2,1,1]]"', html)
+        self.assertIn("<td>9007199254740993</td>", html)
+        self.assertIn("<td></td>", html)
+        self.assertNotIn("<td>None</td>", html)
+
+    def test_mixed_text_and_static_fallback(self):
+        rows = [{"A": "10", "B": None}, {"A": "N/A", "B": -1}, {"A": "2", "B": 4}]
+        html = self.render("@language es\n@data-table rows", rows)
+        self.assertIn('data-ranks="[null,[null,0,1]]"', html)
+        self.assertIn("No hay filas que coincidan", html)
+        static = self.render("@runtime static\n@data-table rows", rows)
+        self.assertNotIn("data-ranks=", static)
+        self.assertIn("<td>10</td><td></td>", static)
+        self.assertIn("<td>None</td>", self.render("@table rows", rows))
