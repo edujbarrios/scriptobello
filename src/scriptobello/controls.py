@@ -185,3 +185,25 @@ TABS_JS = """
     revealAnchor();
 })();
 """
+
+
+FAQ_JS = """
+(() => {
+    for (const button of document.querySelectorAll(".faq-toggle")) {
+        const list = document.getElementById(button.getAttribute("aria-controls"));
+        const questions = Array.from(list.children);
+        const allOpen = () => questions.every(question => question.open);
+        function update() {
+            button.textContent = allOpen() ? button.dataset.collapse : button.dataset.expand;
+        }
+        for (const question of questions) question.addEventListener("toggle", update);
+        button.addEventListener("click", () => {
+            const open = !allOpen();
+            for (const question of questions) question.open = open;
+            update();
+        });
+        update();
+        button.hidden = false;
+    }
+})();
+"""

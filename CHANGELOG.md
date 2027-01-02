@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Expand or collapse all answers in an interactive FAQ with one localized keyboard and touch control. Static pages retain native disclosures.
+
 - Add `@metric-goal` for script-free goal cards with remaining amounts, exact completion and above-target results.
 
 - Look up individual macros or name prefixes with `--macro`. Include examples for tables, progress and multi-series charts in the catalog.
