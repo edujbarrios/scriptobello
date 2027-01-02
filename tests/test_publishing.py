@@ -90,6 +90,16 @@ Unique keyword and </script> literal.
             self.assertIn("Distinct legal text", pages["terms/index.html"])
             self.assertEqual(scriptobello.validate(source), [])
 
+    def test_more_results_is_localized_and_optional(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "site.py"
+            for mode in ("interactive", "static"):
+                source.write_text(f"@language es\n@runtime {mode}\n@hero Inicio", encoding="utf-8")
+                html = scriptobello.render_pages(source)["index.html"]
+                self.assertEqual('class="search-more"' in html, mode == "interactive")
+                if mode == "interactive":
+                    self.assertIn('aria-controls="site-search-list" hidden>Mostrar más resultados', html)
+
     def test_no_search_controls_when_all_pages_opt_out(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "site.py"

@@ -99,7 +99,7 @@ The end of the guide.
 Legal content.
 """.replace("READING_SPACE", "\n\n".join([
     "This paragraph supplies reading space for the table of contents check. " * 8
-] * 10))
+] * 10)) + "".join(f"@section Batchsample {i}\nResult {i}.\n" for i in range(23))
 
 
 def main():
@@ -200,6 +200,26 @@ def main():
                 page.keyboard.press("Control+k")
                 search = page.get_by_role("searchbox", name="Search this site")
                 expect(search).to_be_focused()
+                search.fill("batchsample")
+                results = page.locator("#site-search-list a")
+                more = page.get_by_role("button", name="Show more results")
+                expect(results).to_have_count(10)
+                expect(page.locator("#site-search-status")).to_have_text("Showing 10 of 23 results")
+                search.press("ArrowUp")
+                expect(more).to_be_focused()
+                more.press("Enter")
+                expect(results).to_have_count(20)
+                expect(results.nth(10)).to_be_focused()
+                expect(page.locator("#site-search-status")).to_have_text("Showing 20 of 23 results")
+                more.click()
+                expect(results).to_have_count(23)
+                expect(results.nth(20)).to_be_focused()
+                expect(more).not_to_be_visible()
+                expect(page.locator("#site-search-status")).to_have_text("23 results")
+                search.fill("batchsample 22")
+                expect(results).to_have_count(1)
+                search.fill("batchsample")
+                expect(results).to_have_count(10)
                 search.fill("NoMatchAbsolutely123")
                 expect(page.get_by_text("No results", exact=True)).to_be_visible()
                 page.keyboard.press("Escape")

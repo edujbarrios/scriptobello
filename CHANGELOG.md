@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Browse all site search matches in batches of ten with localized controls, keyboard navigation and a running result count.
+
 - Create a dashboard from one dataset with `--init --template dashboard`, including a target, week-over-week comparison, grouped chart, interactive table and CSV download.
 
 - Expand or collapse all answers in an interactive FAQ with one localized keyboard and touch control. Static pages retain native disclosures.

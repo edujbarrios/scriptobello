@@ -29,6 +29,7 @@ def search_html(language: str) -> str:
 <input id="site-search-input" type="search" autocomplete="off" placeholder="{tr("Search...")}" aria-controls="site-search-results" aria-expanded="false" aria-keyshortcuts="Control+k Meta+k">
 <div class="search-panel" id="site-search-results" hidden>
 <p id="site-search-status" role="status"></p><ul id="site-search-list"></ul>
+<button type="button" class="search-more" aria-controls="site-search-list" hidden>{tr("Show more results")}</button>
 </div></div>
 """
 
@@ -40,6 +41,9 @@ SEARCH_JS = """
     const panel = document.getElementById("site-search-results");
     const list = document.getElementById("site-search-list");
     const status = document.getElementById("site-search-status");
+    const more = panel.querySelector(".search-more");
+    let matches = [];
+    let words = [];
     const labels = box.dataset || {};
     const entries = JSON.parse(document.getElementById("site-search-data").textContent).map(entry => ({
         entry, title: normalize(entry.title), page: normalize(entry.page), text: normalize(entry.terms)
@@ -79,13 +83,15 @@ SEARCH_JS = """
     }
     function update() {
         const query = normalize(input.value);
-        const words = [...new Set(query.split(" ").filter(Boolean))];
+        words = [...new Set(query.split(" ").filter(Boolean))];
         list.replaceChildren();
+        panel.scrollTop = 0;
+        more.hidden = true;
         if (!words.length) {
             close();
             return;
         }
-        const matches = [];
+        matches = [];
         for (const {entry, title, page, text} of entries) {
             if (!words.every(word => (title + " " + page + " " + text).includes(word))) continue;
             const score = words.reduce((n, word) => n + (title.includes(word) ? 5 : page.includes(word) ? 3 : 1), 0);
@@ -95,11 +101,18 @@ SEARCH_JS = """
             matches.push({entry, score, rank});
         }
         matches.sort((a, b) => b.rank - a.rank || b.score - a.score);
-        const shown = matches.slice(0, 10);
-        status.textContent = matches.length > shown.length
-            ? (labels.limited || "Showing {shown} of {total} results").replace("{shown}", shown.length).replace("{total}", matches.length)
+        appendBatch();
+        panel.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+    }
+    function appendBatch() {
+        const start = list.childElementCount;
+        const batch = matches.slice(start, start + 10);
+        const count = start + batch.length;
+        status.textContent = matches.length > count
+            ? (labels.limited || "Showing {shown} of {total} results").replace("{shown}", count).replace("{total}", matches.length)
             : matches.length ? matches.length + " " + (matches.length === 1 ? labels.result || "result" : labels.results || "results") : labels.noResults || "No results";
-        for (const {entry} of shown) {
+        for (const {entry} of batch) {
             const item = document.createElement("li");
             const link = document.createElement("a");
             const title = document.createElement("strong");
@@ -118,9 +131,10 @@ SEARCH_JS = """
             item.append(link);
             list.append(item);
         }
-        panel.hidden = false;
-        input.setAttribute("aria-expanded", "true");
+        if (start && batch.length) list.children[start].querySelector("a").focus();
+        more.hidden = count >= matches.length;
     }
+    more.addEventListener("click", appendBatch);
     list.addEventListener("click", event => {
         if (event.target.closest("a")) close();
     });
@@ -133,6 +147,7 @@ SEARCH_JS = """
         if (panel.hidden) return;
         const links = Array.from(list.querySelectorAll("a"));
         if (!links.length) return;
+        if (!more.hidden) links.push(more);
         const active = links.indexOf(document.activeElement);
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();

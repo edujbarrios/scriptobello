@@ -412,6 +412,9 @@ nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;
 .chart-data .table-scroll table{margin:0;width:100%}
 .search-panel{max-width:calc(100vw - 2rem);overscroll-behavior:contain}
 .search-panel a{overflow-wrap:anywhere}
+.search-more{display:block;width:100%;min-height:44px;margin-top:.5rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:.6rem;background:var(--bg);color:var(--accent);font:inherit;font-weight:650;font-size:.92rem;cursor:pointer}
+.search-more:hover{background:var(--hero)}
+.search-more:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 .search-panel a strong{display:block;line-height:1.35}
 .search-panel small{line-height:1.45;margin-top:.25rem;font-weight:650}
 .search-excerpt{display:block;color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:.25rem}
