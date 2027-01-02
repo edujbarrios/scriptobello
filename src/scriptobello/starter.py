@@ -89,6 +89,37 @@ Describe the idea, your contribution and the lessons learned.
 @button Back to home | /
 @footer Made with ScriptoBello
 """,
+    "dashboard": """@title Delivery dashboard
+@color {color}
+@width wide
+@toc off
+@hero-size compact
+@hero Delivery dashboard | Weekly shipments against plan for a fictional store.
+
+@python
+weeks = [
+    {{"Week": "W1", "Shipped": 84, "Plan": 90}},
+    {{"Week": "W2", "Shipped": 96, "Plan": 95}},
+    {{"Week": "W3", "Shipped": 100, "Plan": 105}},
+    {{"Week": "W4", "Shipped": 120, "Plan": 110}},
+]
+total = sum(row["Shipped"] for row in weeks)
+goal = sum(row["Plan"] for row in weeks)
+latest = weeks[-1]["Shipped"]
+previous = weeks[-2]["Shipped"]
+@end
+
+@columns 2
+@metric total | Shipments | All weeks
+@metric-change latest | previous | Latest week | Previous week
+@end
+@metric-goal total | goal | Shipment target
+
+@section Weekly performance
+@chart-series bar | weeks | Week | Shipped, Plan | Shipments against plan
+@data-table weeks | Weekly shipments | Week, Shipped, Plan
+@download-data shipments.csv | weeks | Download all weeks as CSV
+""",
 }
 
 STARTER_TEMPLATES = tuple(_TEMPLATES)

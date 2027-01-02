@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Create a dashboard from one dataset with `--init --template dashboard`, including a target, week-over-week comparison, grouped chart, interactive table and CSV download.
+
 - Expand or collapse all answers in an interactive FAQ with one localized keyboard and touch control. Static pages retain native disclosures.
 
 - Add `@metric-goal` for script-free goal cards with remaining amounts, exact completion and above-target results.

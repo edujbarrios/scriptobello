@@ -97,3 +97,14 @@ Normal Python code executes in trusted documents. Do not execute documents or im
 - [Authoring reference](/authoring/)
 - [Python data and documentation](/data/)
 - [Publication and validation](/publishing/)
+
+## Start a dashboard (development preview)
+
+Create a working dashboard from the development checkout.
+
+```bash
+scriptobello dashboard.py --init --template dashboard
+scriptobello dashboard.py
+```
+
+Replace the example `weeks` records with at least two weeks in chronological order. The total, latest week comparison, target progress, grouped chart and searchable table all use those records. The CSV button publishes the entire dataset. Remove the `@download-data` line if you do not want a download. Use `--format python` with the initialization command to generate native Python comments.
