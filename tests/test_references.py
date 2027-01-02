@@ -22,6 +22,29 @@ class ReferencesTests(unittest.TestCase):
         self.write(source)
         return scriptobello.render_pages(self.source, **kwargs)
 
+    def test_runtime_ids_yield_to_headings_and_explicit_fragments(self):
+        source = """@section FAQ runtime
+@faq Questions
+@question One
+First.
+@end
+@question Two
+Second.
+@end
+@end
+@anchor data-table-runtime
+@anchor data-table-runtime-2
+@data-table records
+@button FAQ | #faq-runtime
+@button Data | #data-table-runtime
+"""
+        data = {"records": [{"x": 1}]}
+        html = self.render(source, namespace=data)["index.html"]
+        self.assertIn('<h2 id="faq-runtime">FAQ runtime</h2>', html)
+        self.assertIn('<script id="faq-runtime-2">', html)
+        self.assertIn('<script id="data-table-runtime-3">', html)
+        self.assertEqual(scriptobello.validate(self.source, namespace=data), [])
+
     def test_explicit_ids_reserve_before_automatic_ids_and_are_portable(self):
         pages = self.render("""@title Library
 @page Home | /
