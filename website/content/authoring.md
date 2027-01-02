@@ -6,6 +6,8 @@ Section headings appear in a collapsible **On this page** navigation panel when 
 
 ## Site settings and navigation
 
+The development checkout improves search ranking: exact heading matches and contiguous title phrases are preferred over unordered body matches. Search remains accent-insensitive and continues to match all entered terms.
+
 Metadata directives apply to the entire site.
 
 - `@title Project name` sets the site name; `@site` is an alias.

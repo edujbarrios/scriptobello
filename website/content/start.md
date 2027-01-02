@@ -69,6 +69,8 @@ scriptobello web.py
 
 Choose the `docs` or `report` template for documentation or data. Add `--format python` for a native Python file. Existing files are never overwritten.
 
+**Unreleased development features:** the checkout adds a two-page `portfolio` template (Home and Selected work) and upgrades `report` with a comparison KPI, chart and data table. Try `scriptobello portfolio.py --init --template portfolio` from the development checkout. The stable PyPI version does not yet include these changes.
+
 ## Two authoring modes
 
 Direct mode is ScriptoBello's publication syntax with prose and macros. The primary extension is .py. Leading single-line imports and explicit Python blocks execute in a shared namespace, but the complete document is interpreted by ScriptoBello. Standard Python linters and formatters may reject direct documents.

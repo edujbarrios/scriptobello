@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add `@metric-change` for accessible, script-free KPI comparisons with signed absolute and relative changes, explicit baselines, English/Spanish labels and source diagnostics.
+- Add a two-page portfolio starter and enhance the report starter with a comparison KPI and chart; expose available starter names in the agent schema.
+- Prefer exact and contiguous heading matches in search while retaining accent-insensitive matching, safe highlighting and keyboard navigation.
+- Rework the README around the real product output, clear use cases, a short runnable first report and the published package's capabilities.
+
 ## 0.1.3 - 2026-12-31
 
 - Polish image galleries, figure captions, FAQs and accordions with responsive spacing, clearer open states, keyboard focus and print-friendly figures.

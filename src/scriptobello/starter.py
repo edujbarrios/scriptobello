@@ -36,18 +36,62 @@ Replace the leading import and this directive with your own package.
 """,
     "report": """@title My report
 @color {color}
-@hero Results
+@hero-style banner
+@hero Results | A compact report from one Python dataset.
+@width wide
 
 @python
 records = [{{"Month": "January", "Value": 120}},
            {{"Month": "February", "Value": 185}}]
 total = sum(row["Value"] for row in records)
+current = records[-1]["Value"]
+previous = records[-2]["Value"]
 @end
 
+@section Overview
+@columns 2
 @metric total | Total
-@table records
+@metric-change current | previous | Latest month | Previous month
+@end
+
+@section Results
+@chart bar | records | Month | Value | Monthly results
+@table records | Source data
+
+@footer Made with ScriptoBello
+""",
+    "portfolio": """@title My portfolio
+@color {color}
+@page Home | /
+@toc off
+@hero-style spotlight
+@hero-kicker Portfolio
+@hero-action Explore my work | /work/
+@hero Your name | A short introduction to what you create.
+
+@section About me
+
+Describe your interests, skills and the kind of work you do.
+
+@page Selected work | /work/
+@hero Selected work | A few projects and what you learned.
+@hero-size compact
+
+@grid spacious
+@card Project one
+Explain the problem, your approach and the outcome.
+@end
+@card Project two
+Describe the idea, your contribution and the lessons learned.
+@end
+@end
+
+@button Back to home | /
+@footer Made with ScriptoBello
 """,
 }
+
+STARTER_TEMPLATES = tuple(_TEMPLATES)
 
 
 def create_starter(path: Path, *, template: str = "website", color: str = "#8B5CF6",

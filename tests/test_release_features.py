@@ -26,7 +26,7 @@ class StarterAndValidationTests(unittest.TestCase):
         self.root = Path(directory.name)
 
     def test_all_starters_build_in_both_source_formats(self):
-        for template in ("website", "docs", "report"):
+        for template in ("website", "docs", "report", "portfolio"):
             for mode in ("dsl", "python"):
                 with self.subTest(template=template, mode=mode):
                     source = self.root / f"{template}-{mode}.py"
@@ -42,6 +42,11 @@ class StarterAndValidationTests(unittest.TestCase):
                     self.assertIn('data-theme="dark"', html)
                     if template == "report":
                         self.assertIn('class="metric-value">305', html)
+                        self.assertIn('class="metric metric-change"', html)
+                        self.assertIn("Monthly results", html)
+                    if template == "portfolio":
+                        self.assertIn("Explore my work", html)
+                        self.assertTrue((target / "work/index.html").is_file())
 
     def test_init_refuses_overwrite_or_invalid_options(self):
         path = self.root / "web.py"

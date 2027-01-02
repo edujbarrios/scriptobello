@@ -45,6 +45,9 @@ def capture():
         subprocess.run([sys.executable, "-m", "scriptobello",
                         str(ROOT / "examples/dashboard_quickstart.py"), "--build", "--strict",
                         "--output", str(root / "quickstart")], check=True)
+        subprocess.run([sys.executable, "-m", "scriptobello",
+                        str(ROOT / "examples/hello.py"), "--build", "--strict",
+                        "--output", str(root / "hello")], check=True)
         server = ThreadingHTTPServer(
             ("127.0.0.1", 0), partial(QuietHandler, directory=directory))
         thread = Thread(target=server.serve_forever, daemon=True)
@@ -67,6 +70,9 @@ def capture():
                     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                     page.screenshot(path=str(OUTPUT / filename), full_page=full_page, animations="disabled")
 
+                shot("/hello/", "Hello, Python!", "hello-report.png", 820, full_page=True)
+                expect(page.locator(".metric-value")).to_have_text("44")
+                expect(page.get_by_role("img", name="Monthly sales")).to_be_visible()
                 shot("/website/", "Make your ideas visible", "website-dark.png", 740, full_page=True)
                 page.get_by_role("button", name="Switch to light mode").click()
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")

@@ -4,6 +4,7 @@ import inspect
 import re
 
 from .source import _DIRECTIVES
+from .starter import STARTER_TEMPLATES
 
 # An introductory, tested subset with copy-ready syntax. The parser supplies
 # the complete inventory, so newly added macros are never silently omitted.
@@ -71,6 +72,7 @@ _QUICK_SYNTAX = {
     "python": "@python\nvalues = [1, 2, 3]\n@end",
     "code": "@code python\nprint('example')\n@end",
     "metric": "@metric total | Total sales",
+    "metric-change": "@metric-change current | previous | Sales | Previous month",
     "checklist": "@checklist Release checklist\n@check done | Write docs\n@check pending | Review links\n@end",
     "check": "@check blocked | Deploy | Waiting for approval",
     "chart": "@chart bar | sales | Month | Sales | Monthly sales",
@@ -101,6 +103,7 @@ def get_schema() -> dict:
         "package_version": scriptobello.__version__,
         "source_formats": ["dsl", "python"],
         "primary_extension": ".py",
+        "starter_templates": list(STARTER_TEMPLATES),
         "documentation": "https://scriptobello.vercel.app/agents/",
         "macros": [
             {"name": name, "directive": "@" + name,

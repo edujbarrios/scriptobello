@@ -74,6 +74,14 @@ const result = "Hello";
 ```
 
 READING_SPACE
+@section Configuration API
+Unordered heading match first in source.
+@section API configuration
+Exact heading match should appear first in search results.
+@python
+current, previous = 125, 100
+@end
+@metric-change current | previous | Requests | Previous month
 @section Final documentation section
 The end of the guide.
 @page Terms | /terms/ | hidden
@@ -192,6 +200,10 @@ def main():
                 result = page.locator("#site-search-list a").first
                 expect(result.locator(".search-excerpt")).to_contain_text("Café discovery")
                 expect(result.locator("mark")).to_have_text("Café")
+                search.fill("api    configuration")
+                expect(page.locator("#site-search-list a").first.locator("strong")).to_have_text("API configuration")
+                search.fill("configuration API")
+                expect(page.locator("#site-search-list a").first.locator("strong")).to_have_text("Configuration API")
                 search.fill("UNIQUE DOCUMENTATION HEADING")
                 expect(page.locator("#site-search-list a").first.locator("strong mark")).to_have_count(3)
                 page.keyboard.press("Escape")
@@ -212,6 +224,12 @@ def main():
                 expect(heading).to_be_visible()
                 expect(page).to_have_title("Documentation test")
                 expect(page.locator("main")).to_have_attribute("data-density", "compact")
+                comparison = page.locator(".metric-change")
+                expect(comparison).to_have_attribute("data-direction", "up")
+                expect(comparison.locator(".metric-value")).to_have_text("125")
+                expect(comparison.locator(".metric-change-percent")).to_have_text("(+25%)")
+                expect(comparison.locator(".metric-baseline")).to_have_text("Previous month: 100")
+                assert_no_horizontal_overflow(page)
                 expect(heading).to_have_css("border-inline-start-width", "3px")
                 expect(page.locator("main")).to_have_attribute("data-section-style", "accent")
                 expect(page.locator("html")).to_have_attribute("data-theme", "light")

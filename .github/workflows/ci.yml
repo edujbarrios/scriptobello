@@ -47,6 +47,8 @@ jobs:
           python -m scriptobello website/scriptobello_web.py --check-links
       - name: Validate examples
         run: |
+          python -m scriptobello examples/hello.py --check-links
+          python -m scriptobello examples/metric_change.py --check-links
           python -m scriptobello examples/portfolio.py --check-links
           python -m scriptobello examples/landing.py --check
           python -m scriptobello examples/package_docs.py --check

@@ -10,7 +10,7 @@ ScriptoBello is Python-native web publishing for humans and AI agents.
 - Keep the official website current with each library or UI change. Document new macros with examples, update the changelog and test the affected layouts in the same pull request.
 - Edit `website/site.template` and `website/content/`, not the generated `website/scriptobello_web.py`. Run `python website/sync_docs.py`.
 - Run `python -m unittest discover -s tests -v`, `python -m scriptobello website/scriptobello_web.py --check-links` and `python -m website.runtime --check`.
-- Keep README's Python quickstart identical to `examples/readme_quickstart.py`; recreate screenshots with `python scripts/capture_quickstart.py`.
+- Keep README's short Python quickstart identical to `examples/hello.py`. Keep the complete Project Atlas report in `examples/dashboard_quickstart.py`; recreate report screenshots with `python scripts/capture_quickstart.py`.
 - Browser integration tests must use Python Playwright. Keep generated build outputs, caches and CI screenshots out of Git.
 - Do not publish PyPI packages, change license, remove release safeguards or make the repository public without explicit maintainer approval.
 

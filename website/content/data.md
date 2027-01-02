@@ -25,6 +25,22 @@ records = [{"Month": "January", "Sales": 120},
 
 Use `@metric variable | Label | Optional detail` for an indicator card. Use `@table variable` with a list of mappings or compatible dataframe (including Pandas and Polars). Values are HTML-escaped. The author supplies the data; no dataframe package is required by ScriptoBello itself. Add `| Caption` for an accessible table caption and `| Column A, Column B` to choose and reorder named columns, for example `@table records | Sales overview | Sales, Month`. Omit the caption with an empty middle field if desired.
 
+## Comparing metrics (development preview)
+
+The unreleased `@metric-change current | baseline | Label | Optional baseline label` directive shows the current value, signed absolute difference, relative percentage when the baseline is positive, and the original baseline. Use plain Python variable names, not expressions. Values must be finite `int`, `float` or `Decimal` numbers (booleans are not accepted; nonzero inputs must have decimal exponents between -300 and 300).
+
+Increases and decreases are identified by an arrow and a signed number rather than color alone. The direction is descriptive, not an assessment of good or bad performance. A zero or negative baseline displays the absolute difference only. Values use up to 12 significant digits, and percentages up to four. It works in static and native Python comment mode.
+
+```python
+@python
+current, previous = 1250, 1000
+@end
+
+@metric-change current | previous | Visits | Previous month
+```
+
+[Complete standalone example](https://github.com/edujbarrios/scriptobello/blob/main/examples/metric_change.py). The development preview includes live comparisons below.
+
 ## Executable Python cells
 
 Use an explicitly named `@exec cell-id | Optional title` block in a direct document to display syntax-highlighted Python alongside its captured stdout. Cell IDs must be unique. Each cell is a complete top-level Python block, shares the document's namespace and executes exactly once in document order with other Python blocks. Output is captured at build time, escaped, and limited to 65,536 characters per cell. Python exceptions fail the build; the cell is not a sandbox, and stderr is not published.
