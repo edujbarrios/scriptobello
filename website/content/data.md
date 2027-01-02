@@ -64,6 +64,19 @@ current, previous = 1250, 1000
 
 [Complete standalone example](https://github.com/edujbarrios/scriptobello/blob/main/examples/metric_change.py). The development preview includes live comparisons below.
 
+## Tracking targets (development preview)
+
+Use `@metric-goal current | target | Label` to show attainment, a native progress bar and the amount remaining or above target. Both names must reference finite Python numbers with the same input limits as comparison metrics. Current must be nonnegative and target must be positive.
+
+```python
+@python
+visits, target = 1250, 1000
+@end
+@metric-goal visits | target | Monthly visits
+```
+
+This shows 125% and 250 above target. The bar stops at full capacity. Static pages and native Python comments are supported. [See the three goal states](#live-goal-tracking).
+
 ## Executable Python cells
 
 Use an explicitly named `@exec cell-id | Optional title` block in a direct document to display syntax-highlighted Python alongside its captured stdout. Cell IDs must be unique. Each cell is a complete top-level Python block, shares the document's namespace and executes exactly once in document order with other Python blocks. Output is captured at build time, escaped, and limited to 65,536 characters per cell. Python exceptions fail the build; the cell is not a sandbox, and stderr is not published.

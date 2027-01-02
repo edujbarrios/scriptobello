@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `@metric-goal` for script-free goal cards with remaining amounts, exact completion and above-target results.
+
 - Look up individual macros or name prefixes with `--macro`. Include examples for tables, progress and multi-series charts in the catalog.
 
 - Filter interactive tables by a single displayed column with a localized keyboard-accessible selector. Reset restores all columns and the original row order.

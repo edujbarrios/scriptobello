@@ -116,6 +116,10 @@ def check_iphone(playwright, base):
         phone.goto(base + "data/#compare-multiple-series")
         explore = phone.locator(".data-table")
         search = explore.get_by_role("searchbox", name="Filter rows: Monthly comparison")
+        goals = phone.locator(".metric-goal")
+        expect(goals).to_have_count(3)
+        expect(goals.last.get_by_role("progressbar", name="Visits")).to_have_attribute("aria-valuetext", "125 of 100 (125%), 25 above target")
+        assert_no_horizontal_overflow(phone)
         scope = explore.get_by_role("combobox", name="Search in: Monthly comparison")
         assert scope.bounding_box()["height"] >= 44
         scope.select_option(label="Actual")
