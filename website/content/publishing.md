@@ -145,3 +145,5 @@ These optional site-wide macros enable Open Graph previews without requiring a b
 ### Explicit modification dates in a sitemap
 
 Use `@page-updated 2026-12-29` for a page whose content was modified on that date. When a sitemap is enabled, only pages with this explicit setting receive a lastmod element. The date is not generated at build time or derived from individual `@updated` section annotations. This is separate from the server's cache revalidation and robots settings.
+
+In the development checkout, local link audits suggest similar generated routes and anchors for likely typos. Anchor suggestions are scoped to the destination page. Review each suggestion and edit the source. Broken links still fail strict builds.
