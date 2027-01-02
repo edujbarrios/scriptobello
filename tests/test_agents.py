@@ -27,7 +27,7 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(schema["package_version"], scriptobello.__version__)
         self.assertEqual({m["name"] for m in schema["macros"]}, _DIRECTIVES | {"python"})
         self.assertEqual({f["name"] for f in schema["api"]}, set(scriptobello.__all__))
-        self.assertEqual(schema["starter_templates"], ["website", "docs", "report", "portfolio"])
+        self.assertEqual(schema["starter_templates"], ["website", "docs", "report", "portfolio", "dashboard"])
         self.assertFalse(schema["execution"]["diagnose"])
         self.assertTrue(schema["execution"]["check_links_cli"])
         result = self.cli("--schema")

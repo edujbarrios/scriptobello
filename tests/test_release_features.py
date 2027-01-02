@@ -26,7 +26,7 @@ class StarterAndValidationTests(unittest.TestCase):
         self.root = Path(directory.name)
 
     def test_all_starters_build_in_both_source_formats(self):
-        for template in ("website", "docs", "report", "portfolio"):
+        for template in ("website", "docs", "report", "portfolio", "dashboard"):
             for mode in ("dsl", "python"):
                 with self.subTest(template=template, mode=mode):
                     source = self.root / f"{template}-{mode}.py"
@@ -44,6 +44,15 @@ class StarterAndValidationTests(unittest.TestCase):
                         self.assertIn('class="metric-value">305', html)
                         self.assertIn('class="metric metric-change"', html)
                         self.assertIn("Monthly results", html)
+                    if template == "dashboard":
+                        self.assertIn('class="metric-value">400', html)
+                        self.assertIn('data-goal="met"', html)
+                        self.assertIn('(+20%)', html)
+                        self.assertIn('data-kind="series-bar"', html)
+                        self.assertIn('class="data-table"', html)
+                        csv = (target / "shipments.csv").read_text(encoding="utf-8")
+                        self.assertEqual(csv.splitlines(), ["Week,Shipped,Plan", "W1,84,90",
+                                                           "W2,96,95", "W3,100,105", "W4,120,110"])
                     if template == "portfolio":
                         self.assertIn("Explore my work", html)
                         self.assertTrue((target / "work/index.html").is_file())
