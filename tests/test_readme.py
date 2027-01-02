@@ -1,4 +1,4 @@
-"""Keep the concise README and dashboard examples in sync with their runnable files."""
+"""Keep the product README, concise quickstart and real screenshots in sync."""
 from pathlib import Path
 import re
 import unittest
@@ -16,17 +16,17 @@ class ReadmeTests(unittest.TestCase):
         self.assertIn("## Contribute", readme)
         self.assertIn("CC BY 4.0", readme)
         blocks = [match[1] for match in re.findall(r"^(`{3,})python\n(.*?)\n\1$", readme, re.M | re.S)]
-        example = ROOT / "examples/dashboard_quickstart.py"
-        self.assertEqual(len(blocks), 1)
-        source = example.read_text(encoding="utf-8").rstrip()
-        self.assertEqual(blocks[0], source)
-        for macro in ("@metric", "@chart donut", "@chart-series bar", "@footer", "@section Analysis and conclusions"):
+        source = (ROOT / "examples/hello.py").read_text(encoding="utf-8").rstrip()
+        self.assertEqual(blocks, [source])
+        self.assertLessEqual(len(source.splitlines()), 20, "Keep the first example approachable")
+        for macro in ("@python", "@metric", "@chart bar"):
             self.assertIn(macro, source)
-        website = (ROOT / "website/scriptobello_web.py").read_text(encoding="utf-8")
-        self.assertIn("@hero Hello, Python!", website)
-        dashboard = ROOT / "examples/dashboard_quickstart.py"
+        dashboard = (ROOT / "examples/dashboard_quickstart.py").read_text(encoding="utf-8")
         self.assertIn("examples/dashboard_quickstart.py", readme)
-        self.assertEqual(source, dashboard.read_text(encoding="utf-8").rstrip())
+        for macro in ("@metric", "@chart donut", "@chart-series bar", "@footer", "@section Analysis and conclusions"):
+            self.assertIn(macro, dashboard)
+        self.assertIn("## Stable release and ongoing development", readme)
+        self.assertIn("Unreleased", readme)
 
     def test_install_create_run_order_matches_website(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

@@ -235,7 +235,7 @@ def init_document(path: str | Path, *, template: str = "website",
 
     Args:
         path: Destination Python document.
-        template: website, docs or report.
+        template: website, docs, report or portfolio.
         color: A three- or six-digit hexadecimal color.
         source_format: dsl for direct macros, or python for native Python.
 

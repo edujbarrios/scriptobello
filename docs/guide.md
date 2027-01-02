@@ -8,6 +8,10 @@ ScriptoBello is a Python-native website and documentation generator. Write direc
 
 **Status:** public beta, 0.1.3. Source code is MIT; official documentation is CC BY 4.0.
 
+## Development preview
+
+The unreleased checkout adds a `portfolio` starter, a richer `report` starter and more relevant title-first search results. The new `@metric-change current | baseline | Label | Optional baseline label` directive calculates a signed absolute change and a percentage when the baseline is positive from two finite numeric Python values, without relying on browser scripts. See [the standalone example](../examples/metric_change.py). These features are not included in the published 0.1.3 wheel.
+
 ## What's new in 0.1.3
 
 This version adds comparison tables (`@comparison`, `@compare`), glossaries (`@glossary`, `@definition`), highlight lists (`@highlights`, `@highlight`), rich spotlight heroes and compact resource layouts. It also introduces section shortcuts, custom navigation labels, configurable initial disclosure states, per-page SEO metadata, and more accessible responsive reading and data components.
@@ -487,7 +491,7 @@ The project's full standalone documentation source is [scriptobello_web.py](../w
 
 ## Starter documents and strict builds
 
-Create a single .py file with `scriptobello web.py --init --template website`. Choose `docs` or `report` for other starter layouts, `--color "#8B5CF6"` for the initial palette, or `--format python` to generate a native Python document. Existing files are never overwritten.
+Create a single .py file with `scriptobello web.py --init --template website`. Choose `docs` or `report` for other starter layouts (the development checkout also offers `portfolio`), `--color "#8B5CF6"` for the initial palette, or `--format python` to generate a native Python document. Existing files are never overwritten.
 
 Use `scriptobello web.py --check-source` to parse document structure, compile Python without executing it, and check local Markdown includes. It does not import user modules or validate Python values, runtime behavior, rendered links, or plots. Use `--check` and `--check-links` with trusted documents for execution-based checks. Use `--build --strict` to render and audit local links exactly once before writing any generated files. The Python API also accepts `build(source, strict=True)`.
 

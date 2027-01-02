@@ -24,6 +24,7 @@ from .execution import OUTPUT_LIMIT, OUTPUTS_KEY
 from .charts import chart, series_chart
 from .technical import file_tree, endpoint, shortcut
 from .components import link_card, resource_link, profile, timeline_event, question, property_row
+from .metrics import metric_change
 from .diff import code_diff
 from .document_meta import breadcrumbs, date_note
 from .references import Footnotes
@@ -754,7 +755,16 @@ main[data-density=compact]>:is(.auto-grid,.content-banner,.resource-list,.accord
   .metric-value{overflow-wrap:anywhere}
 }
 
-/* Project reports: readable milestones, progress and references. */
+/* KPI comparisons: direction remains legible without color or scripts. */
+.metric-comparison{display:grid;gap:.45rem;margin-top:auto;padding-top:.7rem;border-top:1px solid var(--line);min-width:0}
+.metric-delta{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;width:fit-content;max-width:100%;padding:.28rem .6rem;border:1px solid var(--line);border-radius:.5rem;background:var(--hero);color:var(--ink);font-weight:680;line-height:1.45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric-delta>span:last-child{min-width:0}
+.metric-change-percent,.metric-baseline{color:var(--muted);font-size:.85rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+.metric-change[data-direction=up] .metric-delta>span:first-child,.metric-change[data-direction=down] .metric-delta>span:first-child{color:var(--accent)}
+@media(forced-colors:active){.metric-delta{border-color:CanvasText}.metric-change .metric-delta>span:first-child{color:CanvasText}}
+@media print{.metric-delta{background:transparent}}
+
+ /* Project reports: readable milestones, progress and references. */
 @media screen{
   .timeline-list{padding-inline-start:1.35rem;padding-inline-end:0;border-left:0;border-inline-start:2px solid var(--line)}
   .timeline-event{padding-inline-start:.7rem;padding-inline-end:0;margin-block-end:1.5rem}
@@ -1378,6 +1388,8 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                 content = "".join(render_block(child) for child in block.children)
                 opened = " open" if block.kind == "details-open" else ""
                 return f'<details class="details"{opened}><summary>{summary}</summary><div class="details-body">{content}</div></details>'
+            if block.kind == "metric-change":
+                return metric_change(block.value, lookup, nav)
             if block.kind == "metric":
                 parts = [part.strip() for part in block.value.split("|", 2)]
                 if len(parts) < 2 or not parts[0] or not parts[1]:

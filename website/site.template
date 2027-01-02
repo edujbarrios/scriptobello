@@ -532,6 +532,19 @@ Validate your document before deployment.
 @hero Data, charts and automated documentation
 @include content/data.md
 
+@section Live comparison metrics (development preview)
+@python
+demo_visits, demo_previous_visits = 1250, 1000
+demo_tickets, demo_previous_tickets = 16, 20
+demo_projects, demo_previous_projects = 4, 0
+@end
+@columns 3
+@metric-change demo_visits | demo_previous_visits | Visits | Previous month
+@metric-change demo_tickets | demo_previous_tickets | Open tickets | Previous month
+@metric-change demo_projects | demo_previous_projects | New projects | Previous month
+@end
+
+
 @section Live execution example
 @lead This output is produced by Python during the build.
 

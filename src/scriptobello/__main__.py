@@ -7,7 +7,7 @@ import sys
 
 from . import __version__, _dispatch, inspect_document, diagnose_document, get_schema
 from .source import check_source, read_document
-from .starter import create_starter
+from .starter import STARTER_TEMPLATES, create_starter
 from .preview import preview
 from .execution import execute_document
 from .server import create_app, serve_app
@@ -30,7 +30,7 @@ def main():
     mode.add_argument("--build", action="store_true", help="Generate static HTML")
     mode.add_argument("--check", action="store_true", help="Validate the document without writing output")
     mode.add_argument("--check-links", action="store_true", help="Validate generated local links and anchors without writing output")
-    parser.add_argument("--template", choices=("website", "docs", "report"), help="Starter template (with --init)")
+    parser.add_argument("--template", choices=STARTER_TEMPLATES, help="Starter template (with --init)")
     parser.add_argument("--color", help="Brand HEX color (with --init)")
     parser.add_argument("--strict", action="store_true", help="Audit local links before writing static output (with --build)")
     parser.add_argument("--no-reload", action="store_true", help="Preview a single snapshot without live reload")

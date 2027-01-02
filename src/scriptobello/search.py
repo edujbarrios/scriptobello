@@ -45,7 +45,7 @@ SEARCH_JS = """
         entry, title: normalize(entry.title), page: normalize(entry.page), text: normalize(entry.terms)
     }));
     function normalize(value) {
-        return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+        return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/\\s+/g, " ").trim();
     }
     function appendMatches(element, value, words) {
         // Use text nodes rather than HTML so author content stays inert.
@@ -78,7 +78,8 @@ SEARCH_JS = """
         input.setAttribute("aria-expanded", "false");
     }
     function update() {
-        const words = normalize(input.value).trim().split(/\\s+/).filter(Boolean);
+        const query = normalize(input.value);
+        const words = [...new Set(query.split(" ").filter(Boolean))];
         list.replaceChildren();
         if (!words.length) {
             close();
@@ -88,9 +89,12 @@ SEARCH_JS = """
         for (const {entry, title, page, text} of entries) {
             if (!words.every(word => (title + " " + page + " " + text).includes(word))) continue;
             const score = words.reduce((n, word) => n + (title.includes(word) ? 5 : page.includes(word) ? 3 : 1), 0);
-            matches.push({entry, score});
+            // Exact or contiguous heading matches outrank unordered body hits.
+            const rank = title === query ? 5 : title.startsWith(query + " ") ? 4
+                : title.includes(query) ? 3 : page === query ? 2 : page.includes(query) ? 1 : 0;
+            matches.push({entry, score, rank});
         }
-        matches.sort((a, b) => b.score - a.score);
+        matches.sort((a, b) => b.rank - a.rank || b.score - a.score);
         const shown = matches.slice(0, 10);
         status.textContent = matches.length > shown.length
             ? (labels.limited || "Showing {shown} of {total} results").replace("{shown}", shown.length).replace("{total}", matches.length)
