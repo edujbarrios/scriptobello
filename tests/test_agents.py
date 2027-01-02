@@ -35,6 +35,29 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout), schema)
         self.assertNotEqual(self.cli().returncode, 0)
 
+    def test_macro_lookup(self):
+        catalog = scriptobello.get_schema()
+        for query in ("@METRIC", "metric*", "*", "chart-series"):
+            with self.subTest(query=query):
+                result = self.cli("--macro", query)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                output = json.loads(result.stdout)
+                name = query.lower().lstrip("@").rstrip("*")
+                self.assertEqual(output["macros"], [item for item in catalog["macros"]
+                                 if (item["name"].startswith(name) if query.endswith("*") else item["name"] == name)])
+                self.assertEqual(output["package_version"], scriptobello.__version__)
+
+    def test_macro_errors_never_run_a_document(self):
+        self.source.write_text("raise RuntimeError('executed')", encoding="utf-8")
+        typo = self.cli("--macro", "metirc")
+        self.assertIn("@metric", typo.stderr)
+        for args in ((self.source, "--macro", "metric"), ("--macro", "metric", "--build"),
+                     ("--macro", ""), ("--macro", "absent*")):
+            result = self.cli(*args)
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn("RuntimeError", result.stderr)
+            self.assertEqual(result.stdout, "")
+
     def test_native_examples_and_legal_macro_discovery(self):
         macros = {item["name"]: item for item in scriptobello.get_schema()["macros"]}
         legal_names = ("copyright", "rights", "license", "terms", "privacy",

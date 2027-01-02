@@ -1,5 +1,6 @@
 """Run a trusted Python or ScriptoBello DSL document."""
 import argparse
+from difflib import get_close_matches
 import json
 from pathlib import Path
 import runpy
@@ -21,6 +22,7 @@ def main():
                         help="Auto-detect .py format, or force native Python or direct macros")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--init", action="store_true", help="Create a starter .py document without overwriting files")
+    mode.add_argument("--macro", metavar="NAME", help="Look up a macro or prefix ending in * as JSON without executing a document")
     mode.add_argument("--schema", action="store_true", help="Print the versioned authoring and API catalog as JSON (no source required)")
     mode.add_argument("--diagnose", action="store_true", help="Return source-only diagnostics and metadata as JSON; no execution")
     mode.add_argument("--inspect", action="store_true", help="Report document metadata as JSON without executing Python")
@@ -38,6 +40,23 @@ def main():
     parser.add_argument("--host", default="127.0.0.1", help="Preview bind address")
     parser.add_argument("--port", type=int, default=8000, help="Preview port")
     args = parser.parse_args()
+    if args.macro is not None:
+        if args.source is not None or args.strict or args.template or args.color or args.no_reload:
+            parser.error("--macro does not accept a source or document options")
+        query = args.macro.strip().removeprefix("@").lower()
+        catalog = get_schema()
+        prefix = query.endswith("*")
+        name = query.removesuffix("*")
+        matches = [item for item in catalog["macros"]
+                   if (item["name"].startswith(name) if prefix else item["name"] == name)]
+        if not matches:
+            close = get_close_matches(name, [m["name"] for m in catalog["macros"]], n=3)
+            hint = " Try " + ", ".join("@" + match for match in close) if close else ""
+            parser.error(f"Unknown macro {args.macro!r}.{hint}")
+        print(json.dumps({"schema_version": catalog["schema_version"],
+                          "package_version": catalog["package_version"], "macros": matches},
+                         ensure_ascii=False, indent=2))
+        return
     if args.schema:
         if args.source is not None or args.strict or args.template or args.color or args.no_reload:
             parser.error("--schema does not accept a source or document options")
