@@ -53,12 +53,14 @@ def python_code(source: str) -> str:
 # this is lexical highlighting, not a parser or a code execution engine.
 
 _ALIASES = {
+    "suri": "semauri", "htm": "html",
     "py": "python", "js": "javascript", "jsx": "javascript",
     "ts": "typescript", "tsx": "typescript", "sh": "bash", "shell": "bash",
     "zsh": "bash", "jsonc": "json", "xml": "html", "svg": "html",
     "yml": "yaml", "txt": "text", "plain": "text", "plaintext": "text",
 }
 _LABELS = {
+    "semauri": "Semauri",
     "python": "Python", "javascript": "JavaScript", "jsx": "JSX",
     "typescript": "TypeScript", "tsx": "TSX", "bash": "Shell", "json": "JSON",
     "jsonc": "JSONC", "html": "HTML", "xml": "XML", "svg": "SVG",
@@ -96,7 +98,20 @@ _JS_RULES = [
     ("number", _NUMBER),
     ("word", _WORD),
 ]
+_SEMAURI_KEYWORDS = """create make let be set if when unless otherwise else elif end for every each in
+within list length reverse sum average minimum maximum any all median sorted distinct first last take drop
+from uppercase lowercase contains at is greater less than equal and or not plus minus times divided modulo
+by true false of to a an the called named add title it print assert then do joined with different return
+function define import as while break continue web"""
 _RULES = {
+    "semauri": ([
+        ("comment", r"#[^\n]*|//[^\n]*|/\*[\s\S]*?\*/"),
+        ("string", r'[rR](?P<hashes>#+)(?P<quote>["\x27])[\s\S]*?(?P=quote)(?P=hashes)'),
+        ("string", r'"""[\s\S]*?"""|\x27{3}[\s\S]*?\x27{3}'),
+        ("string", r"[rR]?(?:" + _DOUBLE + "|" + _SINGLE + ")"),
+        ("number", r"(?<!\w)(?:0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?[\d_]+)?)(?!\w)"),
+        ("word", _WORD),
+    ], _SEMAURI_KEYWORDS, True),
     "javascript": (_JS_RULES, _JS_KEYWORDS, False),
     "typescript": (_JS_RULES, _TS_KEYWORDS, False),
     "bash": ([

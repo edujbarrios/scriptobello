@@ -3,7 +3,7 @@ from pathlib import Path
 import inspect
 import re
 
-from .source import _DIRECTIVES
+from .source import _CODE_SHORTCUTS, _DIRECTIVES
 from .starter import STARTER_TEMPLATES
 
 # An introductory, tested subset with copy-ready syntax. The parser supplies
@@ -87,6 +87,21 @@ _QUICK_SYNTAX = {
 }
 
 
+_DIRECT_ONLY = _CODE_SHORTCUTS | {"python", "exec", "code"}
+for _language in _CODE_SHORTCUTS:
+    if _language in {"semauri", "suri"}:
+        _sample = 'let name be "Ada".\nprint name.'
+    elif _language == "html":
+        _sample = "<p>Hello</p>"
+    elif _language == "css":
+        _sample = "p { color: teal; }"
+    elif _language in {"ts", "tsx", "typescript"}:
+        _sample = "const count: number = 3;"
+    else:
+        _sample = "const count = 3;"
+    _QUICK_SYNTAX[_language] = f"@{_language}\n{_sample}\n@end"
+
+
 def get_schema() -> dict:
     """Return a versioned, JSON-serializable discovery catalog for humans and AI agents.
 
@@ -114,8 +129,8 @@ def get_schema() -> dict:
             {"name": name, "directive": "@" + name,
              **({"example": _QUICK_SYNTAX[name]} if name in _QUICK_SYNTAX else {}),
              **({"native_example": "\n".join("# " + line for line in _QUICK_SYNTAX[name].splitlines())}
-                if name in _QUICK_SYNTAX and name not in {"python", "exec", "code"} else {}),
-             "formats": ["dsl"] if name in {"python", "exec", "code"} else ["dsl", "python"]}
+                if name in _QUICK_SYNTAX and name not in _DIRECT_ONLY else {}),
+             "formats": ["dsl"] if name in _DIRECT_ONLY else ["dsl", "python"]}
             for name in sorted(_DIRECTIVES | {"python"})
         ],
         "api": [

@@ -4,6 +4,7 @@ import re
 
 _MAX_SNIPPET = 256 * 1024
 _LANGUAGES = {
+    ".suri": "semauri", ".htm": "html", ".mjs": "javascript", ".mts": "typescript",
     ".py": "python", ".js": "javascript", ".jsx": "jsx", ".ts": "typescript",
     ".tsx": "tsx", ".sh": "bash", ".bash": "bash", ".json": "json",
     ".html": "html", ".xml": "xml", ".svg": "xml", ".css": "css",
