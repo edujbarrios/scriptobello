@@ -76,6 +76,9 @@ _QUICK_SYNTAX = {
     "metric-change": "@metric-change current | previous | Sales | Previous month",
     "checklist": "@checklist Release checklist\n@check done | Write docs\n@check pending | Review links\n@end",
     "check": "@check blocked | Deploy | Waiting for approval",
+    "table": "@table records | Sales overview | Month, Sales",
+    "progress": "@progress 3 | 5 | Tasks completed",
+    "chart-series": "@chart-series line | sales | Month | Actual, Target | Monthly results",
     "chart": "@chart bar | sales | Month | Sales | Monthly sales",
     "runtime": "@runtime static",
     "theme": "@theme dark",
@@ -120,6 +123,7 @@ def get_schema() -> dict:
             for name in sorted(scriptobello.__all__)
         ],
         "commands": {
+            "lookup": "python -m scriptobello --macro metric",
             "discover": "python -m scriptobello --schema",
             "initialize": "python -m scriptobello web.py --init --template report",
             "diagnose": "python -m scriptobello web.py --diagnose",
