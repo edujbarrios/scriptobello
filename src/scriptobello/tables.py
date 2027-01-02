@@ -1,5 +1,8 @@
 """Opt-in client-side exploration of already published, escaped table data."""
+from decimal import Decimal, InvalidOperation
 from html import escape
+import json
+import re
 
 
 def table_parts(value, directive="table"):
@@ -14,18 +17,51 @@ def table_parts(value, directive="table"):
     return parts[0], caption, selected
 
 
-def explore_table(html, nav, caption):
+_NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def numeric_ranks(column):
+    """Rank displayed decimals exactly. Mixed columns use the browser's collator."""
+    numbers = []
+    for index, cell in enumerate(column):
+        text = cell.strip()
+        if not text:
+            continue
+        if not _NUMBER.fullmatch(text):
+            return None
+        try:
+            number = Decimal(text)
+        except InvalidOperation:
+            return None
+        if not number.is_finite():
+            return None
+        numbers.append((number, index))
+    if not numbers:
+        return None
+    ranks = [None] * len(column)
+    previous = None
+    rank = -1
+    for number, index in sorted(numbers):
+        if number != previous:
+            rank += 1
+            previous = number
+        ranks[index] = rank
+    return ranks
+
+
+def explore_table(html, nav, caption, cells):
     """Add controls that only become visible once enhancement succeeds."""
     tr = lambda message: escape(nav.tr(message), quote=True)
+    ranks = json.dumps([numeric_ranks(col) for col in zip(*cells)], separators=(",", ":"))
     label = nav.tr("Filter rows") + (": " + caption if caption else "")
     return (
-        f'<div class="data-table" data-sort-label="{tr("Sort by {column}")}">'
+        f'<div class="data-table" data-ranks="{ranks}" data-sort-label="{tr("Sort by {column}")}">'
         '<div class="data-table-toolbar" hidden>'
         f'<label>{tr("Filter rows")}<input type="search" class="data-table-filter" '
         f'aria-label="{escape(label, quote=True)}" placeholder="{tr("Search rows...")}"></label>'
         f'<button type="button" class="data-table-reset">{tr("Reset table")}</button>'
         f'<span class="data-table-count" role="status" data-template="{tr("Showing {shown} of {total} rows")}"></span>'
-        f'</div>{html}</div>'
+        f'</div>{html}<p class="data-table-empty" hidden>{tr("No matching rows. Try a different filter.")}</p></div>'
     )
 
 
@@ -38,7 +74,6 @@ TABLE_JS = r"""
     } catch (_) {
         collator = new Intl.Collator(undefined, {numeric: true, sensitivity: "base"});
     }
-    const isNumber = value => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) && Number.isFinite(Number(value));
     for (const group of document.querySelectorAll(".data-table")) {
         const toolbar = group.querySelector(".data-table-toolbar");
         const input = group.querySelector(".data-table-filter");
@@ -50,9 +85,8 @@ TABLE_JS = r"""
             const cells = Array.from(row.cells, cell => cell.textContent.trim());
             return {row, index, cells, search: cells.map(normalize).join(" ")};
         });
-        // Choose one comparison mode per column, not per pair. This keeps
-        // sorting transitive for mixed text and numbers. Empty cells sort last.
-        const numeric = headers.map((_, i) => rows.every(entry => !entry.cells[i] || isNumber(entry.cells[i])));
+        const ranks = JSON.parse(group.dataset.ranks);
+        const empty = group.querySelector(".data-table-empty");
         let active = -1;
         let ascending = true;
         const indicators = [];
@@ -63,6 +97,7 @@ TABLE_JS = r"""
                 entry.row.hidden = !tokens.every(token => entry.search.includes(token));
                 if (!entry.row.hidden) shown++;
             }
+            empty.hidden = shown !== 0;
             status.textContent = status.dataset.template.replace("{shown}", String(shown)).replace("{total}", String(rows.length));
         }
         function reorder() {
@@ -71,7 +106,8 @@ TABLE_JS = r"""
                 ordered.sort((a, b) => {
                     const left = a.cells[active], right = b.cells[active];
                     if (!left || !right) return Number(!left) - Number(!right) || a.index - b.index;
-                    const order = numeric[active] ? Number(left) - Number(right) : collator.compare(left, right);
+                    const column = ranks[active];
+                    const order = column ? column[a.index] - column[b.index] : collator.compare(left, right);
                     return (ascending ? order : -order) || a.index - b.index;
                 });
             }
@@ -104,6 +140,12 @@ TABLE_JS = r"""
             });
         });
         input.addEventListener("input", filter);
+        input.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || event.isComposing || !input.value) return;
+            event.preventDefault();
+            input.value = "";
+            filter();
+        });
         reset.addEventListener("click", () => {
             input.value = "";
             active = -1;

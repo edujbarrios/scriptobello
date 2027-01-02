@@ -38,7 +38,9 @@ records = [{"Month": "Jan", "Actual": 18, "Target": 20},
 @data-table records | Monthly comparison | Month, Actual, Target
 ```
 
-The filter matches all entered words across the displayed cells, ignoring case and accents. Click or keyboard-activate a column heading to sort ascending or descending. Columns containing only finite decimal numbers (and empty cells) use browser numeric precision; mixed columns use locale-aware natural text order. Empty cells sort last. Reset clears the filter and restores the original record order. Each table is independent, has a localized live row count, and requires no network calls or frontend dependencies.
+The filter matches all entered words across the displayed cells, ignoring case and accents. Click or keyboard-activate a column heading to sort ascending or descending. Python ranks numeric columns using the exact displayed decimals, including large integer IDs and scientific notation. Equal values retain their original order. Mixed columns use locale-aware natural text order. Missing keys and Python `None` appear as empty cells and sort last in either direction. A literal string such as `"None"` remains text.
+
+If a filter finds no rows, the table suggests trying another filter. Press Escape in the filter field to clear the query and keep the current sort. Reset clears the filter and restores the original record order. Each table is independent, has a localized live row count, and requires no network calls or frontend dependencies.
 
 The unfiltered table is still available when JavaScript is disabled or `@runtime static` is set. Printing includes all rows in the current order. CSV/JSON downloads are independently declared and always export the original complete dataset, not the filtered view. The whole displayed dataset is already public in the HTML; filtering is not access control. Use Python to select or aggregate large or sensitive datasets before publication.
 
