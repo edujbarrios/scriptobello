@@ -1,5 +1,5 @@
 """Computed KPI comparisons for read-only reports, without browser scripts."""
-from decimal import Decimal, InvalidOperation, localcontext
+from decimal import Context, Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
 from html import escape
 
 from .i18n import translate
@@ -26,12 +26,17 @@ def _number(value):
     return number if number else Decimal(0)
 
 
+def _context(precision):
+    # Report formatting must not inherit a document's arithmetic traps or rounding.
+    return Context(prec=precision, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+                   traps=[InvalidOperation])
+
+
 def _display(value, *, signed=False, precision=12):
     """Limit visual precision without misleading fixed-point zeroes."""
     if not value:
         return "0"
-    with localcontext() as context:
-        context.prec = precision
+    with localcontext(_context(precision)):
         rounded = (+value).normalize()
         text = format(rounded, "f" if -4 <= rounded.adjusted() < 12 else "e")
     return ("+" if signed and value > 0 else "") + text
@@ -40,8 +45,7 @@ def _display(value, *, signed=False, precision=12):
 def metric_change(value, lookup, nav):
     parts = metric_change_parts(value)
     current, baseline = (_number(lookup(name)) for name in parts[:2])
-    with localcontext() as context:
-        context.prec = 34
+    with localcontext(_context(34)):
         delta = current - baseline
         # A non-positive baseline has no conventional percentage growth rate.
         percentage = delta / baseline * 100 if baseline > 0 else None
