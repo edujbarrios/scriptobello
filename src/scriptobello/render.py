@@ -394,15 +394,18 @@ nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;
 .data-table>.table-scroll{margin:0}
 .data-table-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem .8rem;padding:.75rem .85rem;background:var(--surface);border:1px solid var(--line);border-radius:.7rem;margin-bottom:.6rem}
 .data-table-toolbar label{display:grid;gap:.25rem;flex:1 1 12rem;min-width:0;color:var(--ink);font-size:.85rem;font-weight:650}
-.data-table-filter,.data-table-reset{min-height:44px;border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem;font:inherit;color:var(--ink);background:var(--bg)}
-.data-table-filter{width:100%;min-width:0;font-size:1rem}
+.data-table-filter,.data-table-column,.data-table-reset{min-height:44px;border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem;font:inherit;color:var(--ink);background:var(--bg)}
+.data-table-filter,.data-table-column{width:100%;min-width:0;max-width:100%;font-size:1rem}
+.data-table-column{cursor:pointer;text-overflow:ellipsis}
+.data-table-toolbar label{grid-template-columns:minmax(0,1fr)}
+.data-table-toolbar label:has(.data-table-filter){flex-grow:2}
 .data-table-reset{cursor:pointer;font-size:.85rem;font-weight:650}
 .data-table-count{flex:1 1 100%;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
 .data-table-sort{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;min-height:44px;border:0;border-radius:.3rem;background:transparent;color:inherit;font:inherit;text-align:start;padding:.25rem 0;cursor:pointer}
 .data-table-sort span:first-child{overflow-wrap:anywhere}
 .data-table-sort-indicator{color:var(--muted);flex:none;font-size:1rem}
 .data-table th[aria-sort] .data-table-sort-indicator,.data-table-reset:hover{color:var(--accent)}
-.data-table :is(input,button):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.data-table :is(input,select,button):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .data-table-empty{padding:1rem;text-align:center;color:var(--muted);background:var(--surface);border-radius:.7rem}
 @media print{.data-table-empty,.data-table-toolbar,.data-table-sort-indicator{display:none!important}.data-table tbody tr[hidden]{display:table-row!important}.data-table-sort{min-height:0}}
 .chart-data .table-scroll{margin:.75rem 1rem}
@@ -1053,7 +1056,7 @@ def table(value, nav: Navigation | None = None, *, caption="", selected=None, ex
     label = f"<caption>{escape(caption)}</caption>" if caption else ""
     html = scrollable_table(f"<table>{label}<thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>",
                             nav, label=caption)
-    return explore_table(html, nav, caption, cells) if enhanced else html
+    return explore_table(html, nav, caption, cells, columns) if enhanced else html
 
 
 @dataclass

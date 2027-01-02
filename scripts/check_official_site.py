@@ -116,6 +116,13 @@ def check_iphone(playwright, base):
         phone.goto(base + "data/#compare-multiple-series")
         explore = phone.locator(".data-table")
         search = explore.get_by_role("searchbox", name="Filter rows: Monthly comparison")
+        scope = explore.get_by_role("combobox", name="Search in: Monthly comparison")
+        assert scope.bounding_box()["height"] >= 44
+        scope.select_option(label="Actual")
+        search.fill("Feb")
+        expect(explore.locator(".data-table-empty")).to_be_visible()
+        scope.select_option(label="Month")
+        expect(explore.get_by_role("status")).to_have_text("Showing 1 of 4 rows")
         search.fill("unmatched")
         expect(explore.locator(".data-table-empty")).to_be_visible()
         assert_no_horizontal_overflow(phone)
