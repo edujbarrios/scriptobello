@@ -207,7 +207,7 @@ def markdown(value: str, nav: Navigation | None = None) -> str:
                 code.clear()
             else:
                 language, _, filename = line[next_fence:].strip().partition("|")
-                language, filename = language.strip(), filename.strip()
+                language, filename = language.strip().removeprefix("@"), filename.strip()
                 if not re.fullmatch(r"[a-zA-Z0-9_+-]*", language):
                     language = ""
             fenced = next_fence

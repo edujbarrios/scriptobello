@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Highlight Semauri snippets, recognize `.suri` files and add inert direct blocks for Semauri, TypeScript, JavaScript, CSS and HTML. Include examples in the macro catalog and authoring guide.
+
 - Preserve heading and author-defined fragments when they coincide with FAQ or data table script IDs. Strict builds now pass for these pages.
 
 - Browse all site search matches in batches of ten with localized controls, keyboard navigation and a running result count.

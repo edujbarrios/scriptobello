@@ -63,6 +63,8 @@ Download the complete Python source of this documentation to explore how Scripto
 
 ScriptoBello 0.1.3 brings new authoring components, richer page layouts and more accessible navigation, search and data displays. The [release notes](/releases/) list all changes, and the [GitHub release](https://github.com/edujbarrios/scriptobello/releases/tag/v0.1.3) includes the distribution files.
 
+**Development preview.** Explore [Semauri and web code blocks](/authoring/#semauri-and-web-code-blocks), the [dashboard starter](/start/#start-a-dashboard-development-preview), [goal tracking](/data/#live-goal-tracking) and [interactive tables](/data/#compare-multiple-series). Search now lets you browse beyond ten matches. These additions require the source checkout.
+
 @highlights In version 0.1.3
 @highlight Authoring | Comparison tables, glossaries, highlights, spotlight heroes and compact resource layouts.
 @highlight Navigation and SEO | Custom page labels, initial disclosure states, section shortcuts and page-level metadata.
@@ -149,7 +151,7 @@ Open the local address it prints. Your site reloads as you save changes.
 @nav-group Guides
 @hero-style minimal
 @heading-links on
-@page-updated 2026-12-31
+@page-updated 2027-01-02
 @breadcrumbs
 @crumb Home | /
 @crumb Authoring
