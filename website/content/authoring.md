@@ -23,7 +23,7 @@ Metadata directives apply to the entire site.
 - `@toc off` hides the current page's table of contents; `@toc on` restores it. Heading anchors and search still work.
 - `@search off` excludes the current page from the internal search index; `@search on` restores inclusion. Place it after the relevant page directive. The page remains published and accessible, including through its links; this is not privacy or authentication.
 - `@theme dark` (default) or `@theme light` sets the initial palette; interactive viewers can still switch themes.
-- `@runtime static` generates script-free pages with no browser-script controls. Native links, details, progress, all tab panels and language-aware code remain readable. Default `@runtime interactive` adds search, code copying, keyboard tabs and a theme toggle.
+- `@runtime static` generates script-free pages with no browser-script controls. Native links, details, progress, all tab panels and language-aware code remain readable. Default `@runtime interactive` adds search, code copying, keyboard tabs and a theme toggle. The development checkout also supports [interactive data tables](/data/#searchable-and-sortable-tables-development-preview), with the original rows retained in static mode.
 - `@description Text` sets the fallback HTML description.
 - `@page-description Text` overrides the description of the current page; put it after the page directive.
 - `@base-url https://example.com/docs/` enables canonical URLs, social metadata and a sitemap for a known deployment address.

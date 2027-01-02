@@ -80,8 +80,16 @@ Unordered heading match first in source.
 Exact heading match should appear first in search results.
 @python
 current, previous = 125, 100
+records = [
+    {"Service": "Café API", "Region": "Europe", "Amount": 10.2},
+    {"Service": "Reports", "Region": "Europe", "Amount": -2.5},
+    {"Service": "Storage", "Region": "Asia", "Amount": 1.1},
+    {"Service": "Unknown", "Region": "Asia"},
+]
 @end
 @metric-change current | previous | Requests | Previous month
+@data-table records | Services
+@data-table records | Regions | Region
 @section Final documentation section
 The end of the guide.
 @page Terms | /terms/ | hidden
@@ -229,6 +237,43 @@ def main():
                 expect(comparison.locator(".metric-value")).to_have_text("125")
                 expect(comparison.locator(".metric-change-percent")).to_have_text("(+25%)")
                 expect(comparison.locator(".metric-baseline")).to_have_text("Previous month: 100")
+                table = page.locator(".data-table").first
+                other = page.locator(".data-table").last
+                search_rows = table.get_by_role("searchbox", name="Filter rows: Services")
+                expect(table.get_by_role("status")).to_have_text("Showing 4 of 4 rows")
+                search_rows.fill("CAFE europe")
+                expect(table.get_by_role("status")).to_have_text("Showing 1 of 4 rows")
+                expect(table.locator("tbody tr:visible td").first).to_have_text("Café API")
+                expect(other.get_by_role("status")).to_have_text("Showing 4 of 4 rows")
+                page.emulate_media(media="print")
+                expect(table.locator("tbody tr:visible")).to_have_count(4)
+                expect(table.locator(".data-table-toolbar")).not_to_be_visible()
+                page.emulate_media(media="screen")
+                expect(table.locator("tbody tr:visible")).to_have_count(1)
+                search_rows.fill("not present")
+                expect(table.get_by_role("status")).to_have_text("Showing 0 of 4 rows")
+                expect(table.locator("tbody tr:visible")).to_have_count(0)
+                table.get_by_role("button", name="Reset table").click()
+                expect(search_rows).to_be_focused()
+                expect(table.get_by_role("status")).to_have_text("Showing 4 of 4 rows")
+                sort = table.get_by_role("button", name="Sort by Amount")
+                sort.focus()
+                sort.press("Enter")
+                expect(table.locator("th[aria-sort]")).to_have_attribute("aria-sort", "ascending")
+                expect(table.locator("tbody tr td:first-child")).to_have_text(["Reports", "Storage", "Café API", "Unknown"])
+                sort.press("Space")
+                expect(table.locator("th[aria-sort]")).to_have_attribute("aria-sort", "descending")
+                expect(table.locator("tbody tr td:first-child")).to_have_text(["Café API", "Storage", "Reports", "Unknown"])
+                table.get_by_role("button", name="Sort by Region").click()
+                expect(table.locator("th[aria-sort]")).to_have_count(1)
+                expect(table.locator("tbody tr td:first-child")).to_have_text(["Storage", "Unknown", "Café API", "Reports"])
+                table.get_by_role("button", name="Reset table").click()
+                expect(table.locator("th[aria-sort]")).to_have_count(0)
+                expect(table.locator("tbody tr td:first-child")).to_have_text(["Café API", "Reports", "Storage", "Unknown"])
+                page.set_viewport_size({"width": 360, "height": 780})
+                expect(search_rows).to_be_visible()
+                assert_no_horizontal_overflow(page)
+                page.set_viewport_size({"width": 1280, "height": 800})
                 assert_no_horizontal_overflow(page)
                 expect(heading).to_have_css("border-inline-start-width", "3px")
                 expect(page.locator("main")).to_have_attribute("data-section-style", "accent")
@@ -268,6 +313,8 @@ def main():
                 source.write_text(SOURCE.replace("@title Browser demo", "@title Browser demo\n@language es"), encoding="utf-8")
                 expect(page.locator("html")).to_have_attribute("lang", "es", timeout=20000)
                 expect(page.get_by_role("searchbox", name="Buscar en este sitio")).to_be_visible()
+                expect(page.get_by_role("searchbox", name="Filtrar filas: Services")).to_be_visible()
+                expect(page.locator(".data-table").first.get_by_role("status")).to_have_text("Mostrando 4 de 4 filas")
                 expect(page.get_by_role("button", name="Cambiar a modo oscuro")).to_be_visible()
                 expect(page.get_by_role("navigation", name="Navegación del pie de página")).to_be_visible()
                 # No JavaScript means native HTML details/navigation still work;
@@ -281,6 +328,9 @@ def main():
                 fallback.get_by_role("link", name="Docs").click()
                 expect(fallback.locator(".toc-disclosure").get_by_role("link", name="Final documentation section")).to_be_visible()
                 expect(fallback.locator(".toc-disclosure [aria-current]")).to_have_count(0)
+                expect(fallback.locator(".data-table-toolbar").first).not_to_be_visible()
+                expect(fallback.locator(".data-table").first.locator("tbody tr:visible")).to_have_count(4)
+                expect(fallback.locator(".data-table-sort")).to_have_count(0)
                 shortcuts = fallback.get_by_role("navigation", name="Ir a la sección")
                 shortcuts.get_by_role("link", name="Final documentation section").click()
                 expect(fallback).to_have_url(re.compile("#final-documentation-section$"))
@@ -294,6 +344,10 @@ def main():
                 expect(page.locator("script")).to_have_count(0)
                 expect(page.locator(".wrap-code")).to_have_count(0)
                 expect(page.get_by_role("searchbox")).to_have_count(0)
+                page.goto(url + "docs/")
+                expect(page.get_by_role("table", name="Services")).to_be_visible()
+                expect(page.get_by_role("searchbox")).to_have_count(0)
+                page.goto(url)
                 page.get_by_text("Code sample", exact=True).click()
                 expect(page.locator(".details")).to_have_attribute("open", "")
                 source.write_text(static.replace("Hello from ScriptoBello", "Static refresh"), encoding="utf-8")

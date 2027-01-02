@@ -25,6 +25,25 @@ records = [{"Month": "January", "Sales": 120},
 
 Use `@metric variable | Label | Optional detail` for an indicator card. Use `@table variable` with a list of mappings or compatible dataframe (including Pandas and Polars). Values are HTML-escaped. The author supplies the data; no dataframe package is required by ScriptoBello itself. Add `| Caption` for an accessible table caption and `| Column A, Column B` to choose and reorder named columns, for example `@table records | Sales overview | Sales, Month`. Omit the caption with an empty middle field if desired.
 
+## Searchable and sortable tables (development preview)
+
+Use `@data-table records | Caption | Column A, Column B` in the unreleased checkout. It accepts the same list of mappings or compatible dataframe as `@table`, including optional caption and column selection.
+
+```python
+@python
+records = [{"Month": "Jan", "Actual": 18, "Target": 20},
+           {"Month": "Feb", "Actual": 26, "Target": 24}]
+@end
+
+@data-table records | Monthly comparison | Month, Actual, Target
+```
+
+The filter matches all entered words across the displayed cells, ignoring case and accents. Click or keyboard-activate a column heading to sort ascending or descending. Columns containing only finite decimal numbers (and empty cells) use browser numeric precision; mixed columns use locale-aware natural text order. Empty cells sort last. Reset clears the filter and restores the original record order. Each table is independent, has a localized live row count, and requires no network calls or frontend dependencies.
+
+The unfiltered table is still available when JavaScript is disabled or `@runtime static` is set. Printing includes all rows in the current order. CSV/JSON downloads are independently declared and always export the original complete dataset, not the filtered view. The whole displayed dataset is already public in the HTML; filtering is not access control. Use Python to select or aggregate large or sensitive datasets before publication.
+
+[Try the live example below](#compare-multiple-series) or [run the standalone service catalogue](https://github.com/edujbarrios/scriptobello/blob/main/examples/data_table.py). This directive is not part of the 0.1.3 PyPI release.
+
 ## Comparing metrics (development preview)
 
 The unreleased `@metric-change current | baseline | Label | Optional baseline label` directive shows the current value, signed absolute difference, relative percentage when the baseline is positive, and the original baseline. Use plain Python variable names, not expressions. Values must be finite `int`, `float` or `Decimal` numbers (booleans are not accepted; nonzero inputs must have decimal exponents between -300 and 300).

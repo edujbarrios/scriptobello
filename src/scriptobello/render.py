@@ -25,6 +25,7 @@ from .charts import chart, series_chart
 from .technical import file_tree, endpoint, shortcut
 from .components import link_card, resource_link, profile, timeline_event, question, property_row
 from .metrics import metric_change
+from .tables import TABLE_JS, explore_table, table_parts
 from .diff import code_diff
 from .document_meta import breadcrumbs, date_note
 from .references import Footnotes
@@ -388,6 +389,21 @@ nav.breadcrumbs{display:block;max-width:none;padding:.25rem 0;margin:0 0 .85rem;
 .table-scroll tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface) 72%,var(--bg))}
 .table-scroll tbody tr:hover{background:var(--hero)}
 .table-scroll caption{padding:.8rem .95rem;background:var(--surface);border-bottom:1px solid var(--line)}
+/* Data exploration preserves the underlying native table and print output. */
+.data-table{min-width:0;margin:1.15rem 0}
+.data-table>.table-scroll{margin:0}
+.data-table-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem .8rem;padding:.75rem .85rem;background:var(--surface);border:1px solid var(--line);border-radius:.7rem;margin-bottom:.6rem}
+.data-table-toolbar label{display:grid;gap:.25rem;flex:1 1 12rem;min-width:0;color:var(--ink);font-size:.85rem;font-weight:650}
+.data-table-filter,.data-table-reset{min-height:44px;border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem;font:inherit;color:var(--ink);background:var(--bg)}
+.data-table-filter{width:100%;min-width:0;font-size:1rem}
+.data-table-reset{cursor:pointer;font-size:.85rem;font-weight:650}
+.data-table-count{flex:1 1 100%;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.data-table-sort{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;min-height:44px;border:0;border-radius:.3rem;background:transparent;color:inherit;font:inherit;text-align:start;padding:.25rem 0;cursor:pointer}
+.data-table-sort span:first-child{overflow-wrap:anywhere}
+.data-table-sort-indicator{color:var(--muted);flex:none;font-size:1rem}
+.data-table th[aria-sort] .data-table-sort-indicator,.data-table-reset:hover{color:var(--accent)}
+.data-table :is(input,button):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media print{.data-table-toolbar,.data-table-sort-indicator{display:none!important}.data-table tbody tr[hidden]{display:table-row!important}.data-table-sort{min-height:0}}
 .chart-data .table-scroll{margin:.75rem 1rem}
 .chart-data .table-scroll table{margin:0;width:100%}
 .search-panel{max-width:calc(100vw - 2rem);overscroll-behavior:contain}
@@ -1006,7 +1022,7 @@ def plot(value, caption: str) -> str:
     return f'<figure class="plot"><img src="data:image/png;base64,{image}" alt="{label}" loading="lazy"><figcaption>{escape(caption)}</figcaption></figure>'
 
 
-def table(value, nav: Navigation | None = None, *, caption="", selected=None) -> str:
+def table(value, nav: Navigation | None = None, *, caption="", selected=None, explore=False) -> str:
     if callable(getattr(value, "to_dicts", None)):
         value = value.to_dicts()  # Polars
     elif callable(getattr(value, "to_dict", None)) and not isinstance(value, Mapping):
@@ -1022,12 +1038,15 @@ def table(value, nav: Navigation | None = None, *, caption="", selected=None) ->
         if any(key not in columns for key in selected):
             raise ValueError("Selected table columns must exist in the records")
         columns = selected
+    if explore and not columns:
+        return f"<p>{escape(nav.tr('No data.') if nav else 'No data.')}</p>"
     headings = "".join(f'<th scope="col">{escape(str(key))}</th>' for key in columns)
     rows = "".join("<tr>" + "".join(f"<td>{escape(str(row.get(key, '')))}</td>"
                                   for key in columns) + "</tr>" for row in value)
     label = f"<caption>{escape(caption)}</caption>" if caption else ""
-    return scrollable_table(f"<table>{label}<thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>",
+    html = scrollable_table(f"<table>{label}<thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>",
                             nav, label=caption)
+    return explore_table(html, nav, caption) if explore and nav and nav.interactive else html
 
 
 @dataclass
@@ -1358,15 +1377,9 @@ def render_content(doc: Document, page: Page, namespace: Mapping) -> RenderedPag
                     return heading
                 return (f'<div class="document-heading" data-level="{level}">{heading}'
                         f'<p class="heading-description">{inline(description.strip(), nav)}</p></div>')
-            if block.kind == "table":
-                parts = [part.strip() for part in block.value.split("|")]
-                if not 1 <= len(parts) <= 3 or not parts[0]:
-                    raise ValueError("Table syntax: @table records | Caption (optional) | Columns (optional)")
-                caption = parts[1] if len(parts) >= 2 else ""
-                selected = [column.strip() for column in parts[2].split(",")] if len(parts) == 3 else None
-                if selected is not None and (not all(selected) or len(set(selected)) != len(selected)):
-                    raise ValueError("Table columns must be distinct, nonempty names")
-                return table(lookup(parts[0]), nav, caption=caption, selected=selected)
+            if block.kind in {"table", "data-table"}:
+                name, caption, selected = table_parts(block.value, block.kind)
+                return table(lookup(name), nav, caption=caption, selected=selected, explore=block.kind == "data-table")
             if block.kind == "autodoc":
                 return autodoc(lookup(block.value, dotted=True), nav)
             if block.kind == "autodoc-package":
@@ -1500,6 +1513,8 @@ def render_page(doc: Document, item: RenderedPage, entries: list[dict]) -> str:
                       f'<script id="site-search-runtime">{SEARCH_JS}</script>') if entries else ""
     nav_tools = f"""<div class="nav-tools">{search_control}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="{tr("Switch to light mode")}" data-light="{tr("Light mode")}" data-dark="{tr("Dark mode")}" data-switch-light="{tr("Switch to light mode")}" data-switch-dark="{tr("Switch to dark mode")}" hidden><span data-theme-icon aria-hidden="true">☀</span><span data-theme-label>{tr("Light mode")}</span></button></div>""" if interactive else ""
     runtime_scripts = f"""<script>{THEME_TOGGLE}</script>{search_scripts}<script id="code-copy-runtime">{COPY_JS}</script><script id="tabs-runtime">{TABS_JS}</script>""" if interactive else ""
+    if interactive and 'class="data-table"' in item.content:
+        runtime_scripts += f'<script id="data-table-runtime">{TABLE_JS}</script>'
     if interactive and toc:
         runtime_scripts += f'<script id="toc-runtime">{TOC_JS}</script>'
     head_script = f"<script>{THEME_INIT}</script>" if interactive else "" 

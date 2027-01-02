@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add opt-in `@data-table` with accent-insensitive row filtering, stable numeric or natural-text column sorting, reset, localized live counts and mobile-friendly keyboard controls. Preserve the full semantic table when JavaScript is disabled and when printing.
+- Validate `@table` and `@data-table` syntax in source-only diagnostics, and include the explorable table in the report starter, schema, live data gallery and a standalone example.
+
 - Add `@metric-change` for accessible, script-free KPI comparisons with signed absolute and relative changes, explicit baselines, English/Spanish labels and source diagnostics.
 - Add a two-page portfolio starter and enhance the report starter with a comparison KPI and chart; expose available starter names in the agent schema.
 - Prefer exact and contiguous heading matches in search while retaining accent-insensitive matching, safe highlighting and keyboard navigation.

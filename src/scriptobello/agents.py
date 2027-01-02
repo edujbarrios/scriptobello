@@ -72,6 +72,7 @@ _QUICK_SYNTAX = {
     "python": "@python\nvalues = [1, 2, 3]\n@end",
     "code": "@code python\nprint('example')\n@end",
     "metric": "@metric total | Total sales",
+    "data-table": "@data-table records | Sales overview | Month, Sales",
     "metric-change": "@metric-change current | previous | Sales | Previous month",
     "checklist": "@checklist Release checklist\n@check done | Write docs\n@check pending | Review links\n@end",
     "check": "@check blocked | Deploy | Waiting for approval",
