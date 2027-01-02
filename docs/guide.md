@@ -10,7 +10,7 @@ ScriptoBello is a Python-native website and documentation generator. Write direc
 
 ## Development preview
 
-The unreleased checkout adds a `portfolio` starter, a richer `report` starter and more relevant title-first search results. The new `@metric-change current | baseline | Label | Optional baseline label` directive calculates a signed absolute change and a percentage when the baseline is positive from two finite numeric Python values, without relying on browser scripts. See [the standalone example](../examples/metric_change.py). These features are not included in the published 0.1.3 wheel.
+The unreleased checkout adds a `portfolio` starter, a richer `report` starter and more relevant title-first search results. The new `@metric-change current | baseline | Label | Optional baseline label` directive calculates a signed absolute change and a percentage when the baseline is positive from two finite numeric Python values, without relying on browser scripts. See [the standalone example](../examples/metric_change.py). The opt-in `@data-table records | Caption | Columns` directive adds local row filtering, ascending/descending column sorting, a reset button and a live count (English or Spanish); all rows remain readable without scripts. See [the standalone data table example](../examples/data_table.py). These features are not included in the published 0.1.3 wheel.
 
 ## What's new in 0.1.3
 

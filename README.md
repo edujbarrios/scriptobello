@@ -114,7 +114,7 @@ Only execute Python documents you trust. Source diagnostics and inspection do no
 
 ## Stable release and ongoing development
 
-Install the published release from [PyPI](https://pypi.org/project/scriptobello/). The live documentation matches that release. The main branch may contain newer features, marked **Unreleased** in the [changelog](CHANGELOG.md); those changes are not necessarily available through pip yet.
+Install the published release from [PyPI](https://pypi.org/project/scriptobello/). The live documentation matches that release. The main branch may contain newer features, marked **Unreleased** in the [changelog](CHANGELOG.md); those changes are not necessarily available through pip yet. Try the development-only [explorable data table](examples/data_table.py) or [comparative KPI](examples/metric_change.py) from a source checkout.
 
 ## Contribute
 

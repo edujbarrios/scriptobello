@@ -56,7 +56,7 @@ previous = records[-2]["Value"]
 
 @section Results
 @chart bar | records | Month | Value | Monthly results
-@table records | Source data
+@data-table records | Source data
 
 @footer Made with ScriptoBello
 """,

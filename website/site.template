@@ -671,7 +671,7 @@ Use horizontal bars when category names need more room. Negative values extend l
 
 @section Compare multiple series
 
-Compare two to five numeric columns using one shared value axis. Grouped bars make individual categories comparable; multiple lines make it easier to follow trends.
+Compare two to five numeric columns using one shared value axis. Grouped bars make individual categories comparable; multiple lines make it easier to follow trends. In the development preview, filter the source table by month or sort the columns to explore the same data.
 
 ```python
 @python
@@ -684,12 +684,12 @@ comparison = [
 @end
 @chart-series bar | comparison | Month | Actual, Target | Actual vs target
 @chart-series line | comparison | Month | Actual, Target | Actual and target trend
-@table comparison | Monthly comparison | Month, Actual, Target
+@data-table comparison | Monthly comparison | Month, Actual, Target
 ```
 
 @chart-series bar | chart_comparison | Month | Actual, Target | Actual vs target
 @chart-series line | chart_comparison | Month | Actual, Target | Actual and target trend
-@table chart_comparison | Monthly comparison | Month, Actual, Target
+@data-table chart_comparison | Monthly comparison | Month, Actual, Target
 
 @section Stacked and percentage charts
 

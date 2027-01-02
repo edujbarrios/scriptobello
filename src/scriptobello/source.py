@@ -16,6 +16,7 @@ from .navigation import heading_id_parts, safe_url, validate_anchor
 from .references import footnote_parts
 from .checklist import check_parts
 from .metrics import metric_change_parts
+from .tables import table_parts
 
 
 @dataclass
@@ -89,7 +90,7 @@ _LEGAL = {"copyright", "rights", "license", "terms", "privacy", "cookies", "lega
 _SEO = {"seo-title", "seo-description", "seo-image"}
 _PAGE_SEO = {"page-" + name for name in _SEO}
 _HERO_SETTINGS = {"hero-size", "hero-command", "hero-align", "hero-kicker", "hero-image", "hero-action"}
-_DIRECTIVES = _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS | {"nav-label", "toc-state", "details-open", "comparison", "compare", "glossary", "highlights", "highlight", "section-index", "banner", "link-list", "link-item", "page-density", "title", "site", "color", "page", "button", "table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "metric-change", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "section-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
+_DIRECTIVES = _LEGAL | _SEO | _PAGE_SEO | _HERO_SETTINGS | {"nav-label", "toc-state", "details-open", "comparison", "compare", "glossary", "highlights", "highlight", "section-index", "banner", "link-list", "link-item", "page-density", "title", "site", "color", "page", "button", "table", "data-table", "autodoc", "autodoc-package", "hero", "section", "callout", "plot", "image", "columns", "card", "gallery", "details", "metric", "metric-change", "end", "description", "language", "footer", "copyright", "footer-link", "include", "base-url", "page-description", "page-browser-title", "page-robots", "robots", "download-source", "logo", "tabs", "tab", "progress", "code-file", "steps", "step", "runtime", "theme", "exec", "code", "result", "markdown", "lead", "badge", "admonition", "quote", "definition", "chart", "chart-series", "file-tree", "endpoint", "shortcut", "grid", "link-card", "profile", "timeline", "event", "faq", "question", "accordion", "panel", "split", "pane", "properties", "property", "diff", "width", "navigation", "actions", "nav-group", "pagination", "toc", "search", "download-data", "hero-style", "section-style", "heading", "subsection", "heading-links", "updated", "published", "reviewed", "page-updated", "breadcrumbs", "crumb", "footnote", "anchor", "heading-id", "toc-depth", "checklist", "check", "text-align", "page-text-align", "back-to-top"}
 _DIRECTIVE = re.compile(r"^@([a-zA-Z][\w-]*)(?:\s*:\s*|\s+|$)(.*)$")
 
 
@@ -259,6 +260,9 @@ def _parse_lines(path: Path, lines: list[tuple[int, str]], cells=None) -> Docume
                     term, sep, detail = value.partition("|")
                     if not sep or not term.strip() or not detail.strip():
                         raise ValueError("Definition syntax: @definition Term | Definition")
+                    add(Block(name, value, line))
+                elif name in {"table", "data-table"}:
+                    table_parts(value, name)
                     add(Block(name, value, line))
                 elif name == "metric-change":
                     metric_change_parts(value)
