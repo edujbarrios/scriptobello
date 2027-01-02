@@ -6,7 +6,7 @@ Section headings appear in a collapsible **On this page** navigation panel when 
 
 ## Site settings and navigation
 
-The development checkout improves search ranking: exact heading matches and contiguous title phrases are preferred over unordered body matches. Search remains accent-insensitive and continues to match all entered terms.
+The development checkout improves search ranking: exact heading matches and contiguous title phrases are preferred over unordered body matches. Search remains accent-insensitive and continues to match all entered terms. The first ten results appear immediately. Choose **Show more results** to reveal the next ten and focus the first new link. Arrow keys move between links and the button. Changing the query starts a fresh list. This feature is available in the development checkout.
 
 Metadata directives apply to the entire site.
 

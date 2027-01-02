@@ -72,6 +72,7 @@ _ES = {
     "Link to section: {title}": "Enlace a la sección: {title}",
     "Search this site": "Buscar en este sitio",
     "Search...": "Buscar...",
+    "Show more results": "Mostrar más resultados",
     "No results": "Sin resultados",
     "result": "resultado",
     "results": "resultados",
