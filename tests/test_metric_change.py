@@ -1,5 +1,5 @@
 """Comparison KPIs remain semantic, localized and safe in both source formats."""
-from decimal import Decimal
+from decimal import Decimal, Inexact, ROUND_DOWN, Rounded, localcontext
 from pathlib import Path
 import tempfile
 import unittest
@@ -71,3 +71,23 @@ class MetricChangeTests(unittest.TestCase):
         macro = next(m for m in scriptobello.get_schema()["macros"] if m["name"] == "metric-change")
         self.assertEqual(macro["example"], "@metric-change current | previous | Sales | Previous month")
         self.assertTrue(macro["native_example"].startswith("# @metric-change"))
+
+    def test_strict_document_decimal_settings_do_not_change_rendering(self):
+        normal = self.render(5, 3)
+        with localcontext() as ctx:
+            ctx.prec = 2
+            ctx.rounding = ROUND_DOWN
+            ctx.traps[Inexact] = ctx.traps[Rounded] = True
+            ctx.clear_flags()
+            self.assertEqual(self.render(5, 3), normal)
+            self.assertFalse(any(ctx.flags.values()))
+            self.assertEqual(ctx.prec, 2)
+            self.assertTrue(ctx.traps[Inexact])
+        self.assertIn("(+66.67%)", normal)
+
+    def test_document_exponent_limits_do_not_overflow_ratios(self):
+        with localcontext() as ctx:
+            ctx.Emax, ctx.Emin = 9, -9
+            html = self.render(Decimal("1e300"), Decimal("1e-300"))
+            self.assertIn("(+1e+602%)", html)
+            self.assertNotIn("Infinity", html)

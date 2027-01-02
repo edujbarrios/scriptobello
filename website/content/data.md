@@ -50,7 +50,7 @@ The unfiltered table is still available when JavaScript is disabled or `@runtime
 
 The unreleased `@metric-change current | baseline | Label | Optional baseline label` directive shows the current value, signed absolute difference, relative percentage when the baseline is positive, and the original baseline. Use plain Python variable names, not expressions. Values must be finite `int`, `float` or `Decimal` numbers (booleans are not accepted; nonzero inputs must have decimal exponents between -300 and 300).
 
-Increases and decreases are identified by an arrow and a signed number rather than color alone. The direction is descriptive, not an assessment of good or bad performance. A zero or negative baseline displays the absolute difference only. Values use up to 12 significant digits, and percentages up to four. It works in static and native Python comment mode.
+Increases and decreases are identified by an arrow and a signed number rather than color alone. The direction is descriptive, not an assessment of good or bad performance. A zero or negative baseline displays the absolute difference only. Values use up to 12 significant digits, and percentages up to four. Calculations and display use an isolated decimal context with round-half-even rounding. Custom precision, exponent limits and rounding traps in document code remain unchanged. It works in static and native Python comment mode.
 
 ```python
 @python

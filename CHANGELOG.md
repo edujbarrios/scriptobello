@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Isolate comparison KPI calculations from custom decimal settings so strict rounding traps and narrow exponent ranges in reports no longer break rendering.
+
 - Suggest close route and anchor matches in offline link audits while keeping strict validation intact.
 
 - Fix sorting of large integers and high-precision decimals in `@data-table`. Keep missing values last, show a localized message for empty searches and let readers press Escape to clear a filter without losing the sort order.
